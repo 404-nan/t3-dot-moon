@@ -1,0 +1,128 @@
+/* ===== 色 =====  月の白・夜の黒・「あなたの番」の琥珀。ほかの色は使わない */
+:root{--ink:25 25 23;--sky:245 244 240;--panel:252 251 248;--you:#f0a429;--you-ink:#2a1a00;--bad:#c8412f;--shine:.16;--lift:.09}
+:root.dark{--ink:238 236 229;--sky:11 11 12;--panel:19 19 20;--you:#ffb649;--you-ink:#241600;--bad:#ff8273;--shine:.17;--lift:.3}
+@font-face{font-family:Doto;font-weight:900;src:url(data:font/woff2;base64,__DOTO__) format("woff2")}
+@property --used{syntax:"<integer>";inherits:true;initial-value:0}
+
+/* ===== 背景: 地平線の月と、本物の空 =====  --h=月の高さ --ax=月の一番高い所の x --mx=絵の置き場 */
+[data-workspace-area="conversation"]{isolation:isolate;background:rgb(var(--sky))!important;--h:470px;--ax:calc(100% - 280px);--mx:right -672px;--column:linear-gradient(#000,#000);--clear:var(--column)}
+[data-workspace-area="conversation"]::before,[data-workspace-area="conversation"]::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:rgb(var(--ink))}
+[data-workspace-area="conversation"]::before{opacity:.86;inset:auto 0 0;height:var(--h);transition:--used 1.6s cubic-bezier(.2,.7,.2,1);
+ --edge:calc(1200px - 436px*(100 - var(--used))/100);--lit:radial-gradient(circle at var(--ax) 1208px,rgb(0 0 0/.1) calc(var(--edge) - 70px),#000 calc(var(--edge) + 34px));
+ -webkit-mask:var(--theme-background-image,linear-gradient(#0000,#0000)) var(--mx) top 0/1904px auto no-repeat,var(--lit),var(--column);
+ mask:var(--theme-background-image,linear-gradient(#0000,#0000)) var(--mx) top 0/1904px auto no-repeat,var(--lit),var(--column);
+ -webkit-mask-composite:source-in;mask-composite:intersect}
+[data-workspace-area="conversation"]::after{opacity:.8;inset:auto 0 calc(var(--h) - 12px);height:900px;
+ -webkit-mask:var(--theme-background-image,linear-gradient(#0000,#0000)) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);mask:var(--theme-background-image,linear-gradient(#0000,#0000)) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);
+ -webkit-mask-composite:source-in;mask-composite:intersect}
+/* 新しい会話: 月は真ん中から昇り、入力欄の下に一覧がある分だけ低くなる */
+[data-workspace-area="conversation"]:not(:has([data-timeline-row-kind])){--h:clamp(0px,50% - 88px,470px);--ax:50%;--mx:left calc(50% - 0px);--clear:radial-gradient(ellipse 440px 130px at 50% calc(100% - 185px),transparent 45%,#000)}
+[data-workspace-area="conversation"]:has(~* [data-home-board]){--h:clamp(0px,50% - 190px,470px);--clear:radial-gradient(ellipse 500px 260px at 50% calc(100% - 180px),transparent 62%,#000)}
+[data-workspace-area="conversation"]:has(~* [data-home-board]>:nth-child(3)){--h:clamp(0px,50% - 262px,470px);--clear:radial-gradient(ellipse 500px 300px at 50% calc(100% - 210px),transparent 62%,#000)}
+/* 会話がある時は、文章の列の後ろだけ暗くして読みやすくする */
+[data-workspace-area="conversation"]:has([data-timeline-row-kind]){--column:linear-gradient(to right,#000 calc(50% - 480px),rgb(0 0 0/.035) calc(50% - 372px),rgb(0 0 0/.035) calc(50% + 372px),#000 calc(50% + 480px));--clear:linear-gradient(to right,#000 calc(50% - 440px),transparent calc(50% - 376px),transparent calc(50% + 376px),#000 calc(50% + 440px))}
+
+/* AI の返事: 字を大きく、行と段落を離し、太字だけを白くする。日本語は言葉の途中で折り返さない */
+[data-message-role="assistant"] div.chat-markdown{font-size:16px;line-height:1.85;color:rgb(var(--ink)/.86)}
+[data-message-role="assistant"] div.chat-markdown :is(p,ul,ol){margin-block:1.1em}
+[data-message-role="assistant"] div.chat-markdown li{margin-block:.5em}
+[data-message-role="assistant"] div.chat-markdown li>:is(p,ul,ol){margin-block:.4em}
+[data-message-role="assistant"] div.chat-markdown :is(strong,h1,h2,h3,h4){color:rgb(var(--ink))}
+:root:lang(ja) [data-message-role="assistant"] div.chat-markdown{word-break:auto-phrase!important;line-break:strict}
+[data-message-role="assistant"] div.chat-markdown>:first-child{margin-top:0}[data-message-role="assistant"] div.chat-markdown>:last-child{margin-bottom:0}
+
+/* 会話の横の目盛り: 線をやめて点に。いま見えている所が白い */
+[data-minimap-strip]{width:4px!important;height:4px!important;scale:1!important;transition:scale .15s!important}
+[data-minimap-strip].scale-x-100{scale:2!important}
+[data-minimap-strip]::after{background:rgb(var(--ink))!important}
+
+/* ===== 左の一覧 ===== */
+[data-slot="sidebar-inner"]{background:rgb(var(--sky))!important;background-image:none!important}
+[data-sidebar-row]{border-radius:10px!important}
+[data-sidebar-row][aria-current="page"]{background:rgb(var(--ink)/.09)!important;box-shadow:inset 0 0 0 1px rgb(var(--ink)/.07)!important}
+/* 作業中 = 点が回る / 完了 = 白い印 */
+[data-sidebar-row] .text-info-foreground,[data-sidebar-row] .text-success-foreground{color:rgb(var(--ink)/.86)!important}
+[data-slot="sidebar"] .text-emerald-600:not([aria-hidden]):not([aria-hidden] *):not(svg){color:rgb(var(--ink)/.72)!important}
+svg.lucide-circle-dashed{animation:spin 2.4s linear infinite}
+svg.lucide-circle-dashed>*{stroke-width:3.6;stroke-linecap:round;stroke-dasharray:.01 40}
+svg.lucide-circle-dashed>:nth-child(2){opacity:.86}svg.lucide-circle-dashed>:nth-child(3){opacity:.72}svg.lucide-circle-dashed>:nth-child(4){opacity:.58}svg.lucide-circle-dashed>:nth-child(5){opacity:.44}svg.lucide-circle-dashed>:nth-child(6){opacity:.32}svg.lucide-circle-dashed>:nth-child(7){opacity:.22}svg.lucide-circle-dashed>:nth-child(8){opacity:.14}
+/* 見出しの線は点、色は使わない（担当の UI） */
+[data-slot="sidebar"] .tracking-widest{color:rgb(var(--ink)/.6)!important;letter-spacing:.06em!important}
+[data-slot="sidebar"] .tracking-widest~.h-px{height:3px!important;background:radial-gradient(circle,rgb(var(--ink)/.17) 1px,transparent 1.4px) 0 50%/7px 3px repeat-x!important}
+/* 終わった印は字を出さず、小さい印だけ */
+[data-sidebar-row] .text-success-foreground:has(>svg){font-size:0!important;gap:0!important;color:rgb(var(--ink)/.6)!important}
+[data-slot="sidebar"] [role="img"].bg-blue-500{background:rgb(var(--ink))!important;width:7px;height:7px}
+[data-slot="sidebar"] [role="img"].bg-amber-500{background:var(--you)!important}
+[data-captain-crew]{border-inline-start-width:1px!important;border-color:rgb(var(--ink)/.16)!important}
+[data-drop-captain] button.rounded-full{background:none!important;padding-inline:0!important}
+[data-slot="sidebar"] [role="img"].bg-emerald-700{background:rgb(var(--ink))!important}[data-slot="sidebar"] [role="img"].bg-emerald-700>span{background:rgb(var(--sky))!important}
+/* あなたの番 = ここだけ色がつき、一覧の一番上へ上がる */
+[data-thread-item]:has([data-sidebar-row] :is(.text-indigo-600,.text-guest-foreground,.text-warning-foreground)>svg){order:-2}
+[data-thread-item]:has([data-sidebar-row] :is(.text-indigo-600,.text-guest-foreground,.text-warning-foreground,.text-error-foreground)>svg){padding-inline-start:0!important}
+[data-thread-item]:has([data-sidebar-row] :is(.text-indigo-600,.text-guest-foreground,.text-warning-foreground,.text-error-foreground)>svg)>span[aria-hidden]{display:none}
+[data-thread-item]:has([data-sidebar-row] .text-error-foreground>svg){order:-1}
+[data-sidebar-row] :is(.text-indigo-600,.text-guest-foreground,.text-warning-foreground):has(>svg):not([aria-hidden]){color:var(--you-ink)!important;background:var(--you);border-radius:99px;padding:2px 8px 2px 6px;font-weight:600}
+[data-sidebar-row] .text-error-foreground:has(>svg){color:var(--bad)!important}
+
+/* ===== メーター: 点の列 ===== */
+[data-thread-details-card]{background:rgb(var(--panel)/.86)!important;border-color:rgb(var(--ink)/.1)!important;backdrop-filter:blur(18px)}
+[data-thread-details-compact-rows] [data-slot="tooltip-trigger"]{grid-template-columns:1fr auto!important;height:auto!important;padding-block:5px!important;row-gap:7px}
+[data-thread-details-card] [class*="h-[3px]"]{--dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Ccircle cx='3' cy='3' r='2.6'/%3E%3C/svg%3E") 0 50%/8px 6px repeat-x;grid-column:1/-1;order:3;height:6px!important;border-radius:0!important;background:rgb(var(--ink)/.2)!important;-webkit-mask:var(--dots);mask:var(--dots)}
+[data-thread-details-card] [class*="h-[3px]"]>span{--c:rgb(var(--ink));border-radius:0!important;background:var(--c)!important;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+[data-thread-details-card] [class*="h-[3px]"]>span[class*="warning"]{--c:var(--you)}
+[data-thread-details-card] [class*="h-[3px]"]>span:is([class*="error"],[class*="destructive"]){--c:var(--bad)}
+
+/* ===== コンテキスト: 使うほど欠ける月 ===== */
+[data-thread-details-block-id="context"] [data-slot="tooltip-trigger"]{grid-template:1fr auto auto 1fr/104px 1fr!important;column-gap:18px!important;row-gap:0!important;padding:4px 10px!important;transition:--used 1.2s cubic-bezier(.2,.7,.2,1);counter-reset:used var(--used)}
+[data-thread-details-block-id="context"] [data-slot="tooltip-trigger"]::before{content:counter(used) "%";grid-area:2/2;font:900 44px/1 Doto,ui-monospace,monospace;letter-spacing:-.045em;color:rgb(var(--ink));margin:0 0 6px -2px}
+[data-thread-details-block-id="context"] [data-slot="tooltip-trigger"]>span:nth-child(1){grid-area:3/2;max-width:none!important}
+[data-thread-details-block-id="context"] [data-slot="tooltip-trigger"]>span:nth-child(3){grid-area:4/2;text-align:start!important;align-self:start}
+[data-thread-details-block-id="context"] [class*="h-[3px]"]{--moon:var(--theme-background-image,url("__METER__")) 0 -235px/952px auto no-repeat;grid-area:1/1/5/2!important;width:104px;height:104px!important;border-radius:50%!important;rotate:-14deg;background:none!important;-webkit-mask:none!important;mask:none!important}
+[data-thread-details-block-id="context"] [class*="h-[3px]"]::before,[data-thread-details-block-id="context"] [class*="h-[3px]"]>span{content:"";position:absolute;inset:0;width:100%!important;clip-path:circle(49%);background:rgb(var(--ink))!important;-webkit-mask:var(--moon);mask:var(--moon)}
+[data-thread-details-block-id="context"] [class*="h-[3px]"]::before{opacity:var(--shine)}
+[data-thread-details-block-id="context"] [class*="h-[3px]"]>span{--half:linear-gradient(to right,#000 50%,transparent 50%);
+ -webkit-mask:var(--moon),var(--half),radial-gradient(ellipse calc(50% - 1%*var(--used)) 50%,#000 90%,transparent);mask:var(--moon),var(--half),radial-gradient(ellipse calc(50% - 1%*var(--used)) 50%,#000 90%,transparent);
+ -webkit-mask-composite:source-in,source-over;mask-composite:intersect,add}
+[data-thread-details-block-id="context"] [class*="h-[3px]"]>span:is(__LATE__){
+ -webkit-mask:var(--moon),var(--half),radial-gradient(ellipse calc(1%*var(--used) - 50%) 50%,transparent 90%,#000);mask:var(--moon),var(--half),radial-gradient(ellipse calc(1%*var(--used) - 50%) 50%,transparent 90%,#000);
+ -webkit-mask-composite:source-in,source-in;mask-composite:intersect,intersect}
+
+/* ===== 入力欄 ===== */
+[data-slot="composer-context-strip"]{background:none!important;backdrop-filter:none!important}
+[data-slot="composer-host"]{background:rgb(var(--panel)/.94)!important;border-color:rgb(var(--ink)/.13)!important;box-shadow:0 16px 44px rgb(0 0 0/var(--lift))!important}
+[data-slot="composer-host"]:focus-within{border-color:rgb(var(--ink)/.34)!important}
+button[class*="bg-destructive/90"].rounded-full{background:rgb(var(--ink)/.1)!important;color:rgb(var(--ink))!important;box-shadow:inset 0 0 0 1px rgb(var(--ink)/.22)!important}
+[data-user-message-bubble]{border:1px solid rgb(var(--ink)/.07)}
+.chat-markdown a{color:rgb(var(--ink))!important;text-decoration:underline;text-decoration-color:rgb(var(--ink)/.38);text-underline-offset:3px}.chat-markdown a:hover{text-decoration-color:rgb(var(--ink))}
+.chat-markdown-codeblock{border-color:rgb(var(--ink)/.1)!important}
+
+[data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"],[data-slot="tooltip-popup"],[data-slot="select-popup"]{background:rgb(var(--panel)/.93)!important;border-color:rgb(var(--ink)/.12)!important}
+/* ===== モデル選択: 上から 会社 → モデル → 考える深さ ===== */
+div:has(>[data-model-picker-content]){flex-direction:column!important;height:auto!important;width:348px;max-width:100%}
+[data-model-picker-content]{flex-direction:column!important;width:100%!important;max-width:none!important;height:300px}
+[data-model-picker-content]>div:not([data-model-picker-sidebar]){background:none!important;border:0!important}
+[data-model-picker-sidebar]{flex-direction:row!important;align-items:center;width:100%!important;background:none!important;padding:6px 8px 0}
+[data-model-picker-sidebar]>:first-child{flex:1;min-width:0;overflow:auto hidden!important;scrollbar-width:none}
+[data-model-picker-sidebar]>:first-child>div{flex-direction:row!important;min-height:0!important;gap:2px!important;padding:0!important}
+[data-model-picker-sidebar]>:last-child{padding:0!important}
+[data-model-picker-sidebar] [data-model-picker-provider],[data-model-picker-sidebar]>:last-child{width:36px!important;flex:none}
+[data-model-picker-sidebar] .border-b,[data-model-picker-selected-indicator]{display:none!important}
+[data-model-picker-provider] button{border-radius:10px!important;opacity:.55;transition:opacity .15s,background .15s}
+[data-model-picker-provider] button:hover{opacity:1}
+[data-model-picker-provider] button[aria-pressed="true"]{opacity:1;background:rgb(var(--ink)/.11)!important}
+[data-model-picker-content] label>div{border-color:rgb(var(--ink)/.1)!important}
+[data-model-picker-content] [data-slot="combobox-item"]{border-radius:10px!important}
+[data-model-picker-effort]{width:100%!important;border-left:0!important;border-top:1px solid rgb(var(--ink)/.09)!important;background:none!important;padding:4px 0 8px}
+[data-model-picker-effort]>:first-child>div{border:0!important;padding:0!important}
+[data-model-picker-effort] [role="radiogroup"]{flex-direction:row!important;gap:0!important}
+[data-effort-level]{flex:1 1 0!important;min-width:0;height:auto!important;flex-direction:column;justify-content:flex-end;gap:8px!important;padding:8px 0 6px!important;font-size:11px!important;text-align:center!important;color:rgb(var(--ink)/.55)!important;border-radius:10px!important}
+[data-effort-level]::before{content:"";--d:8px;width:var(--d);height:var(--d);margin:calc((26px - var(--d))/2) 0;border-radius:50%;background:rgb(var(--ink)/.26);transition:background .15s,box-shadow .15s}
+[data-effort-level]:nth-child(2)::before{--d:12px}[data-effort-level]:nth-child(3)::before{--d:16px}[data-effort-level]:nth-child(4)::before{--d:21px}[data-effort-level]:nth-child(n+5)::before{--d:26px}
+[data-effort-level]:hover::before{background:rgb(var(--ink)/.5)}
+[data-effort-level][aria-checked="true"]{color:rgb(var(--ink))!important}
+[data-effort-level][aria-checked="true"]::before{background:rgb(var(--ink));box-shadow:0 0 0 4px rgb(var(--ink)/.12)}
+[data-effort-level]>span{flex:none!important}[data-effort-level]>:not(span:first-child){display:none!important}
+
+::selection{background:rgb(var(--ink));color:rgb(var(--sky))}
+::-webkit-scrollbar-thumb{background:rgb(var(--ink)/.17);border-radius:8px}
+@media (prefers-reduced-motion:reduce){svg.lucide-circle-dashed{animation:none}[data-workspace-area="conversation"]::before,[data-thread-details-card] *{transition:none!important}}
