@@ -8,6 +8,7 @@ import {
   captainBrief,
   captainGroup,
   doingNow,
+  handoffNote,
   homeRows,
   orderSections,
   parseCaptainGroupName,
@@ -152,6 +153,16 @@ describe("captains", () => {
       routine: null,
     });
     expect(brief).toContain("send the result to thread cap-7 ");
+  });
+
+  it("asks a captain to take over threads, and names the machine only when it is another", () => {
+    const mac = EnvironmentId.make("mac");
+    const note = handoffNote({ environmentId: mac }, [
+      { environmentId: mac, id: ThreadId.make("t-1"), title: 'Fix "login"' },
+      { environmentId: EnvironmentId.make("vps"), id: ThreadId.make("t-2"), title: "Ship" },
+    ]);
+    expect(note).toContain('- "Fix \\"login\\"" (thread t-1)\n');
+    expect(note).toContain('- "Ship" (thread t-2, environmentId vps)\n');
   });
 
   it("tells a captain it moved, and where its notes go", () => {

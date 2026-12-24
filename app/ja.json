@@ -190,7 +190,10 @@
     "return \"Searching the web\";": "return \"ウェブで調べています\";",
     "return \"Thinking\";": "return \"考えています\";",
     "return \"Working with a subagent\";": "return \"手分けして進めています\";",
-    "? (TOOL_WORDS[tool] ?? cleanLabel(`Using ${tool.replaceAll(\"_\", \" \")}`, 120))": "? (TOOL_WORDS[tool] ?? cleanLabel(`${tool.replaceAll(\"_\", \" \")} を使っています`, 120))"
+    "? (TOOL_WORDS[tool] ?? cleanLabel(`Using ${tool.replaceAll(\"_\", \" \")}`, 120))": "? (TOOL_WORDS[tool] ?? cleanLabel(`${tool.replaceAll(\"_\", \" \")} を使っています`, 120))",
+    "\"I put this work in your crew. Take it over from here:\",": "\"この仕事をあなたに任せます。ここからの続きをお願いします。\",",
+    "\"Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.\",": "\"まず `t3_thread_read` で中身を読んでください。まだ動いていれば、終わるのを待ちます。その後は `t3_thread_send` で指示を出して最後まで進め、結果を自分で確かめてから `settle` で片付けてください。\",",
+    "\"Tell me in one or two lines where it stands and what you will do next.\",": "\"今どこまで進んでいて、次に何をするかを、1〜2行で教えてください。\","
   },
   "routines.ts": {
     "\"Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.\",": "\"定期チェック。メモを読み、自分のスレッドと仕事を確認して前に進め、変わったことやユーザーに判断が必要なことだけを知らせて。\","
@@ -207,7 +210,11 @@
     "\"Could not send the job\",": "\"仕事を送信できませんでした\",",
     "\"Could not update the routine\",": "\"定期実行を更新できませんでした\",",
     "if (!landed(\"Could not change the project\", moved)) return false;": "if (!landed(\"プロジェクトを変えられませんでした\", moved)) return false;",
-    "\"The captain moved, but could not be told\",": "\"移りましたが、担当に伝えられませんでした\","
+    "\"The captain moved, but could not be told\",": "\"移りましたが、担当に伝えられませんでした\",",
+    "\"Could not hand the work over\",": "\"仕事を任せられませんでした\",",
+    "title: `Moved under ${name}`,": "title: `${name}の下に移しました`,",
+    "description: \"Should it take over the work too?\",": "description: \"仕事の続きも任せますか？\",",
+    "children: \"Hand over\",": "children: \"任せる\","
   },
   "sprites.ts": {
     "label: \"Saturn\",": "label: \"土星\",",

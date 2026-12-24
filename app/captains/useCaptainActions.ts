@@ -30,6 +30,7 @@ import {
   captainGroup,
   type CaptainLook,
   type CaptainTraits,
+  handoffNote,
   projectNote,
   type Section,
   sectionKeyOf,
@@ -350,9 +351,48 @@ export function useCaptainActions() {
     return regroup(threads.map((thread) => ({ thread, group })));
   };
 
-  /** Gives threads to a captain, as if it had launched them. */
-  const joinCrew = (threads: ReadonlyArray<Thread>, captain: Captain) =>
-    regroup(threads.map((thread) => ({ thread, group: captain.thread.group! })));
+  const handOver = async (threads: ReadonlyArray<Thread>, { thread }: Captain) =>
+    landed(
+      "Could not hand the work over",
+      await startTurn({
+        environmentId: thread.environmentId,
+        input: {
+          threadId: thread.id,
+          message: {
+            messageId: newMessageId(),
+            role: "user",
+            text: handoffNote(thread, threads),
+            attachments: [],
+          },
+          modelSelection: thread.modelSelection,
+          runtimeMode: thread.runtimeMode,
+          interactionMode: thread.interactionMode,
+        },
+      }),
+    );
+
+  /**
+   * Gives threads to a captain, as if it had launched them. The captain only hears of it when the
+   * user says so: a message starts a run, and a slip of the mouse should not.
+   */
+  const joinCrew = async (threads: ReadonlyArray<Thread>, captain: Captain) => {
+    if (!(await regroup(threads.map((thread) => ({ thread, group: captain.thread.group! })))))
+      return;
+    const name = captain.thread.title;
+    const id = toastManager.add({
+      type: "success",
+      title: `Moved under ${name}`,
+      description: "Should it take over the work too?",
+      timeout: 10_000,
+      actionProps: {
+        children: "Hand over",
+        onClick: () => {
+          toastManager.close(id);
+          void handOver(threads, captain);
+        },
+      },
+    });
+  };
 
   /** Renames or recolors a section for every member, also those a filter or the archive hides. */
   const editSection = async (section: Section, name: string, icon: ThreadGroup["icon"]) => {

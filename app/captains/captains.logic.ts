@@ -593,6 +593,25 @@ ${
 } Your job is the same. Reply with one short line and wait for me.`;
 }
 
+/** Asks a captain to take over threads the user put in its crew. */
+export function handoffNote(
+  captain: Pick<Thread, "environmentId">,
+  threads: ReadonlyArray<Pick<Thread, "environmentId" | "id" | "title">>,
+): string {
+  const list = threads.map(({ environmentId, id, title }) => {
+    const machine =
+      environmentId === captain.environmentId ? "" : `, environmentId ${environmentId}`;
+    return `- ${JSON.stringify(title)} (thread ${id}${machine})`;
+  });
+  return [
+    "I put this work in your crew. Take it over from here:",
+    ...list,
+    "",
+    "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.",
+    "Tell me in one or two lines where it stands and what you will do next.",
+  ].join("\n");
+}
+
 export function captainBrief(input: {
   readonly threadId: ThreadId;
   readonly traits: Pick<CaptainTraits, "role" | "look" | "section"> & { readonly name: string };
