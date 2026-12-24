@@ -22,6 +22,8 @@ const ABOUT = "apps/web/src/components/settings/AboutVersionTitle.tsx";
 const HTML = "apps/web/index.html";
 const BOOT = "apps/web/src/lib/bootError.ts";
 const MARK = "apps/web/src/components/T3Wordmark.tsx";
+const SERVER = "apps/web/src/state/server.ts";
+const BACKGROUND = "apps/web/src/themeBackground.ts";
 
 const EDITS = [
   // Usage limits, context and free resources show from the start, before the first render.
@@ -42,6 +44,32 @@ const EDITS = [
     'import { wearDotMoon } from "./components/captains/dotMoon";\nimport { startEnvironmentThemeRepaint }',
   ],
   [APP, "  startDefaultThemeAdoption();", "  startDefaultThemeAdoption();\n  wearDotMoon();"],
+  // The theme is part of the front end, so it is there without any file on the server.
+  [
+    SERVER,
+    "export const themeServerEnvironmentThemesAtom = Atom.make(\n  (get)",
+    "const publishedThemesAtom = Atom.make(\n  (get)",
+  ],
+  [
+    SERVER,
+    ').pipe(Atom.withLabel("web-theme-server-environment-themes"));',
+    ').pipe(Atom.withLabel("web-theme-server-environment-themes"));\n\nexport const themeServerEnvironmentThemesAtom = Atom.make((get) =>\n  withDotMoon(get(publishedThemesAtom)),\n).pipe(Atom.withLabel("web-theme-server-and-bundled-themes"));',
+  ],
+  [
+    SERVER,
+    'import { primaryEnvironmentIdAtom, localEnvironmentIdAtom } from "./primaryEnvironment";',
+    'import { withDotMoon } from "../components/captains/bundledTheme";\nimport { primaryEnvironmentIdAtom, localEnvironmentIdAtom } from "./primaryEnvironment";',
+  ],
+  [
+    BACKGROUND,
+    'import { appAtomRegistry, subscribeAtomChanges }',
+    'import { bundledBackground } from "./components/captains/bundledTheme";\nimport { appAtomRegistry, subscribeAtomChanges }',
+  ],
+  [
+    BACKGROUND,
+    "  if (environmentId === null || themeId === undefined || key === null) return;\n",
+    "  if (environmentId === null || themeId === undefined || key === null) return;\n  const bundled = revision === undefined ? null : bundledBackground(revision);\n  if (bundled !== null) return show(bundled);\n",
+  ],
   // New chat: current work under the composer. A banner takes its place.
   [
     CHAT,

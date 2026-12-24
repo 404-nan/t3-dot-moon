@@ -2,8 +2,8 @@ import { setTheme } from "../../hooks/useTheme";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { themeServerEnvironmentThemesAtom, themeServerSettingsAtom } from "../../state/server";
 import { THEME_HALVES_STORAGE_KEY } from "../../themePalette";
+import { THEME_ID } from "./bundledTheme";
 
-const THEME_ID = "dot-moon";
 const WORN_KEY = "t3code:captains:dot-moon:v1";
 const STOCK_THEMES: ReadonlyArray<string | null> = [null, "system", "light", "dark"];
 
@@ -18,7 +18,7 @@ function hasPickedTheme(): boolean {
   );
 }
 
-/** Picks the Dot Moon theme once per device, if it is installed and no other theme was picked. */
+/** Picks the Dot Moon theme once per device, if no other theme was picked. */
 export function wearDotMoon(): () => void {
   const wear = () => {
     const published = appAtomRegistry.get(themeServerEnvironmentThemesAtom);

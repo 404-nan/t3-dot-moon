@@ -52,6 +52,7 @@ fix it, and save it as app/patches/$version.patch."
 say "Patch: $(basename "$patch")"
 git apply "$patch"
 cp -R "$app/captains" apps/web/src/components/
+cp "$app"/../dist/dot-moon.{json,webp} apps/web/src/components/captains/
 node "$app/edits.mjs" .
 cp .env.example .env              # without it, T3 Connect looks switched off
 
