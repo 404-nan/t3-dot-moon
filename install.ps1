@@ -39,14 +39,15 @@
     Remove-Item $tmp -Recurse -Force
   }
 
-  Set-Clipboard $dir
+  # Set-Clipboard can fail over a remote connection. The files are in place by now, so carry on.
+  $copied = try { Set-Clipboard $dir -ErrorAction Stop; " (it's on your clipboard)" } catch { "" }
   # In English on purpose: Windows PowerShell can garble Japanese in a script it downloads.
   Write-Host @"
 
 Done. Now, in T3 Code:
 
   1. Tap Alt, then open View > Use Custom Frontend...
-  2. Paste this path (it's on your clipboard)
+  2. Paste this path$copied
      $dir
   3. Choose Trust and Use
 
