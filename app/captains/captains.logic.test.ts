@@ -184,25 +184,33 @@ describe("captains", () => {
     expect(note).toContain('- "Ship" (thread t-2, environmentId vps)\n');
   });
 
-  it("gives agents the same texts in the skill", () => {
-    const mac = EnvironmentId.make("mac");
+  it.each([
+    {
+      project: null,
+      place: "with no project. The current folder is yours; keep your files here.",
+      notes: "CAPTAIN.md in this folder",
+    },
+    {
+      project: "Web shop",
+      place: "in the project Web shop.",
+      notes: "~/.t3-captains/<its group id>/CAPTAIN.md, outside the repository",
+    },
+  ])("gives agents the app's own brief in the skill, for project $project", (home) => {
     const threadId = ThreadId.make("THREAD_ID");
     const blank = { ...traits, name: "NAME", role: "ROLE" };
-    const brief = captainBrief(
-      {
-        threadId,
-        traits: blank,
-        job: "JOB",
-        machine: "MACHINE",
-        project: null,
-        routine: null,
-      },
-      "ja",
-    );
-    const group = JSON.stringify(captainGroup(threadId, blank));
-    expect(skillBrief).toBe(
-      `${brief.replace(group, "GROUP").replace("Japanese", "LANGUAGE")}\n`,
-    );
+    const input = { threadId, traits: blank, job: "JOB", machine: "MACHINE", routine: null };
+    const group = captainGroup(threadId, blank);
+    const brief = captainBrief({ ...input, project: home.project }, "ja")
+      .replace(JSON.stringify(group), "GROUP")
+      .replace("Japanese", "LANGUAGE")
+      .replace(group.id, "<its group id>");
+    expect(skillBrief.replace("PLACE", home.place).replace("NOTES", home.notes)).toBe(`${brief}\n`);
+    expect(skill).toContain(home.place);
+    expect(skill).toContain(home.notes);
+  });
+
+  it("gives agents the same handoff and faces in the skill", () => {
+    const mac = EnvironmentId.make("mac");
     expect(skill).toContain(
       handoffNote({ environmentId: mac }, [
         { environmentId: mac, id: ThreadId.make("<id>"), title: "Fix the login" },

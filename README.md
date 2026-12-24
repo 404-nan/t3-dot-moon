@@ -71,7 +71,7 @@ Drag a tile by its title to move it. The **…** on a tile hides it, and it wait
 | **Paused** | The agent stops |
 | **Done** | The thread is settled |
 
-Cards you wrote wait in **Up next**. Questions and new replies come to **Your turn** by themselves.
+Cards you wrote wait in **Up next**. Questions and new replies come to **Your turn** by themselves. A moon reads the replies in its own threads, so those don't.
 
 ### Hand work over by dragging it
 
@@ -107,7 +107,7 @@ There is a light one too.
 
 ### Let an agent set it up
 
-An empty cockpit has a button, **Set it all up for me**. It writes the request for you, and **Start now** sends it. The agent looks at your threads, makes the moons that fit your work, and writes cards for what is unfinished.
+Until you have your first moon, the **Moons** tile has a button, **Set it all up for me**. (No button? Add a project to T3 Code first.) It writes the request for you, and **Start now** sends it. The agent looks at your threads, makes the moons that fit your work, and writes cards for what is unfinished.
 
 To have your agents know Dot Moon from then on, give them the skill. This needs Node 22.20 or newer.
 
@@ -122,12 +122,12 @@ Then ask in any T3 Code thread, in your own words: "What needs me?", "Keep an ag
 - **It can do what T3 Code can do.** A custom front end can read your threads and run commands. That is true of this one as well. The code is in [`app`](app), and GitHub builds every release from it [in the open](.github/workflows/release.yml).
 - **It is made for T3 Code 0.1.17.** The app keeps updating by itself, and this front end stays where it is until you run the install line again. If something breaks after an update, restore the bundled front end first. If that fixes it, [open an issue here](https://github.com/404-nan/t3-dot-moon/issues), not with T3 Code.
 - **Moons and the cockpit are only in the desktop app.** In a browser, on a phone too, you get the theme. The native mobile app has its own themes and can't show this one. I checked the phone size in Chrome, not on a real iPhone.
-- **Your theme stays yours.** Dot Moon turns its theme on only if you never picked one. Otherwise, choose it in **Settings → Appearance**.
+- **Your theme stays yours.** Dot Moon puts its theme on once per device, and only over T3 Code's own look. If you picked another theme, that one stays, and Dot Moon is in **Settings → Appearance**.
 - The pictures use a demo project, and the numbers in them are samples.
 
 ## Use it in your language
 
-Dot Moon follows the language you picked in T3 Code: English, Deutsch, Español, Français, 日本語, 한국어, Polski, Português (Brasil), Русский, Svenska or 简体中文. To change it, open **Settings → General → Language**.
+Dot Moon follows the language you picked in T3 Code: English, Deutsch, Español, Français, 日本語, 한국어, Polski, Português (Brasil), Русский, Svenska or 中文（简体）. To change it, open **Settings → General → Language**.
 
 An AI wrote the translations. If a line sounds wrong in your language, fix it in [`app/i18n`](app/i18n) or [tell me](https://github.com/404-nan/t3-dot-moon/issues).
 

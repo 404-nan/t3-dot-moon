@@ -13,7 +13,7 @@ Dot Moon shows T3 Code's own threads, groups and scheduled tasks as a crew at wo
 | Its crew | The other threads in that group |
 | A section | Any other thread group |
 | Chats | Threads with no group |
-| A card in **Up next** | A `once` scheduled task that is switched off and never ran |
+| A card in **Up next** | A `once` scheduled task that is switched off and never ran, or whose last start failed |
 | A routine | A scheduled task that is on and posts in a moon's thread |
 | The other columns of the board | What each thread is doing. You can't set them, only change the work |
 
@@ -63,11 +63,15 @@ ROLE = Fixes what breaks
 JOB = Own the bugs in this project. When I report one, reproduce it first, then …
 LANGUAGE = <the user's language>
 MACHINE = this computer
+PLACE = in the project Web shop.
+NOTES = ~/.t3-captains/<its group id>/CAPTAIN.md, outside the repository
 THREAD_ID = <its thread id>
 GROUP = <the group you set, as JSON>
 ```
 
-Write the job as the user would: what it owns, what good work looks like, what it must not do without asking. For a moon in a project, add `You work in the project <title>, not in a folder of your own. Keep your notes in ~/.t3-captains/<its group id>/CAPTAIN.md, outside the repository.` For a moon on another machine, send the text of `brief.md` itself, because it can't read your files. The text is long, but it is sent once.
+Without a project, `PLACE` is `with no project. The current folder is yours; keep your files here.` and `NOTES` is `CAPTAIN.md in this folder`.
+
+Write the job as the user would: what it owns, what good work looks like, what it must not do without asking. For a moon on another machine, send the text of `brief.md` itself, because it can't read your files. The text is long, but it is sent once.
 
 A routine belongs to the thread that schedules it. So put it in the job, such as `Every weekday at 9:00, look for new pull requests and review them. Schedule that yourself, then introduce yourself and wait.` When they only say "in the morning", make it 9:00.
 
@@ -135,9 +139,9 @@ No tool can read what is left. **Limits left** in the cockpit shows it, so ask t
 
 ## Change the look
 
-Read `t3_theme_read` first. It has the guide and the current theme.
+Call `t3_theme_read` with `themeId: "dot-moon"` first. It returns the guide, which theme is on, and Dot Moon's JSON.
 
-Every update of Dot Moon writes the theme `dot-moon` anew, so never publish under that id. Take its JSON and change it under a new id such as `dot-moon-rose`, and use another new id for each later change. The big moon and the stars come from a picture next to the theme: in the themes folder, copy `dot-moon.webp` to `<new id>.webp` first, then publish with `t3_theme_set`.
+Every update of Dot Moon writes the theme `dot-moon` anew, so never publish under that id. Take that JSON and change it under a new id such as `dot-moon-rose`, and use another new id for each later change. The big moon and the stars come from a picture next to the theme: in the themes folder, copy `dot-moon.webp` to `<new id>.webp` first, then publish with `t3_theme_set`.
 
 ## Where to press
 
@@ -146,7 +150,7 @@ For what only the user can do, or when they ask where something is.
 | To do this | Press this |
 | --- | --- |
 | See everything | **Cockpit**, right under the search. Its views are **At a glance**, **Board** and **Map** |
-| Get everything set up | **Set it all up for me** in the **Moons** tile, while there is no moon yet |
+| Get everything set up | **Set it all up for me** in the **Moons** tile. It is there while there is no moon yet and T3 Code has a project |
 | Ask for something | The field on top of the cockpit, then **Start now**. **Add** keeps it as a card |
 | Start a card | Drag it to **Working**, or press **Start** on it |
 | Stop work | Drag it to **Paused**, or right-click it and choose **Stop** |
