@@ -259,7 +259,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
           <span
             className={cn(
               "mt-2.5 flex h-6 items-center gap-2 text-sidebar-muted-foreground text-xs",
-              routine && "pe-16",
+              routine && column === "next" && "pe-16",
             )}
           >
             {captain ? <PixelAvatar look={captain.look} className="size-5 shrink-0" /> : null}
@@ -285,7 +285,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
         >
           <EllipsisIcon className="size-4" />
         </button>
-        {routine ? (
+        {routine && column === "next" ? (
           <Button
             size="compact"
             variant="outline"

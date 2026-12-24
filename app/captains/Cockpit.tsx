@@ -112,7 +112,14 @@ export function Cockpit({ work }: { readonly work: Work }) {
         <CardEditor key={suggestion.number} work={work} text={suggestion.text} />
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={shown} strategy={rectSortingStrategy}>
-            <div className="grid gap-3 md:auto-rows-[21.5rem] md:grid-cols-2 xl:grid-cols-3">
+            {/* The top row grows to show all of its tiles. The one below takes the rest of the window. */}
+            <div
+              className={cn(
+                "grid gap-3 [--row:minmax(clamp(21.5rem,calc((100dvh-10.25rem)/2),28.5rem),min-content)] md:auto-rows-(--row) md:grid-cols-2 md:*:max-h-120 xl:grid-cols-3",
+                shown.length > 3 &&
+                  "xl:min-h-[min(100dvh-9.5rem,58rem)] xl:grid-rows-[var(--row)_minmax(20rem,1fr)] xl:[&>:nth-child(n+4)]:contain-size",
+              )}
+            >
               {shown.map((key, index) => {
                 const { title, Body, count }: TileContent = TILES[key];
                 return (
@@ -235,6 +242,8 @@ function Gauge(props: {
   readonly tone: Tone;
   readonly label: string;
   readonly note: string | null;
+  /** The note in full, when `note` is a short form of it. */
+  readonly full?: string | null;
 }) {
   return (
     <li className="flex min-w-0 items-center gap-3 py-2">
@@ -253,15 +262,18 @@ function Gauge(props: {
           {Math.round(props.left)}
           <span className="text-muted-foreground text-sm">%</span>
         </p>
-        <p className="truncate text-sm">{props.label}</p>
-        <p className="text-balance text-muted-foreground text-xs">{props.note}</p>
+        <p className="line-clamp-3 wrap-anywhere break-keep text-sm leading-tight">{props.label}</p>
+        <p className="text-balance text-muted-foreground text-xs" title={props.full ?? undefined}>
+          <span aria-hidden={props.full ? true : undefined}>{props.note}</span>
+          {props.full ? <span className="sr-only">{props.full}</span> : null}
+        </p>
       </div>
     </li>
   );
 }
 
 const GAUGES = "grid grid-cols-2 gap-x-2 px-2";
-const GROUP = "flex h-8 items-center gap-2 px-2 text-muted-foreground text-xs";
+const GROUP = "flex h-7 items-center gap-2 px-2 text-muted-foreground text-xs";
 
 /** Servers send these names in English. Any other name shows as it comes. */
 const WINDOWS: Readonly<Record<string, string | Msg>> = {
@@ -303,7 +315,8 @@ function Limits({ work: { now } }: TileProps) {
                 left={left}
                 tone={left <= 10 ? "error" : left <= 20 ? "warning" : null}
                 label={m(WINDOWS[window.label] ?? window.label)}
-                note={next && formatResetsIn(next.member.window, now, m)}
+                note={next && formatResetsIn(next.member.window, now, m, "refill")}
+                full={next && formatResetsIn(next.member.window, now, m)}
               />
             );
           })}
