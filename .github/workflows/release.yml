@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: voidzero-dev/setup-vp@v1.23.2
+        with:
+          run-install: false # there is nothing to install here; build.sh does it in T3 Code's source
       - run: app/build.sh "$T3_CODE" ${{ matrix.language }}
       - uses: actions/upload-artifact@v7
         with:
