@@ -42,6 +42,12 @@ https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/install.sh
 
 **元に戻す時**は **表示 → 同梱のフロントエンドに戻す**。**新しくする時**は、同じ1行をもう一度実行します。
 
+[t3extensions](https://t3extensions.com) を使っているなら、同じ画面をこちらでもデスクトップアプリに入れられます。新しくするのも、前の版に戻すのもこの道具でできます。
+
+```sh
+npx t3extensions install https://github.com/404-nan/t3-dot-moon/releases/latest/download/t3-dot-moon-ja.json
+```
+
 ## できる事
 
 ### 仕事を顔に重ねて渡す

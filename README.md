@@ -43,6 +43,12 @@ It downloads a finished build, so nothing is compiled on your computer. It write
 
 **To go back**, open **View → Restore Bundled Frontend**. **To update**, run the same line again.
 
+Already use [t3extensions](https://t3extensions.com)? This installs the same front end in the desktop app, and lets you update and roll back:
+
+```sh
+npx t3extensions install https://github.com/404-nan/t3-dot-moon/releases/latest/download/t3-dot-moon.json
+```
+
 ## What you get
 
 ### Hand work over by dragging it

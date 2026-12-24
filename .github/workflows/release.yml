@@ -42,6 +42,7 @@ jobs:
           merge-multiple: true
       - run: |
           cp dist/dot-moon.json dist/dot-moon.webp files/
+          app/listing.sh "$GITHUB_REF_NAME" "$T3_CODE" files
           cd files && sha256sum * > SHA256SUMS
       - uses: actions/attest-build-provenance@v4
         with:
