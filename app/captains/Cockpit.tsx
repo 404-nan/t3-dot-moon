@@ -35,6 +35,7 @@ import { providerClients } from "../settings/providerDriverMeta";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { useArrived } from "./arrived";
 import { moodOf, nextRunLabel, PresenceBadge, useLatest } from "./CaptainCard";
 import { useLastVisited } from "./CaptainSidebar";
 import {
@@ -227,8 +228,14 @@ const RESTING: CaptainLook = { name: "coffee", color: "gray" };
 
 /** What a tile says while it has nothing to show. */
 function Quiet(props: { readonly children: ReactNode; readonly action?: ReactNode }) {
+  const arrived = useArrived();
   return (
-    <div className="flex h-full min-h-32 flex-col items-center justify-center gap-3 px-6 pb-6 text-center text-muted-foreground text-sm">
+    <div
+      className={cn(
+        "flex h-full min-h-32 flex-col items-center justify-center gap-3 px-6 pb-6 text-center text-muted-foreground text-sm",
+        !arrived && "invisible",
+      )}
+    >
       <PixelAvatar look={RESTING} className="size-9 opacity-70" />
       <p className="text-pretty">{props.children}</p>
       {props.action}
@@ -346,7 +353,13 @@ function Machine(props: { readonly environmentId: EnvironmentId; readonly name: 
     <section aria-label={name}>
       <h3 className={GROUP}>{name}</h3>
       {load === null ? (
-        <p className="px-2 text-muted-foreground text-sm">
+        <p
+          className={cn(
+            "px-2 text-muted-foreground text-sm",
+            // As tall as the gauges that are on their way.
+            result._tag === "Initial" && "invisible min-h-37",
+          )}
+        >
           <T>Not connected right now.</T>
         </p>
       ) : (

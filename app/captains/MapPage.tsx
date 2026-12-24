@@ -8,6 +8,7 @@ import { SidebarInset } from "../ui/sidebar";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
+import { useArrived } from "./arrived";
 import { PixelAvatar } from "./PixelAvatar";
 import { Cockpit } from "./Cockpit";
 import { WorkKanban } from "./WorkKanban";
@@ -25,6 +26,7 @@ export function MapPage() {
   const gt = useGT();
   const m = useMessages();
   const work = useWork();
+  const arrived = useArrived();
   const panel = useWorkPanel();
   const view = useMapView(({ view }) => view);
   return (
@@ -75,7 +77,12 @@ export function MapPage() {
       ) : (
         <div className="min-h-0 flex-1 overflow-auto px-4 pb-8">
           {work.threads.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-muted-foreground text-sm">
+            <div
+              className={cn(
+                "flex h-full flex-col items-center justify-center gap-3 text-center text-muted-foreground text-sm",
+                !arrived && "invisible",
+              )}
+            >
               <PixelAvatar look={{ name: "coffee", color: "gray" }} className="size-9 opacity-70" />
               <T>Start a thread, and it shows up here.</T>
             </div>

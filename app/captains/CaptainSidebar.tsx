@@ -48,6 +48,7 @@ import { ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { useSidebarMobile } from "../ui/sidebar";
 import { cn, randomUUID } from "~/lib/utils";
+import { useArrived } from "./arrived";
 import { CalendarView } from "./CalendarView";
 import { CaptainCard, moodOf, nextRunLabel, PresenceBadge } from "./CaptainCard";
 import { CaptainDialog, SectionDialog } from "./CaptainDialog";
@@ -301,6 +302,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   const { options } = useSidebarOptions();
   const views = useThreadViews(props.threads, partition);
   const routines = useRoutines(props.connectedEnvironmentIds);
+  const arrived = useArrived();
   const lastVisited = useLastVisited();
   const now = Date.parse(`${useNowMinute()}:00.000Z`);
   const actions = useCaptainActions();
@@ -1084,7 +1086,12 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
           })}
         </ul>
         {shown.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-2 py-10 text-center text-sidebar-muted-foreground text-xs">
+          <div
+            className={cn(
+              "flex flex-col items-center gap-2 px-2 py-10 text-center text-sidebar-muted-foreground text-xs",
+              !arrived && "invisible",
+            )}
+          >
             <PixelAvatar
               look={{ name: "coffee", color: "gray" }}
               mood={options.motion ? "awake" : undefined}
@@ -1146,6 +1153,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             className={cn(
               ROW_CLASS,
               "gap-3 border-sidebar-border border-dashed px-3 py-3 text-sidebar-muted-foreground text-xs",
+              !arrived && "invisible",
             )}
           >
             <PixelAvatar

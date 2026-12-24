@@ -5,6 +5,7 @@ import { type MouseEvent, useState } from "react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { cn } from "~/lib/utils";
+import { useArrived } from "./arrived";
 import type { Captain } from "./captains.logic";
 import { PixelAvatar } from "./PixelAvatar";
 import { dayStart, isLive, plannedRuns, postsToThread, type Routine, routinesOf } from "./routines";
@@ -32,6 +33,7 @@ export function CalendarView(props: {
 }) {
   const gt = useGT();
   const { routines, captains } = props;
+  const arrived = useArrived();
   const now = Date.parse(`${useNowMinute()}:00.000Z`);
   const { runRoutine, toggleRoutine, deleteRoutine } = useCaptainActions();
   const [chosen, setChosen] = useState<number | null>(null);
@@ -143,7 +145,12 @@ export function CalendarView(props: {
           </h3>
           {runsOn(day).map((run) => row(run, run.at))}
           {runsOn(day).length === 0 ? (
-            <p className="px-2 py-2 text-sidebar-muted-foreground text-xs">
+            <p
+              className={cn(
+                "px-2 py-2 text-sidebar-muted-foreground text-xs",
+                !arrived && "invisible",
+              )}
+            >
               {gt`Nothing scheduled.`}
             </p>
           ) : null}
@@ -159,7 +166,12 @@ export function CalendarView(props: {
         </section>
       ) : null}
       {routines.length === 0 ? (
-        <p className="px-2 py-4 text-center text-sidebar-muted-foreground text-xs">
+        <p
+          className={cn(
+            "px-2 py-4 text-center text-sidebar-muted-foreground text-xs",
+            !arrived && "invisible",
+          )}
+        >
           {gt`Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.`}
         </p>
       ) : null}

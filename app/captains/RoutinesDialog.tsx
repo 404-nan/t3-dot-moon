@@ -2,6 +2,7 @@ import { useGT, useMessages } from "gt-react";
 import { PauseIcon, PlayIcon, SkipForwardIcon, Trash2Icon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { cn } from "~/lib/utils";
 import { ScheduledRelativeLabel } from "../settings/ScheduledRelativeLabel";
 import { Button } from "../ui/button";
 import {
@@ -13,6 +14,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
+import { useArrived } from "./arrived";
 import type { Captain } from "./captains.logic";
 import { PixelAvatar } from "./PixelAvatar";
 import { isRoutineValid, RoutineFields, useScheduleLabel } from "./RoutineFields";
@@ -52,6 +54,7 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
   const m = useMessages();
   const { thread, look } = props.captain;
   const routines = routinesOf(useRoutines([thread.environmentId]), thread);
+  const arrived = useArrived();
   const { addRoutine, runRoutine, toggleRoutine, deleteRoutine } = useCaptainActions();
   const [draft, setDraft] = useState<RoutineDraft>(() => defaultRoutine(m));
   const [busy, setBusy] = useState(false);
@@ -122,7 +125,9 @@ export function RoutinesDialog(props: { readonly captain: Captain; readonly onCl
               );
             })}
             {routines.length === 0 ? (
-              <li className="py-2 text-muted-foreground text-sm">{gt`Nothing scheduled yet.`}</li>
+              <li className={cn("py-2 text-muted-foreground text-sm", !arrived && "invisible")}>
+                {gt`Nothing scheduled yet.`}
+              </li>
             ) : null}
           </ul>
           <form
