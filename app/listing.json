@@ -15,8 +15,8 @@
   "repo": "https://github.com/404-nan/t3-dot-moon",
   "tags": ["agents", "kanban", "usage-limits", "dashboard", "sidebar", "theme", "drag-and-drop"],
   "screenshots": [
-    { "src": "hero.webp", "alt": "Dragging a thread onto an agent, then handing the work over so it starts running" },
-    { "src": "board.webp", "alt": "The board: a chief on top, five moons under it, and the threads each one is working on" },
+    { "src": "hero.webp", "alt": "Dragging a thread onto an agent and handing the work over, then opening the cockpit to see how much of each limit is left" },
+    { "src": "board.webp", "alt": "The board: five columns from Up next to Done, with a card on its way to Working" },
     { "src": "meter.webp", "alt": "The moon going from full to a thin crescent as the context goes from 12% to 91%" },
     { "src": "light.webp", "alt": "Dot Moon in light mode" }
   ]

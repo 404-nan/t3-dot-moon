@@ -2,7 +2,7 @@
 
 A cockpit for T3 Code. One page shows what is left of your limits, what is running and what waits for you. Every agent gets a face, and the moon wanes as your context fills up.
 
-![Dragging a thread onto an agent, then handing the work over so it starts running](media/hero.webp)
+![Dragging a thread onto an agent and handing the work over, then opening the cockpit to see how much of each limit is left](media/hero.webp)
 
 [日本語](README.ja.md)
 
@@ -43,7 +43,7 @@ It downloads a finished build, so nothing is compiled on your computer. It write
 
 **To go back**, open **View → Restore Bundled Frontend**. **To update**, run the same line again.
 
-Already use [t3extensions](https://t3extensions.com)? This installs the same front end in the desktop app, and lets you update and roll back:
+Already use [t3extensions](https://t3extensions.com)? This installs the same front end in the desktop app, and lets you update and roll back. It needs Node 18 or newer.
 
 ```sh
 npx t3extensions install @404-nan/dot-moon
@@ -109,7 +109,7 @@ There is a light one too.
 
 An empty cockpit has a button, **Set it all up for me**. It writes the request for you, and **Start now** sends it. The agent looks at your threads, makes the moons that fit your work, and writes cards for what is unfinished.
 
-To have your agents know Dot Moon from then on, give them the skill:
+To have your agents know Dot Moon from then on, give them the skill. This needs Node 22.20 or newer.
 
 ```sh
 npx skills add 404-nan/t3-dot-moon -g

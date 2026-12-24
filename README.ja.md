@@ -2,7 +2,7 @@
 
 T3 Code をコックピットに変えます。リミットの残り、動いている仕事、あなたの番が1枚で見えます。AI の担当に顔が付き、コンテキストを使うほど月が欠けていきます。
 
-![仕事を担当の顔に重ねて渡し、そのまま任せると動き出す様子](media/hero.webp)
+![仕事を担当の顔に重ねて任せ、続けてコックピットを開いてリミットの残りを見る様子](media/hero.webp)
 
 [English](README.md)
 
@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/install.sh
 
 **元に戻す時**は **表示 → 同梱のフロントエンドに戻す**。**新しくする時**は、同じ1行をもう一度実行します。
 
-[t3extensions](https://t3extensions.com) を使っているなら、同じ画面をこちらでもデスクトップアプリに入れられます。新しくするのも、前の版に戻すのもこの道具でできます。
+[t3extensions](https://t3extensions.com) を使っているなら、同じ画面をこちらでもデスクトップアプリに入れられます。新しくするのも、前の版に戻すのもこの道具でできます。Node 18 以上が要ります。
 
 ```sh
 npx t3extensions install @404-nan/dot-moon
@@ -108,7 +108,7 @@ npx t3extensions install @404-nan/dot-moon
 
 まだ担当がいない時は、コックピットに **全部用意して** が出ます。押すと頼む文が上の欄に入り、**今すぐ始める** で AI に届きます。AI があなたのスレッドを見て、仕事に合う担当を作り、やり残しをカードにします。
 
-この先もずっと AI に Dot Moon を使わせるなら、スキルを入れておきます。
+この先もずっと AI に Dot Moon を使わせるなら、スキルを入れておきます。Node 22.20 以上が要ります。
 
 ```sh
 npx skills add 404-nan/t3-dot-moon -g
