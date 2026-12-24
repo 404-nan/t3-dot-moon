@@ -1,6 +1,6 @@
 # Dot Moon
 
-A front end for T3 Code. Every agent gets a face, all their work sits on one board, and the moon wanes as your context fills up.
+A cockpit for T3 Code. One page shows what is left of your limits, what is running and what waits for you. Every agent gets a face, and the moon wanes as your context fills up.
 
 ![Dragging a thread onto an agent, then handing the work over so it starts running](media/hero.webp)
 
@@ -46,22 +46,44 @@ It downloads a finished build, so nothing is compiled on your computer. It write
 Already use [t3extensions](https://t3extensions.com)? This installs the same front end in the desktop app, and lets you update and roll back:
 
 ```sh
-npx t3extensions install https://github.com/404-nan/t3-dot-moon/releases/latest/download/t3-dot-moon.json
+npx t3extensions install @404-nan/dot-moon
 ```
 
 ## What you get
+
+### Everything on one page
+
+![The cockpit: how much of each limit is left, two threads that wait for you, the work that is running, the moons, what comes next, and the free CPU, memory and disk](media/cockpit.webp)
+
+**Cockpit** sits right under the search. You see what is left of each limit and when it resets, who waits for an answer, what is running, what comes next, and how much CPU, memory and disk is free.
+
+Write what should get done in the field at the top, and pick who does it. **Start now** starts it. **Add** keeps it as a card for later.
+
+Drag a tile by its title to move it. The **…** on a tile hides it, and it waits at the bottom of the page until you want it back.
+
+### Move a card, and the work moves
+
+![The board: five columns from Up next to Done, with a card on its way to Working](media/board.webp)
+
+| Drop a card on | What happens |
+| --- | --- |
+| **Working** | The agent starts, or carries on where it stopped |
+| **Paused** | The agent stops |
+| **Done** | The thread is settled |
+
+Cards you wrote wait in **Up next**. Questions and new replies come to **Your turn** by themselves.
 
 ### Hand work over by dragging it
 
 Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drop a thread on a moon and it moves under it. Press **Hand over** and that moon reads it and carries on. Until you press it, nothing runs.
 
-You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Moons can give each other work, and wake up on a schedule: hourly, daily, on weekdays or weekly.
+You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Moons can give each other work. They can also wake up every few hours, daily, on weekdays or weekly.
 
-### See who is doing what
+### See who works for whom
 
-![The board: a chief on top, five moons under it, and the threads each one is working on](media/board.webp)
+![The map: a chief on top, five moons under it, and the threads each one is working on](media/map.webp)
 
-The button next to **Moons** lists all the work. Make the list bigger and it becomes this board. If something is waiting for you, it turns orange, and so does the line that leads to it.
+**Map** is the third view of the cockpit. If something waits for you, it turns orange, and so does the line that leads to it.
 
 ### Know how much is left
 
@@ -83,20 +105,38 @@ There is a light one too.
 
 ![Dot Moon in light mode](media/light.webp)
 
+### Let an agent set it up
+
+An empty cockpit has a button, **Set it all up for me**. It writes the request for you, and **Start now** sends it. The agent looks at your threads, makes the moons that fit your work, and writes cards for what is unfinished.
+
+To have your agents know Dot Moon from then on, give them the skill:
+
+```sh
+npx skills add 404-nan/t3-dot-moon -g
+```
+
+Then ask in any T3 Code thread, in your own words: "What needs me?", "Keep an agent for reviews", "Do these cards tonight".
+
 ## Before you install
 
 - **It can do what T3 Code can do.** A custom front end can read your threads and run commands. That is true of this one as well. The code is in [`app`](app), and GitHub builds every release from it [in the open](.github/workflows/release.yml).
 - **It is made for T3 Code 0.1.17.** The app keeps updating by itself, and this front end stays where it is until you run the install line again. If something breaks after an update, restore the bundled front end first. If that fixes it, [open an issue here](https://github.com/404-nan/t3-dot-moon/issues), not with T3 Code.
-- **Moons and the board are only in the desktop app.** In a browser, on a phone too, you get the theme. The native mobile app has its own themes and can't show this one. I checked the phone size in Chrome, not on a real iPhone.
+- **Moons and the cockpit are only in the desktop app.** In a browser, on a phone too, you get the theme. The native mobile app has its own themes and can't show this one. I checked the phone size in Chrome, not on a real iPhone.
 - **Your theme stays yours.** Dot Moon turns its theme on only if you never picked one. Otherwise, choose it in **Settings → Appearance**.
 - The pictures use a demo project, and the numbers in them are samples.
 
-It speaks English and Japanese, and follows your computer's language. To choose, add `-s -- en` or `-s -- ja` after `bash`. On Windows, set `$env:DOT_MOON_LANG` first.
+## Use it in your language
+
+Dot Moon follows the language you picked in T3 Code: English, Deutsch, Español, Français, 日本語, 한국어, Polski, Português (Brasil), Русский, Svenska or 简体中文. To change it, open **Settings → General → Language**.
+
+An AI wrote the translations. If a line sounds wrong in your language, fix it in [`app/i18n`](app/i18n) or [tell me](https://github.com/404-nan/t3-dot-moon/issues).
+
+## More
 
 <details>
 <summary><b>Only want the theme?</b></summary>
 
-You get the context moon, the stars, the meters and the model picker, without the agents and the board.
+You get the context moon, the stars, the meters and the model picker, without the moons and the cockpit.
 
 macOS / Linux
 
@@ -120,11 +160,10 @@ Then pick **Dot Moon** in **Settings → Appearance**. If it isn't there, reopen
 <details>
 <summary><b>Change it or build it yourself</b></summary>
 
-**The front end.** `app/captains` is the sidebar, the board and the faces. `app/build.sh` gets T3 Code's source, adds them, and writes the result to `.build/`. It needs git, node and [Vite+](https://viteplus.dev/guide/).
+**The front end.** `app/captains` is the sidebar, the cockpit and the faces, and `app/i18n` has the translations. `app/build.sh` gets T3 Code's source, adds them, and writes the result to `.build/`. It needs git, node and [Vite+](https://viteplus.dev/guide/).
 
 ```sh
-app/build.sh 0.1.17      # English
-app/build.sh 0.1.17 ja   # Japanese
+app/build.sh 0.1.17
 ```
 
 **The theme.** `src/theme.css` is the look, `src/moon.webp` is the picture, `src/meter.webp` is the small moon used when the picture is missing, and the colors are in `build.py`.
@@ -151,7 +190,7 @@ Two things I learned:
 
 ## Credits
 
-- **[Captains](https://github.com/SoulSniper-V2/captains)** by SoulSniper-V2 (MIT). The agents in the sidebar, the dragging, the routines and the calendar come from there. Dot Moon calls them moons, and adds the board, the **Hand over** button, new faces, the moon and Japanese.
+- **[Captains](https://github.com/SoulSniper-V2/captains)** by SoulSniper-V2 (MIT). The agents in the sidebar, the dragging, the routines and the calendar come from there. Dot Moon calls them moons, and adds the cockpit, the **Hand over** button, new faces, the moon and the translations.
 - **[T3 Code](https://github.com/pingdotgg/t3code)** by T3 Tools Inc. (MIT). This is their front end with these changes on top.
 - Moon: NASA's Scientific Visualization Studio, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)
 - Milky Way: NASA's Scientific Visualization Studio, [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851)
