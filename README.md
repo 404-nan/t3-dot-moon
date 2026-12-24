@@ -2,7 +2,7 @@
 
 A front end for T3 Code. Every agent gets a face, all their work sits on one board, and the moon wanes as your context fills up.
 
-![Dragging a thread onto an agent in the sidebar to hand it over](media/hero.webp)
+![Dragging a thread onto an agent, then handing the work over so it starts running](media/hero.webp)
 
 [日本語](README.ja.md)
 
