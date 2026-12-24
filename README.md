@@ -60,7 +60,7 @@ You can also use **Add theme** with just the `.json`. You get everything except 
 ## Good to know
 
 - Tested on T3 Code 0.1.17, in the web app. A few parts depend on T3 Code's internal class names, so an update can put them back to the stock look. Open an issue if you see that.
-- T3 Code themes don't apply to the mobile app.
+- On a phone, open your T3 Code server's web app in the browser and Dot Moon works there too. The native mobile app uses its own themes, so it can't show this one. Checked at iPhone size in Chrome, not on a real iPhone.
 - The screenshots use a demo project. The waning animation was made by changing the meter's value by hand.
 
 ## Change it
