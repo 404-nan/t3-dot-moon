@@ -125,14 +125,12 @@
     --work-panel-controls-right: var(--workspace-controls-right);
   }
 
-  [data-slot="sidebar-wrapper"]:has(> [data-work-panel="side"]):not(
-      :has([data-right-panel-tabbar])
-    )
+  [data-slot="sidebar-wrapper"]:has(> [data-work-panel]):not(:has([data-right-panel-tabbar]))
     [data-slot="sidebar-inset"] {
     --workspace-controls-right: calc(var(--work-panel-controls-right) + 19rem);
   }
 
-  [data-slot="sidebar-wrapper"]:has([data-right-panel-tabbar]) > [data-work-panel="side"] {
+  [data-slot="sidebar-wrapper"]:has([data-right-panel-tabbar]) > [data-work-panel] {
     display: none;
   }
 }

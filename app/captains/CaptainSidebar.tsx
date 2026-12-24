@@ -10,19 +10,28 @@ import type {
   ScopedThreadRef,
   ThreadGroup,
 } from "@t3tools/contracts";
-import { useNavigate } from "@tanstack/react-router";
+import { useMatches, useNavigate } from "@tanstack/react-router";
+import { part, plural, useGT, useMessages } from "gt-react";
 import {
   CalendarClockIcon,
   CalendarDaysIcon,
   ChevronDownIcon,
   EllipsisIcon,
   InboxIcon,
+  LayoutDashboardIcon,
   ListTodoIcon,
   type LucideIcon,
   MessagesSquareIcon,
   PlusIcon,
 } from "lucide-react";
-import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, useState } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  Fragment,
+  type MouseEvent,
+  type ReactNode,
+  useState,
+} from "react";
 import { create } from "zustand";
 
 import { requestConfirmDialog } from "../../confirmDialog";
@@ -33,9 +42,11 @@ import { groupIconColor } from "../../projectIconColors";
 import { useUiStateStore } from "../../uiStateStore";
 import { ProjectFavicon, ThreadGroupIcon } from "../ProjectFavicon";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { useNavigateToMainApp } from "../sidebar/mainAppLocation";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
 import { ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { useSidebarMobile } from "../ui/sidebar";
 import { cn, randomUUID } from "~/lib/utils";
 import { CalendarView } from "./CalendarView";
 import { CaptainCard, moodOf, nextRunLabel, PresenceBadge } from "./CaptainCard";
@@ -61,7 +72,6 @@ import { CustomizePanel, ROW_STYLES, SORTS, VIEWS } from "./CustomizePanel";
 import { PixelAvatar } from "./PixelAvatar";
 import { nextRun, routinesOf, useRoutines } from "./routines";
 import { RoutinesDialog } from "./RoutinesDialog";
-import { WorkPanelToggle } from "./WorkPanel";
 import {
   DROP,
   type Dragged,
@@ -122,12 +132,56 @@ const VIEW_ICONS: Record<Exclude<SidebarView, null>, LucideIcon> = {
   calendar: CalendarDaysIcon,
 };
 
+/** One line of the sidebar's top: an icon and what it opens. */
+export function NavRow({
+  icon: Icon,
+  label,
+  count = 0,
+  isOpen = false,
+  ...button
+}: Omit<ComponentProps<"button">, "children" | "className" | "type"> & {
+  readonly icon: LucideIcon;
+  readonly label: string;
+  readonly count?: number;
+  readonly isOpen?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      {...button}
+      className={cn(
+        ROW_CLASS,
+        "h-9 gap-3 px-2 text-sm disabled:pointer-events-none disabled:opacity-50",
+        isOpen && "border-foreground/40 bg-foreground/12 hover:bg-foreground/16",
+      )}
+    >
+      <Icon
+        className={cn(
+          "size-4.5 shrink-0 text-sidebar-muted-foreground",
+          isOpen && "text-sidebar-foreground",
+        )}
+      />
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {count > 0 ? <span className={TIME_CLASS}>{count}</span> : null}
+    </button>
+  );
+}
+
+export const useOnMap = () =>
+  useMatches({ select: (matches) => matches.some(({ routeId }) => routeId === "/_chat/map") });
+
 export function SidebarNav(props: {
   readonly threads: ReadonlyArray<Thread>;
   readonly partition: SidebarPartition;
   readonly view: SidebarView;
   readonly onViewChange: (view: SidebarView) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
+  const navigate = useNavigate();
+  const navigateToMainApp = useNavigateToMainApp();
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  const onMap = useOnMap();
   const { inbox, active } = useThreadViews(props.threads, props.partition);
   const { options } = useSidebarOptions();
   const counts = { inbox: inbox.length, active: active.length, calendar: 0 };
@@ -135,35 +189,32 @@ export function SidebarNav(props: {
   const shown = VIEWS.filter(
     ({ value }) => !options.hiddenViews.includes(value) || props.view === value,
   );
-  if (shown.length === 0) return null;
   return (
-    <nav aria-label="Views" className="flex flex-col gap-px pb-1">
-      {shown.map(({ value, label }) => {
-        const Icon = VIEW_ICONS[value];
-        const isOpen = props.view === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={isOpen}
-            onClick={() => props.onViewChange(isOpen ? null : value)}
-            className={cn(
-              ROW_CLASS,
-              "h-9 gap-3 px-2 text-sm",
-              isOpen && "border-foreground/40 bg-foreground/12 hover:bg-foreground/16",
-            )}
-          >
-            <Icon
-              className={cn(
-                "size-4.5 shrink-0 text-sidebar-muted-foreground",
-                isOpen && "text-sidebar-foreground",
-              )}
-            />
-            <span className="flex-1">{label}</span>
-            {counts[value] > 0 ? <span className={TIME_CLASS}>{counts[value]}</span> : null}
-          </button>
-        );
-      })}
+    <nav aria-label={gt`Views`} className="flex flex-col gap-px pt-px pb-1">
+      <NavRow
+        icon={LayoutDashboardIcon}
+        label={gt({ context: "page with every agent and thread" })`Cockpit`}
+        isOpen={onMap}
+        aria-current={onMap ? "page" : undefined}
+        onClick={() => {
+          if (isMobile) setOpenMobile(false);
+          void (onMap ? navigateToMainApp() : navigate({ to: "/map" }));
+        }}
+      />
+      {shown.map(({ value, label }) => (
+        <NavRow
+          key={value}
+          icon={VIEW_ICONS[value]}
+          label={m(label)}
+          count={counts[value]}
+          isOpen={props.view === value}
+          aria-pressed={props.view === value}
+          onClick={() => {
+            if (onMap) navigateToMainApp();
+            props.onViewChange(props.view === value ? null : value);
+          }}
+        />
+      ))}
     </nav>
   );
 }
@@ -242,6 +293,8 @@ const lucideOf = (icon: ThreadGroup["icon"]): CaptainLook | undefined =>
 
 /** A view (Inbox, Active work, Calendar), or the captains and sections that sit above Chats. */
 export function CaptainSidebar(props: CaptainSidebarProps) {
+  const gt = useGT();
+  const m = useMessages();
   const { partition, arranged, routeThreadKey } = props;
   const { captains } = partition;
   const { tiles, rows, sections, collapsed, prefsOf } = arranged;
@@ -297,18 +350,18 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   const captainMenu = async (event: MouseEvent, captain: Captain) => {
     const { thread } = captain;
     const picked = await showMenu<string>(event, [
-      { id: "edit", label: "Edit captain…" },
-      { id: "routines", label: "Routines…" },
-      { id: "new-thread", label: "New thread under this captain" },
+      { id: "edit", label: gt`Edit moon…` },
+      { id: "routines", label: gt`Routines…` },
+      { id: "new-thread", label: gt`New thread under this moon` },
       {
         id: "move",
-        label: "Show in",
+        label: gt({ context: "menu, place in the sidebar" })`Show in`,
         separatorBefore: true,
         children: [
-          { id: "tile", label: "Top, as a big tile", checked: captain.tile },
+          { id: "tile", label: gt`Top, as a big tile`, checked: captain.tile },
           {
             id: "row",
-            label: "Top, as a row",
+            label: gt`Top, as a row`,
             checked: !captain.tile && captain.section === null,
           },
           ...sections.map((section, index) => ({
@@ -317,11 +370,11 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             checked: captain.section !== null && sectionKeyOf(captain.section) === section.key,
             separatorBefore: index === 0,
           })),
-          { id: "new-section", label: "New section…", separatorBefore: true },
+          { id: "new-section", label: gt`New section…`, separatorBefore: true },
         ],
       },
-      { id: "retire", label: "Turn into a normal thread", separatorBefore: true },
-      { id: "archive", label: "Archive captain", destructive: true },
+      { id: "retire", label: gt`Turn into a normal thread`, separatorBefore: true },
+      { id: "archive", label: gt`Archive moon`, destructive: true },
     ]);
     if (picked === null) return;
     if (picked === "edit") open({ kind: "captain", captain, section: null });
@@ -336,8 +389,8 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     else if (picked === "archive") {
       const confirmed = await requestConfirmDialog(
         captain.workers.length > 0
-          ? `Archive ${thread.title}? Its open threads stay in a section named ${thread.title}.`
-          : `Archive ${thread.title}?`,
+          ? gt`Archive ${{ name: thread.title }}? Its open threads stay in a section named ${{ name: thread.title }}.`
+          : gt`Archive ${{ name: thread.title }}?`,
       );
       if (confirmed) props.onArchive(refOf(thread));
     } else
@@ -368,17 +421,17 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     const prefs = prefsOf(key);
     const done = threads.filter((thread) => presenceOf(thread) === "idle");
     const picked = await showMenu<string>(event, [
-      { id: "thread", label: "New thread here" },
-      { id: "captain", label: "New captain here…" },
-      { id: "edit", label: "Edit name, icon and color…", separatorBefore: true },
+      { id: "thread", label: gt`New thread here` },
+      { id: "captain", label: gt`New moon here…` },
+      { id: "edit", label: gt`Edit name, icon and color…`, separatorBefore: true },
       {
         id: "rows",
-        label: "Show threads as",
+        label: gt({ context: "menu, followed by a row size" })`Show threads as`,
         children: [
-          { id: "rows:", label: "Same as sidebar", checked: prefs.rows === undefined },
+          { id: "rows:", label: gt`Same as sidebar`, checked: prefs.rows === undefined },
           ...ROW_STYLES.map(({ value, label }, position) => ({
             id: `rows:${value}`,
-            label,
+            label: m(label),
             checked: prefs.rows === value,
             separatorBefore: position === 0,
           })),
@@ -386,26 +439,38 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
       },
       {
         id: "sort",
-        label: "Sort by",
+        label: gt`Sort by`,
         children: [
-          { id: "sort:", label: "Same as sidebar", checked: prefs.sort === undefined },
+          { id: "sort:", label: gt`Same as sidebar`, checked: prefs.sort === undefined },
           ...SORTS.map(({ value, label }, position) => ({
             id: `sort:${value}`,
-            label,
+            label: m(label),
             checked: prefs.sort === value,
             separatorBefore: position === 0,
           })),
-          { id: "sort:manual", label: "My order", checked: prefs.sort === "manual" },
+          { id: "sort:manual", label: gt`My order`, checked: prefs.sort === "manual" },
         ],
       },
-      ...(index > 0 ? [{ id: "up", label: "Move up", separatorBefore: true }] : []),
+      ...(index > 0 ? [{ id: "up", label: gt`Move up`, separatorBefore: true }] : []),
       ...(index < sections.length - 1
-        ? [{ id: "down", label: "Move down", separatorBefore: index === 0 }]
+        ? [{ id: "down", label: gt`Move down`, separatorBefore: index === 0 }]
         : []),
       ...(done.length > 0
-        ? [{ id: "settle", label: `Settle ${done.length} quiet`, separatorBefore: true }]
+        ? [
+            {
+              id: "settle",
+              label: gt`${plural(
+                { count: done.length },
+                {
+                  one: part`Settle ${{ count: done.length }} quiet thread`,
+                  other: part`Settle ${{ count: done.length }} quiet threads`,
+                },
+              )}`,
+              separatorBefore: true,
+            },
+          ]
         : []),
-      { id: "remove", label: "Remove section", destructive: true, separatorBefore: true },
+      { id: "remove", label: gt`Remove section`, destructive: true, separatorBefore: true },
     ]);
     if (picked === null) return;
     if (picked === "captain") open({ kind: "captain", captain: null, section: section.name });
@@ -513,21 +578,21 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
       case "section": {
         const section = sectionNamed(to.key);
         return item.kind === "threads" && section && holds(section, item.threads)
-          ? "Move here"
-          : `Move to ${section?.name ?? "section"}`;
+          ? gt`Move here`
+          : gt`Move to ${{ name: section?.name ?? "" }}`;
       }
       case "crew":
-        return `Give to ${captainWith(to.key)?.thread.title ?? "captain"}`;
+        return gt`Give to ${{ name: captainWith(to.key)?.thread.title ?? "" }}`;
       case "chats":
-        return "Back to Chats";
+        return gt`Back to Chats`;
       case "new-section":
-        return "Start a new section";
+        return gt`Start a new section`;
       case "tiles":
-        return "Pin at the top";
+        return gt`Pin at the top`;
       case "top":
-        return "Show as a row";
+        return gt`Show as a row`;
       case "section-place":
-        return "Move here";
+        return gt`Move here`;
     }
   };
   const drawDragged = (item: Dragged) => {
@@ -597,17 +662,25 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     const own = presenceOf(captain.thread);
     const busy = captain.workers.filter((worker) => presenceOf(worker) === "working").length;
     if (captainPresence(captain) === "attention")
-      return <span className="text-amber-600 dark:text-amber-400">Needs your answer</span>;
+      return <span className="text-amber-600 dark:text-amber-400">{gt`Needs your answer`}</span>;
     if (own === "working" || busy > 0)
       return (
         <span className="text-emerald-600 dark:text-emerald-400">
-          {busy > 0 ? `${busy} ${busy === 1 ? "thread" : "threads"} running` : "Working"}
+          {busy > 0
+            ? gt`${plural(
+                { count: busy },
+                {
+                  one: part`${{ count: busy }} thread running`,
+                  other: part`${{ count: busy }} threads running`,
+                },
+              )}`
+            : gt`Working`}
         </span>
       );
     return (
       [captain.role, onOneMachine ? null : machineOf(captain.thread.environmentId)]
         .filter(Boolean)
-        .join(" · ") || "Captain"
+        .join(" · ") || gt`Moon`
     );
   };
 
@@ -617,7 +690,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
       <button
         type="button"
         aria-expanded={isExpanded}
-        aria-label={`${captain.workers.length} threads under ${captain.thread.title}`}
+        aria-label={gt`Threads under ${{ name: captain.thread.title }}: ${{ count: captain.workers.length }}`}
         onClick={() => arranged.toggleCrew(captain.key)}
         className="flex h-4 cursor-pointer items-center gap-0.5 rounded-full bg-sidebar-control-surface px-1.5 text-2xs text-sidebar-muted-foreground tabular-nums outline-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
@@ -705,7 +778,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
               {next && !isTiny ? (
                 <span
                   className={cn(TIME_CLASS, "flex items-center gap-1 text-2xs")}
-                  aria-label={`Next run ${nextRunLabel(next, now)}`}
+                  aria-label={gt`Next run ${{ time: nextRunLabel(next, now) }}`}
                 >
                   <CalendarClockIcon className="size-3" />
                   {nextRunLabel(next, now)}
@@ -869,7 +942,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
           {heading.onAdd ? (
             <button
               type="button"
-              aria-label={`New thread in ${heading.name}`}
+              aria-label={gt`New thread in ${{ name: heading.name }}`}
               onClick={heading.onAdd}
               className={cn(ICON_BUTTON_CLASS, "size-6")}
             >
@@ -879,7 +952,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
           {heading.onMenu ? (
             <button
               type="button"
-              aria-label={`${heading.name} options`}
+              aria-label={gt`Options for ${{ name: heading.name }}`}
               onClick={heading.onMenu}
               className={cn(ICON_BUTTON_CLASS, "size-6")}
             >
@@ -1017,7 +1090,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
               mood={options.motion ? "awake" : undefined}
               className="size-9 opacity-70"
             />
-            {props.view === "inbox" ? "Nothing needs you right now." : "No threads are working."}
+            {props.view === "inbox" ? gt`Nothing needs you right now.` : gt`No threads are working.`}
           </div>
         ) : null}
         {dialogs}
@@ -1034,26 +1107,27 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     <div className="flex flex-col pb-1">
       <div {...{ [DROP.tiles]: tilesAreRows ? "rows" : "grid" }}>
         <div className="flex h-10 items-center gap-0.5 ps-2 pe-0.5">
-          <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">Captains</span>
+          <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">
+            {gt`Moons`}
+          </span>
           {isDraggingCaptain ? (
             <span
               {...{ [DROP.top]: "" }}
               className={dropPill(target?.kind === "top" && target.before === null)}
             >
-              Show as a row
+              {gt`Show as a row`}
             </span>
           ) : (
             <>
-              <WorkPanelToggle className={ICON_BUTTON_CLASS} />
               <Menu>
-                <MenuTrigger aria-label="New captain or section" className={ICON_BUTTON_CLASS}>
+                <MenuTrigger aria-label={gt`New moon or section`} className={ICON_BUTTON_CLASS}>
                   <PlusIcon className="size-4.5" />
                 </MenuTrigger>
                 <MenuPopup align="end">
                   <MenuItem onClick={() => open({ kind: "captain", captain: null, section: null })}>
-                    New captain…
+                    {gt`New moon…`}
                   </MenuItem>
-                  <MenuItem onClick={() => newSection([])}>New section…</MenuItem>
+                  <MenuItem onClick={() => newSection([])}>{gt`New section…`}</MenuItem>
                 </MenuPopup>
               </Menu>
               <CustomizePanel
@@ -1081,9 +1155,9 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             />
             <span>
               <span className="block font-medium text-sidebar-foreground text-sm">
-                Create your first captain
+                {gt`Create your first moon`}
               </span>
-              An agent that owns one job and runs its own threads
+              {gt`An agent that owns one job and runs its own threads`}
             </span>
           </button>
         ) : null}
@@ -1137,7 +1211,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
         <div className="pt-2">
           {heading({
             key: WORKING_KEY,
-            name: "Working",
+            name: gt({ context: "sidebar section" })`Working`,
             color: options.icons ? LOOK_COLORS.emerald : null,
             closed: <span className="text-xs tabular-nums">{arranged.working.length}</span>,
           })}
@@ -1219,7 +1293,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
                     className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-sidebar-border border-dashed py-2.5 text-sidebar-muted-foreground text-xs outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                   >
                     <PlusIcon className="size-3.5" />
-                    Start a thread, or drag one here
+                    {gt`Start a thread, or drag one here`}
                   </button>
                 ) : null}
               </>
@@ -1243,7 +1317,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             onClick={props.onToggleChats}
             className="flex flex-1 cursor-pointer items-center gap-1.5 rounded-md font-medium text-sidebar-muted-foreground text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            Chats
+            {gt({ context: "sidebar list of threads without a section" })`Chats`}
             <ChevronDownIcon
               className={cn("size-3 transition-transform", !props.chatsOpen && "-rotate-90")}
             />
@@ -1254,16 +1328,16 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
               className={dropPill(target?.kind === "new-section")}
             >
               <PlusIcon className="size-3.5" />
-              New section
+              {gt`New section`}
             </span>
           ) : (
             <Menu>
-              <MenuTrigger aria-label="Chat options" className={ICON_BUTTON_CLASS}>
+              <MenuTrigger aria-label={gt`Chat options`} className={ICON_BUTTON_CLASS}>
                 <EllipsisIcon className="size-4" />
               </MenuTrigger>
               <MenuPopup align="end">
-                <MenuItem onClick={props.onNewChat}>New thread</MenuItem>
-                <MenuItem onClick={() => newSection([])}>New section…</MenuItem>
+                <MenuItem onClick={props.onNewChat}>{gt`New thread`}</MenuItem>
+                <MenuItem onClick={() => newSection([])}>{gt`New section…`}</MenuItem>
               </MenuPopup>
             </Menu>
           )}
@@ -1275,9 +1349,12 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
 }
 
 /** Stands in for the chat list when every thread has a place above it. */
-export const NoLooseChats = () => (
-  <p className="flex items-center justify-center gap-2 py-3 text-sidebar-muted-foreground text-xs">
-    <MessagesSquareIcon className="size-3.5" />
-    Every thread is in a section
-  </p>
-);
+export function NoLooseChats() {
+  const gt = useGT();
+  return (
+    <p className="flex items-center justify-center gap-2 py-3 text-sidebar-muted-foreground text-xs">
+      <MessagesSquareIcon className="size-3.5" />
+      {gt`Every thread is in a section`}
+    </p>
+  );
+}

@@ -1,4 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { part, plural, useGT } from "gt-react";
 import { type ReactNode, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
@@ -9,7 +10,8 @@ import {
   moveThreadContextDrag,
 } from "../chat/threadContextDrag";
 import { SidebarPointerSensor } from "../Sidebar.pointer";
-import type { Captain } from "./captains.logic";
+import type { BoardColumn, Captain } from "./captains.logic";
+import type { Routine } from "./routines";
 
 type Thread = EnvironmentThreadShell;
 type Point = { readonly x: number; readonly y: number };
@@ -18,6 +20,8 @@ export type Dragged =
   | { readonly kind: "threads"; readonly threads: ReadonlyArray<Thread> }
   | { readonly kind: "captain"; readonly captain: Captain }
   | { readonly kind: "section"; readonly key: string; readonly name: string };
+/** Everything a drag can hold: what the sidebar moves, or a card from the board. */
+export type Held = Dragged | { readonly kind: "card"; readonly routine: Routine };
 
 /** Where a release lands. `before` is the row, tile or section that it lands in front of. */
 export type DropTarget =
@@ -28,6 +32,9 @@ export type DropTarget =
   | { readonly kind: "tiles"; readonly before: string | null }
   | { readonly kind: "top"; readonly before: string | null }
   | { readonly kind: "section-place"; readonly before: string | null };
+/** A release on the board, which the board itself carries out. */
+type ColumnTarget = { readonly kind: "column"; readonly key: BoardColumn };
+type Target = DropTarget | ColumnTarget;
 
 /** Drop areas and the rows in them carry these, so a drag can read the live layout. */
 export const DROP = {
@@ -41,11 +48,12 @@ export const DROP = {
   top: "data-drop-top",
   captain: "data-drop-captain",
   threadRows: "data-drop-rows",
+  column: "data-drop-column",
 } as const;
 
 export const useSidebarDrag = create<{
-  readonly item: Dragged | null;
-  readonly target: DropTarget | null;
+  readonly item: Held | null;
+  readonly target: Target | null;
   readonly point: Point;
 }>(() => ({ item: null, target: null, point: { x: 0, y: 0 } }));
 
@@ -73,7 +81,10 @@ function rowAfter(
   return null;
 }
 
-function targetAt(item: Dragged, point: Point): DropTarget | null {
+function targetAt(item: Held, point: Point): Target | null {
+  const column = under(point, DROP.column)?.getAttribute(DROP.column) as BoardColumn | undefined;
+  if (column) return board?.describe(item, column) ? { kind: "column", key: column } : null;
+  if (item.kind === "card") return null;
   if (item.kind === "section") {
     const headings = document.querySelectorAll<HTMLElement>(`[${DROP.sectionHeading}]`);
     return {
@@ -154,30 +165,36 @@ const viewport = () =>
 const EDGE = 48;
 const MAX_STEP = 14;
 
-/** Scrolls while the pointer rests near the top or bottom, faster the closer it is. */
+/** How far to scroll when a pointer rests near either end, more the closer it is. */
+const pull = (at: number, start: number, end: number) =>
+  MAX_STEP *
+  (at < start + EDGE
+    ? -Math.min(1, (start + EDGE - at) / EDGE)
+    : at > end - EDGE
+      ? Math.min(1, (at - end + EDGE) / EDGE)
+      : 0);
+
+/** Scrolls the list up and down, or the board sideways, while the pointer rests near an edge. */
 function scrollNearEdges() {
   scrollFrame = requestAnimationFrame(scrollNearEdges);
   const { item, point } = useSidebarDrag.getState();
-  const list = viewport();
-  if (item === null || list === null) return;
-  const { top, bottom, left, right } = list.getBoundingClientRect();
-  if (point.x < left || point.x > right) return;
-  const step =
-    point.y < top + EDGE
-      ? -Math.min(1, (top + EDGE - point.y) / EDGE)
-      : point.y > bottom - EDGE
-        ? Math.min(1, (point.y - bottom + EDGE) / EDGE)
-        : 0;
-  if (step === 0) return;
-  const before = list.scrollTop;
-  list.scrollTop += step * MAX_STEP;
-  if (list.scrollTop !== before) aim(item, point);
+  if (item === null) return;
+  const columns = document.querySelector<HTMLElement>("[data-captain-board]");
+  for (const [box, side] of [[viewport(), "scrollTop"], [columns, "scrollLeft"]] as const) {
+    if (box === null) continue;
+    const { top, bottom, left, right } = box.getBoundingClientRect();
+    if (point.x < left || point.x > right || point.y < top || point.y > bottom) continue;
+    const before = box[side];
+    box[side] +=
+      side === "scrollTop" ? pull(point.y, top, bottom) : pull(point.x, left, right);
+    if (box[side] !== before) aim(item, point);
+  }
 }
 
-const sameTarget = (a: DropTarget | null, b: DropTarget | null) =>
+const sameTarget = (a: Target | null, b: Target | null) =>
   a === b || (a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
 
-function aim(item: Dragged, point: Point) {
+function aim(item: Held, point: Point) {
   const target = targetAt(item, point);
   const current = useSidebarDrag.getState().target;
   useSidebarDrag.setState({ item, point, target: sameTarget(current, target) ? current : target });
@@ -212,6 +229,29 @@ export function endSidebarDrag() {
 
 type DropHandler = (item: Dragged, target: DropTarget) => void;
 let onDropped: DropHandler | null = null;
+
+interface BoardHandler {
+  /** What a release on this column does, or null when the column does not take it. */
+  readonly describe: (item: Held, column: BoardColumn) => string | null;
+  readonly drop: (item: Held, column: BoardColumn) => void;
+}
+let board: BoardHandler | null = null;
+
+/** The mounted board says which drops its columns take, and carries them out. */
+export function useBoardHandler(handler: BoardHandler) {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this board for drags that start in the sidebar
+  useLayoutEffect(() => {
+    board = handler;
+    return () => {
+      if (board === handler) board = null;
+    };
+  }, [handler]);
+}
+
+function land(item: Held, target: Target) {
+  if (target.kind === "column") board?.drop(item, target.key);
+  else if (item.kind !== "card") onDropped?.(item, target);
+}
 
 /** The mounted sidebar carries out drops, wherever the drag began. */
 export function useDropHandler(handler: DropHandler) {
@@ -248,7 +288,7 @@ export function dropChatDrag(): boolean {
   const { item, target } = useSidebarDrag.getState();
   if (item === null) return false;
   endSidebarDrag();
-  if (target) onDropped?.(item, target);
+  if (target) land(item, target);
   return true;
 }
 
@@ -256,7 +296,7 @@ export function dropChatDrag(): boolean {
 export function startSidebarDrag(
   event: PointerEvent,
   options: {
-    readonly item: () => Dragged;
+    readonly item: () => Held;
     readonly keys: () => ReadonlyArray<string>;
     /** Threads that the composer accepts as context when the drag ends there. */
     readonly context?: () => {
@@ -266,10 +306,14 @@ export function startSidebarDrag(
   },
 ) {
   if (!event.isPrimary || event.button !== 0) return;
-  let item: Dragged | null = null;
+  let item: Held | null = null;
   const outside = (point: Point) => {
     const bounds = viewport()?.getBoundingClientRect();
-    return bounds !== undefined && (point.x < bounds.left || point.x > bounds.right);
+    return (
+      bounds !== undefined &&
+      (point.x < bounds.left || point.x > bounds.right) &&
+      under(point, DROP.column) === null
+    );
   };
   new SidebarPointerSensor({
     active: "sidebar",
@@ -299,7 +343,7 @@ export function startSidebarDrag(
         if (context) dropThreadContext(point, context.refs);
         else {
           const target = aim(item, point);
-          if (target) onDropped?.(item, target);
+          if (target) land(item, target);
         }
         return true;
       },
@@ -321,9 +365,19 @@ export function SidebarDragGhost(props: {
   readonly draw: (item: Dragged) => { readonly icon: ReactNode; readonly title: string };
   readonly describe: (item: Dragged, target: DropTarget) => string;
 }) {
+  const gt = useGT();
   const { item, target, point } = useSidebarDrag();
   if (item === null) return null;
-  const { icon, title } = props.draw(item);
+  const { icon, title } =
+    item.kind === "card" ? { icon: null, title: item.routine.task.title } : props.draw(item);
+  const does =
+    target === null
+      ? null
+      : target.kind === "column"
+        ? board?.describe(item, target.key)
+        : item.kind === "card"
+          ? null
+          : props.describe(item, target);
   const count = item.kind === "threads" ? item.threads.length : 1;
   return createPortal(
     <div
@@ -338,15 +392,20 @@ export function SidebarDragGhost(props: {
         {icon}
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium text-sm" dir="auto">
-            {count > 1 ? `${count} threads` : title}
+            {count > 1
+              ? gt`${plural(
+                  { count },
+                  { one: part`${{ count }} thread`, other: part`${{ count }} threads` },
+                )}`
+              : title}
           </span>
           <span
             className={
-              target ? "block truncate text-foreground text-xs" : "block text-muted-foreground text-xs"
+              does ? "block truncate text-foreground text-xs" : "block text-muted-foreground text-xs"
             }
             dir="auto"
           >
-            {target ? props.describe(item, target) : "Drop on a section or captain"}
+            {does ?? (board ? gt`Drop on a column` : gt`Drop on a section or moon`)}
           </span>
         </span>
       </div>

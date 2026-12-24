@@ -1,0 +1,496 @@
+{
+  "Move to section": "Mover a una sección",
+  "New section…": "Nueva sección…",
+  "Back to Chats": "Volver a Chats",
+  "Give to moon": "Pasar a una luna",
+  "Make this a moon…": "Convertir en luna…",
+  "Stay here while working": "Dejar aquí mientras trabaja",
+  "Run now": "Ejecutar ahora",
+  "Pause": "Pausar",
+  "Resume": "Reanudar",
+  "Edit…": "Editar…",
+  "Delete": "Eliminar",
+  "Sign in to a provider, and what is left of its limits shows up here.": "Inicia sesión en un proveedor y aquí verás lo que queda de tus límites.",
+  "Not connected right now.": "Ahora mismo sin conexión.",
+  "Nothing needs you. Take a break.": "Nada te necesita. Tómate un descanso.",
+  "Cards you add and work that runs on a schedule show up here.": "Aquí aparecen las tarjetas que añadas y el trabajo programado.",
+  "Nothing is running. Ask for something above.": "No hay nada en marcha. Pide algo arriba.",
+  "A moon is an agent you keep. Make one with the + in the sidebar.": "Una luna es un agente que se queda contigo. Crea una con el + de la barra lateral.",
+  "Full": "Completo",
+  "Compact": "Compacto",
+  "One line": "Una línea",
+  "Recent": "Recientes",
+  "Move earlier": "Mover antes",
+  "Move later": "Mover después",
+  "Tiny": "Diminuto",
+  "List": "Lista",
+  "Inbox": "Bandeja de entrada",
+  "Active work": "Trabajo activo",
+  "Customize sidebar": "Personalizar la barra lateral",
+  "Threads in sections": "Hilos en secciones",
+  "Choose what each row shows": "Elige qué muestra cada fila",
+  "Sort sections by": "Ordenar secciones por",
+  "Move working threads to Working": "Mover los hilos que trabajan a «En curso»",
+  "Keep moons' threads open": "Mantener abiertos los hilos de las lunas",
+  "Animate moons": "Animar las lunas",
+  "Section icons and colors": "Iconos y colores de las secciones",
+  "Your turn": "Tu turno",
+  "Current work": "Trabajo actual",
+  "At a glance": "De un vistazo",
+  "Board": "Tablero",
+  "Map": "Mapa",
+  "Cockpit breadcrumb": "Ruta de navegación de la cabina",
+  "View": "Vista",
+  "Cockpit": "Cabina",
+  "List beside chats": "Lista junto a los chats",
+  "Start a thread, and it shows up here.": "Empieza un hilo y aparecerá aquí.",
+  "Every weekday": "De lunes a viernes",
+  "Every day": "Cada día",
+  "Every week": "Cada semana",
+  "Every few hours": "Cada pocas horas",
+  "Hourly": "Cada hora",
+  "No routine": "Sin rutina",
+  "Day": "Día",
+  "Hours between runs": "Horas entre ejecuciones",
+  "Time": "Hora",
+  "What to do on each run": "Qué hacer en cada ejecución",
+  "paused": "en pausa",
+  "Routines run in this moon's thread, so it remembers what it did last time.": "Las rutinas se ejecutan en el hilo de esta luna, así que recuerda lo que hizo la última vez.",
+  "Delete routine": "Eliminar rutina",
+  "Nothing scheduled yet.": "Aún no hay nada programado.",
+  "New routine": "Nueva rutina",
+  "Done": "Listo",
+  "Add routine": "Añadir rutina",
+  "Up next": "A continuación",
+  "Drop a card here to start it.": "Suelta una tarjeta aquí para empezarla.",
+  "Questions and new replies show up here.": "Aquí aparecen las preguntas y las respuestas nuevas.",
+  "Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.": "Dot Moon, no oficial. Sin relación con T3 Tools, Inc.",
+  "Routine": "Rutina",
+  "Its chat and routines move too, and it gets a message about it. Threads it already started stay where they are.": "Su chat y sus rutinas también se mueven, y la luna recibe un mensaje sobre ello. Los hilos que ya empezó se quedan donde están.",
+  "Show in": "Mostrar en",
+  "marketing": "marketing",
+  "Subtitle": "Subtítulo",
+  "Campaigns and launches": "Campañas y lanzamientos",
+  "Job": "Misión",
+  "Job (optional)": "Misión (opcional)",
+  "The one thing this moon owns, and what good looks like.": "Lo único de lo que se encarga esta luna y cómo se reconoce un buen resultado.",
+  "Machine": "Máquina",
+  "No machine connected": "Ninguna máquina conectada",
+  "Pick the project it looks after.": "Elige el proyecto del que se ocupa.",
+  "Drop running work here to stop it.": "Suelta aquí el trabajo en marcha para detenerlo.",
+  "Drop work here once you are happy with it.": "Suelta aquí el trabajo cuando te parezca bien.",
+  "Start": "Empezar",
+  "Make moon": "Convertir en luna",
+  "Create moon": "Crear luna",
+  "New section": "Nueva sección",
+  "Edit section": "Editar sección",
+  "Section": "Sección",
+  "Section name": "Nombre de la sección",
+  "Growth": "Crecimiento",
+  "Icon": "Icono",
+  "No icon": "Sin icono",
+  "Create section": "Crear sección",
+  "No project, own folder": "Ninguno, carpeta propia",
+  "A permanent agent with one job. It starts its own threads and manages them for you.": "Un agente permanente con una misión. Empieza sus propios hilos y los gestiona por ti.",
+  "With a job, the thread is told how to run a crew, schedules and the sidebar.": "Con una misión, el hilo aprende a llevar un equipo y a usar las programaciones y la barra lateral.",
+  "No signed-in agent on this machine.": "No hay ningún agente con sesión iniciada en esta máquina.",
+  "To change the job itself, tell the moon in its chat.": "Para cambiar la misión en sí, díselo a la luna en su chat.",
+  "That section already exists.": "Esa sección ya existe.",
+  "None": "Ninguno",
+  "Views": "Vistas",
+  "Edit moon…": "Editar luna…",
+  "Routines…": "Rutinas…",
+  "New thread under this moon": "Nuevo hilo bajo esta luna",
+  "Turn into a normal thread": "Convertir en un hilo normal",
+  "Archive moon": "Archivar luna",
+  "New thread here": "Nuevo hilo aquí",
+  "New moon here…": "Nueva luna aquí…",
+  "Edit name, icon and color…": "Editar nombre, icono y color…",
+  "Show threads as": "Mostrar hilos como",
+  "Same as sidebar": "Igual que la barra lateral",
+  "Sort by": "Ordenar por",
+  "My order": "Mi orden",
+  "Remove section": "Quitar sección",
+  "Move here": "Mover aquí",
+  "Start a new section": "Crear una sección nueva",
+  "Pin at the top": "Fijar arriba",
+  "Show as a row": "Mostrar como fila",
+  "Needs your answer": "Espera tu respuesta",
+  "Nothing needs you right now.": "Nada te necesita ahora mismo.",
+  "No threads are working.": "Ningún hilo está trabajando.",
+  "Moons": "Lunas",
+  "New moon or section": "Nueva luna o sección",
+  "New moon…": "Nueva luna…",
+  "Create your first moon": "Crea tu primera luna",
+  "An agent that owns one job and runs its own threads": "Un agente que se encarga de una misión y lleva sus propios hilos",
+  "Start a thread, or drag one here": "Empieza un hilo o arrastra uno aquí",
+  "Chats": "Chats",
+  "Chat options": "Opciones de chats",
+  "Every thread is in a section": "Todos los hilos están en una sección",
+  "What to do": "Qué hacer",
+  "What should get done?": "¿Qué hay que hacer?",
+  "Who does it": "Quién lo hace",
+  "New thread in": "Nuevo hilo en",
+  "Add a project first. Then you can write down work for it.": "Primero añade un proyecto. Después podrás anotar trabajo para él.",
+  "Start now": "Empezar ahora",
+  "Limits left": "Límites restantes",
+  "Waiting for you": "Te esperan",
+  "Working now": "Trabajando ahora",
+  "Coming up": "Próximamente",
+  "Room on your machine": "Margen en tu máquina",
+  "Hidden tiles": "Mosaicos ocultos",
+  "Nothing scheduled.": "Nada programado.",
+  "Later and paused": "Más tarde y en pausa",
+  "Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.": "Nada programado. Dale una rutina a una luna o pide a cualquier agente que haga algo cada día.",
+  "Manage all schedules": "Gestionar todas las programaciones",
+  "New reply": "Respuesta nueva",
+  "Moon": "Luna",
+  "Ready. Open it to give it something to do.": "Lista. Ábrela para darle algo que hacer.",
+  "Character": "Personaje",
+  "Color": "Color",
+  "Top, as a big tile": "Arriba, como mosaico grande",
+  "Top, as a row": "Arriba, como fila",
+  "Edit moon": "Editar luna",
+  "Make this thread a moon": "Convertir este hilo en luna",
+  "New moon": "Nueva luna",
+  "Start from": "Plantilla",
+  "Mark as done": "Marcar como hecho",
+  "Reopen": "Reabrir",
+  "Mark as read": "Marcar como leído",
+  "Mark as unread": "Marcar como no leído",
+  "Could not mark it as done": "No se pudo marcar como hecho",
+  "Could not reopen it": "No se pudo reabrir",
+  "Edit": "Editar",
+  "Open": "Abrir",
+  "Columns": "Columnas",
+  "Write down work": "Anotar trabajo",
+  "Show more": "Mostrar más",
+  "Planned": "Programado",
+  "Work": "Trabajo",
+  "Open the cockpit": "Abrir la cabina",
+  "Other": "Otros",
+  "Reading a file": "Leyendo un archivo",
+  "Finding the right tool": "Buscando la herramienta adecuada",
+  "Starting a thread": "Empezando un hilo",
+  "Checking on threads": "Revisando hilos",
+  "Checking on a thread": "Revisando un hilo",
+  "Messaging a thread": "Escribiendo a un hilo",
+  "Waiting for a thread": "Esperando a un hilo",
+  "Looking through files": "Buscando en los archivos",
+  "Searching the web": "Buscando en la web",
+  "Working with a subagent": "Trabajando con un subagente",
+  "CAPTAIN.md in this folder": "el CAPTAIN.md de esta carpeta",
+  "your old folder": "tu carpeta anterior",
+  "Your scheduled tasks came with you. Threads you already started stay where they are.": "Tus tareas programadas vienen contigo. Los hilos que ya empezaste se quedan donde están.",
+  "Add this change to your notes.": "Añade este cambio a tus notas.",
+  "Your job is the same. Reply with one short line and wait for me.": "Tu misión es la misma. Responde con una línea corta y espera a que te escriba.",
+  "I put this work in your crew. Take it over from here:": "He puesto este trabajo en tu equipo. Continúalo desde aquí:",
+  "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "Primero lee cada hilo con `t3_thread_read`. Si todavía está trabajando, deja que termine. Luego dirígelo con `t3_thread_send` hasta que el trabajo esté hecho, comprueba tú el resultado y marca el hilo como resuelto.",
+  "Tell me in one or two lines where it stands and what you will do next.": "Dime en una o dos líneas cómo está y qué harás a continuación.",
+  "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.": "Revisión periódica. Lee tus notas, revisa tus hilos y tu misión, haz avanzar las cosas y dime solo lo que haya cambiado o lo que me necesite.",
+  "Drop on a column": "Suelta en una columna",
+  "Drop on a section or moon": "Suelta en una sección o luna",
+  "Saturn": "Saturno",
+  "Star": "Estrella",
+  "Asteroid": "Asteroide",
+  "Eclipse": "Eclipse",
+  "Comet": "Cometa",
+  "Half moon": "Media luna",
+  "Full moon": "Luna llena",
+  "Evening star": "Lucero de la tarde",
+  "Satellite": "Satélite",
+  "Cloud": "Nube",
+  "Cat moon": "Luna gato",
+  "Rocket": "Cohete",
+  "Crescent": "Luna creciente",
+  "Companion moon": "Luna compañera",
+  "Spacesuit": "Traje espacial",
+  "UFO": "OVNI",
+  "Sun": "Sol",
+  "Jupiter": "Júpiter",
+  "Chief of staff": "Coordinación",
+  "chief": "coordinación",
+  "Runs the other moons": "Dirige a las demás lunas",
+  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "Sé mi único punto de contacto con todas las demás lunas. Ten claro de qué se encarga cada una y en qué está trabajando. Cuando te pida algo, pásaselo a la luna que se encarga de eso, haz el seguimiento hasta que esté hecho y tráeme el resultado. Si no le toca a ninguna, hazlo tú o propón una luna nueva. Tráeme solo las decisiones que me necesiten.",
+  "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "Informe de la mañana. Revisa todas las lunas. Dime en pocas líneas qué se ha hecho, qué está en marcha y qué espera mi respuesta.",
+  "Bug fixer": "Corrección de errores",
+  "bugs": "errores",
+  "Fixes what breaks": "Arregla lo que se rompe",
+  "Own the bugs in this project. When I report one, reproduce it first, then fix it in its own thread with a test that fails without the fix. Keep a list of open bugs in your notes, worst first.": "Encárgate de los errores de este proyecto. Cuando te avise de uno, primero reprodúcelo y luego corrígelo en su propio hilo, con un test que falle sin la corrección. Lleva en tus notas una lista de los errores abiertos, los peores primero.",
+  "Reviewer": "Revisión",
+  "review": "revisión",
+  "Reads every PR": "Lee cada PR",
+  "Review the open pull requests in this project. Look for real bugs, missing tests and risky changes, not style. Tell me which are good to merge and what is wrong with the rest. Do not merge or comment on GitHub unless I ask.": "Revisa las pull requests abiertas de este proyecto. Busca errores reales, tests que falten y cambios arriesgados, no cuestiones de estilo. Dime cuáles se pueden fusionar y qué les pasa a las demás. No fusiones ni comentes en GitHub a menos que te lo pida.",
+  "Look for pull requests that are new or changed since your last run and review them. If there are none, say so in one line.": "Busca las pull requests nuevas o modificadas desde tu última ejecución y revísalas. Si no hay ninguna, dilo en una línea.",
+  "Changelog": "Novedades",
+  "changelog": "novedades",
+  "Writes what changed": "Escribe qué ha cambiado",
+  "Keep track of what ships in this project and write it up for the people who use it: short, plain, what they can do now that they could not before. Show me drafts. Do not publish anything unless I ask.": "Sigue lo que se publica en este proyecto y cuéntaselo a quienes lo usan: breve, sencillo, qué pueden hacer ahora que antes no podían. Enséñame borradores. No publiques nada a menos que te lo pida.",
+  "Draft this week's changelog from what was merged since the last one.": "Prepara un borrador de las novedades de esta semana con lo que se ha fusionado desde las últimas.",
+  "The question is already closed. Write to the thread instead.": "La pregunta ya está cerrada. Escribe en el hilo.",
+  "Check the connection to that machine and try again.": "Comprueba la conexión con esa máquina e inténtalo de nuevo.",
+  "Could not update the sidebar": "No se pudo actualizar la barra lateral",
+  "Could not move the moon": "No se pudo mover la luna",
+  "Could not save the routine": "No se pudo guardar la rutina",
+  "Could not update the routine": "No se pudo actualizar la rutina",
+  "Could not save the card": "No se pudo guardar la tarjeta",
+  "Could not start the card": "No se pudo empezar la tarjeta",
+  "The work started, but the card is still there": "El trabajo empezó, pero la tarjeta sigue ahí",
+  "Could not create the moon": "No se pudo crear la luna",
+  "Could not make a big tile": "No se pudo crear el mosaico grande",
+  "The moon may settle when idle": "Si está inactiva, la luna puede marcarse como resuelta",
+  "Could not rename the moon": "No se pudo cambiar el nombre de la luna",
+  "Could not change the project": "No se pudo cambiar el proyecto",
+  "The moon moved, but could not be told": "La luna se movió, pero no se le pudo avisar",
+  "Could not send the job": "No se pudo enviar la misión",
+  "Could not hand the work over": "No se pudo pasar el trabajo",
+  "Continue.": "Continúa.",
+  "Could not get the thread going again": "No se pudo reanudar el hilo",
+  "Could not stop the thread": "No se pudo detener el hilo",
+  "Should it take over the work too?": "¿Quieres que se encargue también del trabajo?",
+  "Hand over": "Pasar",
+  "Could not delete the card": "No se pudo eliminar la tarjeta",
+  "Could not run the routine": "No se pudo ejecutar la rutina",
+  "Set it all up for me": "Prepáralo todo por mí",
+  "Session": "Sesión",
+  "Weekly": "Semana",
+  "Monthly": "Mes",
+  "[[\"count\"],\" cores\"]": [
+    [
+      "count"
+    ],
+    " núcleos"
+  ],
+  "[[\"size\"],\" free\"]": [
+    [
+      "size"
+    ],
+    " libres"
+  ],
+  "[\"Show \",[\"view\"]]": [
+    "Mostrar ",
+    [
+      "view"
+    ]
+  ],
+  "[\"Every \",[\"count\"],\" h\"]": [
+    "Cada ",
+    [
+      "count"
+    ],
+    " h"
+  ],
+  "[\"You can also just tell \",[\"name\"],\" when to run, in its chat.\"]": [
+    "También puedes decirle a ",
+    [
+      "name"
+    ],
+    " en su chat cuándo ejecutarse."
+  ],
+  "[\"This turns on Thread groups (Settings → Labs) on \",[\"machine\"],\", which keeps a moon's threads under it.\"]": [
+    "Esto activa Grupos de hilos (Ajustes → Experimentos) en ",
+    [
+      "machine"
+    ],
+    ", que mantiene los hilos de una luna debajo de ella."
+  ],
+  "[\"Archive \",[\"name\"],\"? Its open threads stay in a section named \",[\"name\"],\".\"]": [
+    "¿Archivar ",
+    [
+      "name"
+    ],
+    "? Sus hilos abiertos se quedan en una sección llamada ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "[\"Archive \",[\"name\"],\"?\"]": [
+    "¿Archivar ",
+    [
+      "name"
+    ],
+    "?"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[\"Settle \",[\"count\"],\" quiet thread\"],\"other\":[\"Settle \",[\"count\"],\" quiet threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Resolver ",
+          [
+            "count"
+          ],
+          " hilo inactivo"
+        ],
+        "other": [
+          "Resolver ",
+          [
+            "count"
+          ],
+          " hilos inactivos"
+        ]
+      }
+    ]
+  ],
+  "[\"Move to \",[\"name\"]]": [
+    "Mover a ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Give to \",[\"name\"]]": [
+    "Pasar a ",
+    [
+      "name"
+    ]
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread running\"],\"other\":[[\"count\"],\" threads running\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " hilo en marcha"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " hilos en marcha"
+        ]
+      }
+    ]
+  ],
+  "[\"Threads under \",[\"name\"],\": \",[\"count\"]]": [
+    "Hilos bajo ",
+    [
+      "name"
+    ],
+    ": ",
+    [
+      "count"
+    ]
+  ],
+  "[\"New thread in \",[\"name\"]]": [
+    "Nuevo hilo en ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Options for \",[\"name\"]]": [
+    "Opciones de ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Move or hide \",[\"tile\"]]": [
+    "Mover u ocultar ",
+    [
+      "tile"
+    ]
+  ],
+  "[\"Next run \",[\"time\"]]": [
+    "Próxima ejecución ",
+    [
+      "time"
+    ]
+  ],
+  "[[\"count\"],\" more\"]": [
+    [
+      "count"
+    ],
+    " más"
+  ],
+  "[\"Running \",[\"command\"]]": [
+    "Ejecutando ",
+    [
+      "command"
+    ]
+  ],
+  "[\"Editing \",[\"name\"]]": [
+    "Editando ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Using \",[\"tool\"]]": [
+    "Usando ",
+    [
+      "tool"
+    ]
+  ],
+  "[\"I took you out of the project \",[\"from\"],\". You have a folder of your own now, and it is your working folder from here on.\"]": [
+    "Te he sacado del proyecto ",
+    [
+      "from"
+    ],
+    ". Ahora tienes una carpeta propia, y es tu carpeta de trabajo de aquí en adelante."
+  ],
+  "[\"I moved you to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "Te he movido al proyecto ",
+    [
+      "to"
+    ],
+    ". Su carpeta es tu carpeta de trabajo de aquí en adelante."
+  ],
+  "[\"I moved you from the project \",[\"from\"],\" to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "Te he movido del proyecto ",
+    [
+      "from"
+    ],
+    " al proyecto ",
+    [
+      "to"
+    ],
+    ". Su carpeta es tu carpeta de trabajo de aquí en adelante."
+  ],
+  "[\"Keep your notes in \",[\"notes\"],\" from now on. Copy over what you have in \",[\"oldNotes\"],\", then add this change.\"]": [
+    "Guarda tus notas en ",
+    [
+      "notes"
+    ],
+    " de ahora en adelante. Copia lo que tengas en ",
+    [
+      "oldNotes"
+    ],
+    " y luego añade este cambio."
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread\"],\"other\":[[\"count\"],\" threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " hilo"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " hilos"
+        ]
+      }
+    ]
+  ],
+  "[\"Moved under \",[\"name\"]]": [
+    "Movido bajo ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Set up Dot Moon for me. Read \",[\"url\"],\" and do “Set it all up”.\"]": [
+    "Prepara Dot Moon por mí. Lee ",
+    [
+      "url"
+    ],
+    " y haz «Set it all up»."
+  ]
+}

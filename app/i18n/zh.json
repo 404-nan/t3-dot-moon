@@ -1,0 +1,480 @@
+{
+  "Move to section": "移到分区",
+  "New section…": "新建分区…",
+  "Back to Chats": "放回“聊天”",
+  "Give to moon": "交给月亮",
+  "Make this a moon…": "设为月亮…",
+  "Stay here while working": "工作时也留在这里",
+  "Run now": "立即运行",
+  "Pause": "暂停",
+  "Resume": "继续",
+  "Edit…": "编辑…",
+  "Delete": "删除",
+  "Sign in to a provider, and what is left of its limits shows up here.": "登录提供方后，这里会显示剩余额度。",
+  "Not connected right now.": "当前未连接。",
+  "Nothing needs you. Take a break.": "没有需要你处理的事。休息一下吧。",
+  "Cards you add and work that runs on a schedule show up here.": "你添加的卡片和按计划运行的工作会显示在这里。",
+  "Nothing is running. Ask for something above.": "当前没有正在运行的工作。在上方提个需求吧。",
+  "A moon is an agent you keep. Make one with the + in the sidebar.": "月亮是一直留在你身边的智能体。点侧边栏的 + 就能创建。",
+  "Full": "完整",
+  "Compact": "紧凑",
+  "One line": "单行",
+  "Recent": "最近",
+  "Move earlier": "前移",
+  "Move later": "后移",
+  "Tiny": "极小",
+  "List": "列表",
+  "Inbox": "收件箱",
+  "Active work": "进行中的工作",
+  "Customize sidebar": "自定义侧边栏",
+  "Threads in sections": "分区里的会话",
+  "Choose what each row shows": "选择每一行显示的内容",
+  "Sort sections by": "分区排序方式",
+  "Move working threads to Working": "把工作中的会话移到“工作中”",
+  "Keep moons' threads open": "始终展开月亮的会话",
+  "Animate moons": "月亮动画",
+  "Section icons and colors": "分区图标和颜色",
+  "Your turn": "轮到你了",
+  "Current work": "当前工作",
+  "At a glance": "一览",
+  "Board": "看板",
+  "Map": "地图",
+  "Cockpit breadcrumb": "驾驶舱导航路径",
+  "View": "视图",
+  "Cockpit": "驾驶舱",
+  "List beside chats": "在聊天旁显示列表",
+  "Start a thread, and it shows up here.": "新建会话后，会显示在这里。",
+  "Every weekday": "每个工作日",
+  "Every day": "每天",
+  "Every week": "每周",
+  "Every few hours": "每隔几小时",
+  "Hourly": "每小时",
+  "No routine": "无例行任务",
+  "Day": "星期",
+  "Hours between runs": "运行间隔（小时）",
+  "Time": "时间",
+  "What to do on each run": "每次运行要做什么",
+  "paused": "已暂停",
+  "Routines run in this moon's thread, so it remembers what it did last time.": "例行任务在这个月亮的会话里运行，所以它记得上次做了什么。",
+  "Delete routine": "删除例行任务",
+  "Nothing scheduled yet.": "还没有安排。",
+  "New routine": "新建例行任务",
+  "Done": "完成",
+  "Add routine": "添加例行任务",
+  "Up next": "接下来",
+  "Drop a card here to start it.": "把卡片拖到这里即可开始。",
+  "Questions and new replies show up here.": "问题和新回复会显示在这里。",
+  "Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.": "Dot Moon，非官方作品，与 T3 Tools, Inc. 无关。",
+  "Routine": "例行任务",
+  "Its chat and routines move too, and it gets a message about it. Threads it already started stay where they are.": "聊天和例行任务会一起搬过去，月亮也会收到相关消息。它已经开始的会话会留在原处。",
+  "Show in": "显示在",
+  "marketing": "市场",
+  "Subtitle": "副标题",
+  "Campaigns and launches": "活动与发布",
+  "Job": "职责",
+  "Job (optional)": "职责（可选）",
+  "The one thing this moon owns, and what good looks like.": "这个月亮专门负责的一件事，以及做到什么程度算好。",
+  "Machine": "机器",
+  "No machine connected": "没有已连接的机器",
+  "Pick the project it looks after.": "选择它负责的项目。",
+  "Drop running work here to stop it.": "把正在运行的工作拖到这里即可停止。",
+  "Drop work here once you are happy with it.": "满意后，把工作拖到这里。",
+  "Start": "开始",
+  "Make moon": "设为月亮",
+  "Create moon": "创建月亮",
+  "New section": "新建分区",
+  "Edit section": "编辑分区",
+  "Section": "分区",
+  "Section name": "分区名称",
+  "Growth": "增长",
+  "Icon": "图标",
+  "No icon": "无图标",
+  "Create section": "创建分区",
+  "No project, own folder": "不属于项目，使用专属文件夹",
+  "A permanent agent with one job. It starts its own threads and manages them for you.": "专注一项职责的常驻智能体。它会自己新建会话，并替你管理。",
+  "With a job, the thread is told how to run a crew, schedules and the sidebar.": "填写职责后，会话会了解如何带领团队、使用定时任务和侧边栏。",
+  "No signed-in agent on this machine.": "这台机器上没有已登录的智能体。",
+  "To change the job itself, tell the moon in its chat.": "要修改职责本身，请在月亮的聊天里告诉它。",
+  "That section already exists.": "这个分区已存在。",
+  "None": "无",
+  "Views": "视图",
+  "Edit moon…": "编辑月亮…",
+  "Routines…": "例行任务…",
+  "New thread under this moon": "在这个月亮下新建会话",
+  "Turn into a normal thread": "变回普通会话",
+  "Archive moon": "归档月亮",
+  "New thread here": "在这里新建会话",
+  "New moon here…": "在这里新建月亮…",
+  "Edit name, icon and color…": "编辑名称、图标和颜色…",
+  "Show threads as": "会话显示方式",
+  "Same as sidebar": "与侧边栏相同",
+  "Sort by": "排序方式",
+  "My order": "我的顺序",
+  "Remove section": "移除分区",
+  "Move here": "移到这里",
+  "Start a new section": "新建一个分区",
+  "Pin at the top": "置顶",
+  "Show as a row": "显示为一行",
+  "Needs your answer": "等你回答",
+  "Nothing needs you right now.": "现在没有需要你处理的事。",
+  "No threads are working.": "没有正在工作的会话。",
+  "Moons": "月亮",
+  "New moon or section": "新建月亮或分区",
+  "New moon…": "新建月亮…",
+  "Create your first moon": "创建你的第一个月亮",
+  "An agent that owns one job and runs its own threads": "负责一项职责、自己管理会话的智能体",
+  "Start a thread, or drag one here": "新建会话，或把会话拖到这里",
+  "Chats": "聊天",
+  "Chat options": "聊天选项",
+  "Every thread is in a section": "所有会话都已放进分区",
+  "What to do": "要做什么",
+  "What should get done?": "要完成什么？",
+  "Who does it": "由谁来做",
+  "New thread in": "新建会话的位置",
+  "Add a project first. Then you can write down work for it.": "请先添加项目，然后就能记下要为它做的工作。",
+  "Start now": "立即开始",
+  "Limits left": "剩余额度",
+  "Waiting for you": "等你处理",
+  "Working now": "正在工作",
+  "Coming up": "即将运行",
+  "Room on your machine": "机器余量",
+  "Hidden tiles": "已隐藏的磁贴",
+  "Nothing scheduled.": "没有安排。",
+  "Later and paused": "稍后和已暂停",
+  "Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.": "没有安排。给月亮设一个例行任务，或让任意智能体每天做点什么。",
+  "Manage all schedules": "管理所有定时任务",
+  "New reply": "新回复",
+  "Moon": "月亮",
+  "Ready. Open it to give it something to do.": "已就绪。打开它，交代点事情吧。",
+  "Character": "形象",
+  "Color": "颜色",
+  "Top, as a big tile": "顶部，大磁贴",
+  "Top, as a row": "顶部，一行",
+  "Edit moon": "编辑月亮",
+  "Make this thread a moon": "把这个会话设为月亮",
+  "New moon": "新建月亮",
+  "Start from": "模板",
+  "Mark as done": "标记为完成",
+  "Reopen": "重新打开",
+  "Mark as read": "标记为已读",
+  "Mark as unread": "标记为未读",
+  "Could not mark it as done": "无法标记为完成",
+  "Could not reopen it": "无法重新打开",
+  "Edit": "编辑",
+  "Open": "打开",
+  "Columns": "列",
+  "Write down work": "记下工作",
+  "Show more": "显示更多",
+  "Planned": "已计划",
+  "Work": "工作",
+  "Open the cockpit": "打开驾驶舱",
+  "Other": "其他",
+  "Reading a file": "正在读取文件",
+  "Finding the right tool": "正在寻找合适的工具",
+  "Starting a thread": "正在新建会话",
+  "Checking on threads": "正在查看多个会话",
+  "Checking on a thread": "正在查看会话",
+  "Messaging a thread": "正在给会话发消息",
+  "Waiting for a thread": "正在等待会话",
+  "Looking through files": "正在查找文件",
+  "Searching the web": "正在搜索网页",
+  "Working with a subagent": "正在与子智能体协作",
+  "CAPTAIN.md in this folder": "此文件夹中的 CAPTAIN.md",
+  "your old folder": "你的旧文件夹",
+  "Your scheduled tasks came with you. Threads you already started stay where they are.": "你的定时任务也一起搬过来了。你已经开始的会话会留在原处。",
+  "Add this change to your notes.": "把这次变更加到你的笔记里。",
+  "Your job is the same. Reply with one short line and wait for me.": "你的职责不变。用简短的一行回复，然后等我。",
+  "I put this work in your crew. Take it over from here:": "我把这项工作交给你的团队了。请从这里接手：",
+  "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "先用 `t3_thread_read` 读一遍每个会话。如果它还在工作，就等它完成。然后用 `t3_thread_send` 引导它，直到工作完成，亲自检查结果，再把会话标为已搞定。",
+  "Tell me in one or two lines where it stands and what you will do next.": "用一两行告诉我现在进展如何，以及你接下来要做什么。",
+  "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.": "定期检查。读一读你的笔记，查看你的会话和职责，把事情往前推进，只告诉我有变化的或需要我的事。",
+  "Drop on a column": "放到某一列上",
+  "Drop on a section or moon": "放到分区或月亮上",
+  "Saturn": "土星",
+  "Star": "星星",
+  "Asteroid": "小行星",
+  "Eclipse": "日食",
+  "Comet": "彗星",
+  "Half moon": "半月",
+  "Full moon": "满月",
+  "Evening star": "昏星",
+  "Satellite": "卫星",
+  "Cloud": "云朵",
+  "Cat moon": "猫咪月亮",
+  "Rocket": "火箭",
+  "Crescent": "月牙",
+  "Companion moon": "伴月",
+  "Spacesuit": "宇航服",
+  "UFO": "UFO",
+  "Sun": "太阳",
+  "Jupiter": "木星",
+  "Chief of staff": "总管",
+  "chief": "总管",
+  "Runs the other moons": "统领其他月亮",
+  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "做我与其他所有月亮之间的唯一联络人。清楚每个月亮负责什么、正在做什么。我提出要求时，把它交给负责的月亮，跟进到完成，再把结果带给我。如果没有月亮负责，就自己做，或建议新建一个月亮。只把需要我决定的事带给我。",
+  "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "晨间简报。查看每个月亮。用几行告诉我完成了什么、正在做什么、什么在等我回答。",
+  "Bug fixer": "修 Bug",
+  "bugs": "Bug",
+  "Fixes what breaks": "哪里坏了修哪里",
+  "Own the bugs in this project. When I report one, reproduce it first, then fix it in its own thread with a test that fails without the fix. Keep a list of open bugs in your notes, worst first.": "负责这个项目里的 Bug。我报告 Bug 时，先复现，再在单独的会话里修复，并附上一个不修复就会失败的测试。在笔记里维护未解决的 Bug 列表，最严重的排在最前。",
+  "Reviewer": "代码审查",
+  "review": "审查",
+  "Reads every PR": "阅读每个 PR",
+  "Review the open pull requests in this project. Look for real bugs, missing tests and risky changes, not style. Tell me which are good to merge and what is wrong with the rest. Do not merge or comment on GitHub unless I ask.": "审查这个项目里未合并的 PR。找真正的 Bug、缺失的测试和有风险的改动，不要纠结代码风格。告诉我哪些可以合并，其余的有什么问题。除非我要求，否则不要在 GitHub 上合并或评论。",
+  "Look for pull requests that are new or changed since your last run and review them. If there are none, say so in one line.": "查找上次运行以来新增或有变化的 PR 并进行审查。如果没有，用一行说明。",
+  "Changelog": "更新日志",
+  "changelog": "更新日志",
+  "Writes what changed": "写下改了什么",
+  "Keep track of what ships in this project and write it up for the people who use it: short, plain, what they can do now that they could not before. Show me drafts. Do not publish anything unless I ask.": "跟踪这个项目发布的内容，写给使用它的人看：简短、好懂，说清楚现在能做哪些以前做不到的事。把草稿给我看。除非我要求，否则不要发布任何内容。",
+  "Draft this week's changelog from what was merged since the last one.": "根据上次以来合并的内容，起草本周的更新日志。",
+  "The question is already closed. Write to the thread instead.": "这个问题已经关闭。请直接在会话里写。",
+  "Check the connection to that machine and try again.": "请检查与那台机器的连接，然后重试。",
+  "Could not update the sidebar": "无法更新侧边栏",
+  "Could not move the moon": "无法移动月亮",
+  "Could not save the routine": "无法保存例行任务",
+  "Could not update the routine": "无法更新例行任务",
+  "Could not save the card": "无法保存卡片",
+  "Could not start the card": "无法开始卡片",
+  "The work started, but the card is still there": "工作已开始，但卡片还在",
+  "Could not create the moon": "无法创建月亮",
+  "Could not make a big tile": "无法设为大磁贴",
+  "The moon may settle when idle": "月亮闲置时可能会被标为已搞定",
+  "Could not rename the moon": "无法重命名月亮",
+  "Could not change the project": "无法更换项目",
+  "The moon moved, but could not be told": "月亮已移动，但没能通知它",
+  "Could not send the job": "无法发送职责",
+  "Could not hand the work over": "无法移交工作",
+  "Continue.": "继续。",
+  "Could not get the thread going again": "无法让会话重新运行",
+  "Could not stop the thread": "无法停止会话",
+  "Should it take over the work too?": "要让它一并接手工作吗？",
+  "Hand over": "移交",
+  "Could not delete the card": "无法删除卡片",
+  "Could not run the routine": "无法运行例行任务",
+  "Set it all up for me": "帮我全部准备好",
+  "Session": "本次会话",
+  "Weekly": "每周",
+  "Monthly": "每月",
+  "[[\"count\"],\" cores\"]": [
+    [
+      "count"
+    ],
+    " 核"
+  ],
+  "[[\"size\"],\" free\"]": [
+    "可用 ",
+    [
+      "size"
+    ]
+  ],
+  "[\"Show \",[\"view\"]]": [
+    "显示",
+    [
+      "view"
+    ]
+  ],
+  "[\"Every \",[\"count\"],\" h\"]": [
+    "每 ",
+    [
+      "count"
+    ],
+    " 小时"
+  ],
+  "[\"You can also just tell \",[\"name\"],\" when to run, in its chat.\"]": [
+    "你也可以直接在聊天里告诉 ",
+    [
+      "name"
+    ],
+    " 什么时候运行。"
+  ],
+  "[\"This turns on Thread groups (Settings → Labs) on \",[\"machine\"],\", which keeps a moon's threads under it.\"]": [
+    "这会在 ",
+    [
+      "machine"
+    ],
+    " 上开启“会话分组”（设置 → 实验功能），让月亮的会话归在它下面。"
+  ],
+  "[\"Archive \",[\"name\"],\"? Its open threads stay in a section named \",[\"name\"],\".\"]": [
+    "归档 ",
+    [
+      "name"
+    ],
+    "？未完成的会话会保留在名为“",
+    [
+      "name"
+    ],
+    "”的分区里。"
+  ],
+  "[\"Archive \",[\"name\"],\"?\"]": [
+    "归档 ",
+    [
+      "name"
+    ],
+    "？"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[\"Settle \",[\"count\"],\" quiet thread\"],\"other\":[\"Settle \",[\"count\"],\" quiet threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          "收尾 ",
+          [
+            "count"
+          ],
+          " 个安静的会话"
+        ]
+      }
+    ]
+  ],
+  "[\"Move to \",[\"name\"]]": [
+    "移到 ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Give to \",[\"name\"]]": [
+    "交给 ",
+    [
+      "name"
+    ]
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread running\"],\"other\":[[\"count\"],\" threads running\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          [
+            "count"
+          ],
+          " 个会话正在运行"
+        ]
+      }
+    ]
+  ],
+  "[\"Threads under \",[\"name\"],\": \",[\"count\"]]": [
+    [
+      "name"
+    ],
+    " 下的会话：",
+    [
+      "count"
+    ]
+  ],
+  "[\"New thread in \",[\"name\"]]": [
+    "在 ",
+    [
+      "name"
+    ],
+    " 中新建会话"
+  ],
+  "[\"Options for \",[\"name\"]]": [
+    [
+      "name"
+    ],
+    " 的选项"
+  ],
+  "[\"Move or hide \",[\"tile\"]]": [
+    "移动或隐藏“",
+    [
+      "tile"
+    ],
+    "”"
+  ],
+  "[\"Next run \",[\"time\"]]": [
+    "下次运行 ",
+    [
+      "time"
+    ]
+  ],
+  "[[\"count\"],\" more\"]": [
+    "还有 ",
+    [
+      "count"
+    ],
+    " 个"
+  ],
+  "[\"Running \",[\"command\"]]": [
+    "正在运行 ",
+    [
+      "command"
+    ]
+  ],
+  "[\"Editing \",[\"name\"]]": [
+    "正在编辑 ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Using \",[\"tool\"]]": [
+    "正在使用 ",
+    [
+      "tool"
+    ]
+  ],
+  "[\"I took you out of the project \",[\"from\"],\". You have a folder of your own now, and it is your working folder from here on.\"]": [
+    "我已把你移出项目 ",
+    [
+      "from"
+    ],
+    "。你现在有自己的文件夹，今后它就是你的工作文件夹。"
+  ],
+  "[\"I moved you to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "我已把你移到项目 ",
+    [
+      "to"
+    ],
+    "。今后它的文件夹就是你的工作文件夹。"
+  ],
+  "[\"I moved you from the project \",[\"from\"],\" to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "我已把你从项目 ",
+    [
+      "from"
+    ],
+    " 移到项目 ",
+    [
+      "to"
+    ],
+    "。今后它的文件夹就是你的工作文件夹。"
+  ],
+  "[\"Keep your notes in \",[\"notes\"],\" from now on. Copy over what you have in \",[\"oldNotes\"],\", then add this change.\"]": [
+    "今后把笔记写在",
+    [
+      "notes"
+    ],
+    "。先把",
+    [
+      "oldNotes"
+    ],
+    "里的内容抄过来，再加上这次变更。"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread\"],\"other\":[[\"count\"],\" threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          [
+            "count"
+          ],
+          " 个会话"
+        ]
+      }
+    ]
+  ],
+  "[\"Moved under \",[\"name\"]]": [
+    "已移到 ",
+    [
+      "name"
+    ],
+    " 下"
+  ],
+  "[\"Set up Dot Moon for me. Read \",[\"url\"],\" and do “Set it all up”.\"]": [
+    "帮我把 Dot Moon 准备好。阅读 ",
+    [
+      "url"
+    ],
+    "，然后按“Set it all up”全部做好。"
+  ]
+}

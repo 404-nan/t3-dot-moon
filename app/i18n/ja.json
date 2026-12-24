@@ -1,0 +1,477 @@
+{
+  "Move to section": "セクションに移動",
+  "New section…": "新しいセクション…",
+  "Back to Chats": "チャットに戻す",
+  "Give to moon": "担当に渡す",
+  "Make this a moon…": "担当にする…",
+  "Stay here while working": "作業中もここに残す",
+  "Run now": "今すぐ実行",
+  "Pause": "一時停止",
+  "Resume": "再開",
+  "Edit…": "編集…",
+  "Delete": "削除",
+  "Sign in to a provider, and what is left of its limits shows up here.": "プロバイダーにサインインすると、リミットの残りがここに出ます。",
+  "Not connected right now.": "いまはつながっていません。",
+  "Nothing needs you. Take a break.": "あなたの番の物はありません。ひと休みどうぞ。",
+  "Cards you add and work that runs on a schedule show up here.": "書き足したカードと、決まった時間に始まる仕事がここに出ます。",
+  "Nothing is running. Ask for something above.": "動いている物はありません。上の欄から何か頼んでください。",
+  "A moon is an agent you keep. Make one with the + in the sidebar.": "担当は、ずっと居てくれるエージェントです。サイドバーの + で作れます。",
+  "Full": "詳細",
+  "Compact": "コンパクト",
+  "One line": "1行",
+  "Recent": "更新順",
+  "Move earlier": "前へ移動",
+  "Move later": "後ろへ移動",
+  "Tiny": "極小",
+  "List": "リスト",
+  "Inbox": "受信トレイ",
+  "Active work": "進行中",
+  "Customize sidebar": "サイドバーをカスタマイズ",
+  "Threads in sections": "セクション内のスレッド",
+  "Choose what each row shows": "各行に表示する内容を選択",
+  "Sort sections by": "セクション内の並び",
+  "Move working threads to Working": "作業中のスレッドを「作業中」に移動",
+  "Keep moons' threads open": "担当の下のスレッドを常に表示",
+  "Animate moons": "担当の絵を動かす",
+  "Section icons and colors": "セクションのアイコンと色",
+  "Your turn": "あなたの番",
+  "Current work": "いまの仕事",
+  "At a glance": "全体",
+  "Board": "ボード",
+  "Map": "マップ",
+  "Cockpit breadcrumb": "コックピットのパンくずリスト",
+  "View": "表示の切り替え",
+  "Cockpit": "コックピット",
+  "List beside chats": "一覧をチャットの横に出す",
+  "Start a thread, and it shows up here.": "スレッドを始めると、ここに出ます。",
+  "Every weekday": "平日",
+  "Every day": "毎日",
+  "Every week": "毎週",
+  "Every few hours": "数時間ごと",
+  "Hourly": "1時間ごと",
+  "No routine": "定期実行なし",
+  "Day": "曜日",
+  "Hours between runs": "実行間隔（時間）",
+  "Time": "時刻",
+  "What to do on each run": "毎回やる事",
+  "paused": "一時停止",
+  "Routines run in this moon's thread, so it remembers what it did last time.": "定期実行はこの担当のスレッドで動くので、前回やった事を覚えています。",
+  "Delete routine": "定期実行を削除",
+  "Nothing scheduled yet.": "まだ予定はありません。",
+  "New routine": "新しい定期実行",
+  "Done": "閉じる",
+  "Add routine": "定期実行を追加",
+  "Up next": "これから",
+  "Drop a card here to start it.": "カードをここに置くと始まります。",
+  "Questions and new replies show up here.": "質問と新しい返信がここに出ます。",
+  "Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.": "Dot Moon（非公式。T3 Tools, Inc. とは関係ありません）",
+  "Routine": "定期実行",
+  "Its chat and routines move too, and it gets a message about it. Threads it already started stay where they are.": "会話と定期実行も一緒に移り、担当にも知らせます。もう始めたスレッドは、今の場所に残ります。",
+  "Show in": "表示場所",
+  "marketing": "マーケティング",
+  "Subtitle": "役割",
+  "Campaigns and launches": "宣伝と新機能の発表",
+  "Job": "仕事",
+  "Job (optional)": "仕事（任意）",
+  "The one thing this moon owns, and what good looks like.": "この担当に任せる仕事と、どうなれば合格かを書きます。",
+  "Machine": "マシン",
+  "No machine connected": "接続されているマシンはありません",
+  "Pick the project it looks after.": "受け持つプロジェクトを選んでください。",
+  "Drop running work here to stop it.": "動いている仕事をここに置くと止まります。",
+  "Drop work here once you are happy with it.": "終わりにしてよい仕事をここに置きます。",
+  "Start": "始める",
+  "Make moon": "担当にする",
+  "Create moon": "担当を作る",
+  "New section": "新しいセクション",
+  "Edit section": "セクションを編集",
+  "Section": "セクション",
+  "Section name": "セクション名",
+  "Growth": "集客",
+  "Icon": "アイコン",
+  "No icon": "アイコンなし",
+  "Create section": "セクションを作る",
+  "No project, own folder": "なし（専用フォルダ）",
+  "A permanent agent with one job. It starts its own threads and manages them for you.": "1つの仕事を受け持ち、ずっと居てくれるエージェントです。自分でスレッドを立てて進めます。",
+  "With a job, the thread is told how to run a crew, schedules and the sidebar.": "仕事を書くと、スレッドの任せ方、定期実行、サイドバーの使い方も一緒に伝わります。",
+  "No signed-in agent on this machine.": "このマシンには、サインイン済みのエージェントがありません。",
+  "To change the job itself, tell the moon in its chat.": "仕事の中身を変える時は、担当のチャットで伝えてください。",
+  "That section already exists.": "そのセクションはもうあります。",
+  "None": "なし",
+  "Views": "表示",
+  "Edit moon…": "担当を編集…",
+  "Routines…": "定期実行…",
+  "New thread under this moon": "この担当の下に新しいスレッド",
+  "Turn into a normal thread": "普通のスレッドに戻す",
+  "Archive moon": "担当をアーカイブ",
+  "New thread here": "ここに新しいスレッド",
+  "New moon here…": "ここに新しい担当…",
+  "Edit name, icon and color…": "名前・アイコン・色を編集…",
+  "Show threads as": "スレッドの見せ方",
+  "Same as sidebar": "サイドバーと同じ",
+  "Sort by": "並べ替え",
+  "My order": "自分で並べた順",
+  "Remove section": "セクションを削除",
+  "Move here": "ここに移動",
+  "Start a new section": "新しいセクションを作る",
+  "Pin at the top": "上部にピン留め",
+  "Show as a row": "1行で表示",
+  "Needs your answer": "返事を待っています",
+  "Nothing needs you right now.": "いま、あなたの番の物はありません。",
+  "No threads are working.": "動いているスレッドはありません。",
+  "Moons": "担当",
+  "New moon or section": "担当かセクションを作る",
+  "New moon…": "新しい担当…",
+  "Create your first moon": "最初の担当を作る",
+  "An agent that owns one job and runs its own threads": "1つの仕事を受け持ち、自分でスレッドを動かすエージェント",
+  "Start a thread, or drag one here": "スレッドを始めるか、ここにドラッグ",
+  "Chats": "チャット",
+  "Chat options": "チャットのオプション",
+  "Every thread is in a section": "すべてのスレッドがセクションに入っています",
+  "What to do": "やる事",
+  "What should get done?": "何をやりますか？",
+  "Who does it": "だれがやるか",
+  "New thread in": "新しいスレッドを立てる場所",
+  "Add a project first. Then you can write down work for it.": "先にプロジェクトを追加してください。そうすると、やる事を書き足せます。",
+  "Start now": "今すぐ始める",
+  "Limits left": "リミットの残り",
+  "Waiting for you": "あなたの番",
+  "Working now": "いま動いている仕事",
+  "Coming up": "このあと",
+  "Room on your machine": "パソコンの空き具合",
+  "Hidden tiles": "隠したタイル",
+  "Nothing scheduled.": "予定はありません。",
+  "Later and paused": "今後・一時停止",
+  "Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.": "予定はありません。担当に定期実行を付けるか、エージェントに「毎日これをやって」と頼んでください。",
+  "Manage all schedules": "すべての予定を管理",
+  "New reply": "新しい返信",
+  "Moon": "担当",
+  "Ready. Open it to give it something to do.": "待機中です。開くと仕事を頼めます。",
+  "Character": "キャラクター",
+  "Color": "色",
+  "Top, as a big tile": "上に大きなタイルで",
+  "Top, as a row": "上に1行で",
+  "Edit moon": "担当を編集",
+  "Make this thread a moon": "このスレッドを担当にする",
+  "New moon": "新しい担当",
+  "Start from": "ひな形",
+  "Mark as done": "完了にする",
+  "Reopen": "完了を取り消す",
+  "Mark as read": "既読にする",
+  "Mark as unread": "未読にする",
+  "Could not mark it as done": "完了にできませんでした",
+  "Could not reopen it": "完了を取り消せませんでした",
+  "Edit": "編集",
+  "Open": "開く",
+  "Columns": "列",
+  "Write down work": "やる事を書く",
+  "Show more": "もっと見る",
+  "Planned": "予定",
+  "Work": "仕事",
+  "Open the cockpit": "コックピットを開く",
+  "Other": "そのほか",
+  "Reading a file": "ファイルを読んでいます",
+  "Finding the right tool": "使う道具を探しています",
+  "Starting a thread": "新しいスレッドを始めています",
+  "Checking on threads": "ほかのスレッドの様子を見ています",
+  "Checking on a thread": "スレッドの様子を見ています",
+  "Messaging a thread": "スレッドに連絡しています",
+  "Waiting for a thread": "スレッドの終わりを待っています",
+  "Looking through files": "ファイルを探しています",
+  "Searching the web": "ウェブで調べています",
+  "Working with a subagent": "手分けして進めています",
+  "CAPTAIN.md in this folder": "このフォルダの CAPTAIN.md",
+  "your old folder": "前のフォルダ",
+  "Your scheduled tasks came with you. Threads you already started stay where they are.": "定期の予定も一緒に移っています。もう始めたスレッドは、今の場所に残ります。",
+  "Add this change to your notes.": "この変更をメモに書き足してください。",
+  "Your job is the same. Reply with one short line and wait for me.": "仕事の中身は同じです。1行で短く返事をして、次の連絡を待ってください。",
+  "I put this work in your crew. Take it over from here:": "この仕事をあなたに任せます。ここからの続きをお願いします。",
+  "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "まず `t3_thread_read` で、それぞれのスレッドの中身を読んでください。まだ動いていれば、終わるのを待ちます。その後は `t3_thread_send` で指示を出して最後まで進め、結果を自分で確かめてから、対応済みにしてください。",
+  "Tell me in one or two lines where it stands and what you will do next.": "今どこまで進んでいて、次に何をするかを、1〜2行で教えてください。",
+  "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.": "定期の確認です。メモを読み、自分のスレッドと仕事を確かめて前に進めてください。知らせるのは、変わった事と、私の返事が要る事だけにしてください。",
+  "Drop on a column": "列の上でドロップ",
+  "Drop on a section or moon": "セクションか担当の上でドロップ",
+  "Saturn": "土星",
+  "Star": "星",
+  "Asteroid": "小惑星",
+  "Eclipse": "日食",
+  "Comet": "ほうき星",
+  "Half moon": "半月",
+  "Full moon": "満月",
+  "Evening star": "一番星",
+  "Satellite": "人工衛星",
+  "Cloud": "雲",
+  "Cat moon": "ねこの月",
+  "Rocket": "ロケット",
+  "Crescent": "三日月",
+  "Companion moon": "おともの月",
+  "Spacesuit": "宇宙服",
+  "UFO": "UFO",
+  "Sun": "太陽",
+  "Jupiter": "木星",
+  "Chief of staff": "まとめ役",
+  "chief": "まとめ役",
+  "Runs the other moons": "ほかの担当をまとめる",
+  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "ほかの担当への窓口を、まとめて引き受けてください。誰が何の担当で、いま何をしているかをつかんでおきます。私が頼んだ事は、その仕事の担当に渡し、終わるまで見届けて、結果を持ってきてください。担当がいない仕事は自分でやるか、新しい担当を提案してください。私に聞くのは、私にしか決められない事だけにしてください。",
+  "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "朝の報告です。担当全員の様子を見て、終わった事、進んでいる事、私の返事を待っている事を、数行で教えてください。",
+  "Bug fixer": "バグ直し",
+  "bugs": "バグ直し",
+  "Fixes what breaks": "壊れた所を直す",
+  "Own the bugs in this project. When I report one, reproduce it first, then fix it in its own thread with a test that fails without the fix. Keep a list of open bugs in your notes, worst first.": "このプロジェクトのバグを受け持ってください。私が知らせたら、まず同じ事が起きるのを確かめ、それから別のスレッドで直します。直す前は失敗するテストを付けてください。残っているバグは、ひどい順にメモしておいてください。",
+  "Reviewer": "PR を見る",
+  "review": "PR係",
+  "Reads every PR": "PR を全部読む",
+  "Review the open pull requests in this project. Look for real bugs, missing tests and risky changes, not style. Tell me which are good to merge and what is wrong with the rest. Do not merge or comment on GitHub unless I ask.": "このプロジェクトの開いている PR を見てください。書き方の好みではなく、本物のバグ、足りないテスト、危ない変更を探します。マージしてよい物と、残りのどこが悪いかを教えてください。私が頼むまで、GitHub でマージやコメントはしないでください。",
+  "Look for pull requests that are new or changed since your last run and review them. If there are none, say so in one line.": "前に動いた時から後に、新しく出た PR と変わった PR を見てください。無ければ、無いと1行で教えてください。",
+  "Changelog": "更新のお知らせ",
+  "changelog": "お知らせ係",
+  "Writes what changed": "変わった事を書く",
+  "Keep track of what ships in this project and write it up for the people who use it: short, plain, what they can do now that they could not before. Show me drafts. Do not publish anything unless I ask.": "このプロジェクトで出した物を追いかけ、使う人に向けて書いてください。短く、普通の言葉で、前はできなくて今はできる事を書きます。下書きを見せてください。私が頼むまで、どこにも出さないでください。",
+  "Draft this week's changelog from what was merged since the last one.": "前のお知らせの後にマージした物から、今週の分の下書きを作ってください。",
+  "The question is already closed. Write to the thread instead.": "その質問はもう閉じています。スレッドに直接書いてください。",
+  "Check the connection to that machine and try again.": "そのマシンとのつながりを確かめて、もう一度試してください。",
+  "Could not update the sidebar": "サイドバーを更新できませんでした",
+  "Could not move the moon": "担当を移動できませんでした",
+  "Could not save the routine": "定期実行を保存できませんでした",
+  "Could not update the routine": "定期実行を更新できませんでした",
+  "Could not save the card": "カードを保存できませんでした",
+  "Could not start the card": "カードの仕事を始められませんでした",
+  "The work started, but the card is still there": "仕事は始まりましたが、カードが残っています",
+  "Could not create the moon": "担当を作れませんでした",
+  "Could not make a big tile": "大きなタイルにできませんでした",
+  "The moon may settle when idle": "この担当は、動きがないと自動で対応済みになる事があります",
+  "Could not rename the moon": "担当の名前を変えられませんでした",
+  "Could not change the project": "プロジェクトを変えられませんでした",
+  "The moon moved, but could not be told": "移りましたが、担当に伝えられませんでした",
+  "Could not send the job": "仕事を伝えられませんでした",
+  "Could not hand the work over": "仕事を任せられませんでした",
+  "Continue.": "続けてください。",
+  "Could not get the thread going again": "スレッドを再開できませんでした",
+  "Could not stop the thread": "スレッドを停止できませんでした",
+  "Should it take over the work too?": "仕事の続きも任せますか？",
+  "Hand over": "任せる",
+  "Could not delete the card": "カードを削除できませんでした",
+  "Could not run the routine": "定期実行を動かせませんでした",
+  "Set it all up for me": "全部用意して",
+  "Session": "今の枠",
+  "Weekly": "週の枠",
+  "Monthly": "月の枠",
+  "[[\"count\"],\" cores\"]": [
+    [
+      "count"
+    ],
+    "コア"
+  ],
+  "[[\"size\"],\" free\"]": [
+    "空き ",
+    [
+      "size"
+    ]
+  ],
+  "[\"Show \",[\"view\"]]": [
+    "「",
+    [
+      "view"
+    ],
+    "」を表示"
+  ],
+  "[\"Every \",[\"count\"],\" h\"]": [
+    [
+      "count"
+    ],
+    "時間ごと"
+  ],
+  "[\"You can also just tell \",[\"name\"],\" when to run, in its chat.\"]": [
+    [
+      "name"
+    ],
+    " のチャットで、いつ動くかを伝えるだけでも決められます。"
+  ],
+  "[\"This turns on Thread groups (Settings → Labs) on \",[\"machine\"],\", which keeps a moon's threads under it.\"]": [
+    "担当のスレッドをその下にまとめるため、",
+    [
+      "machine"
+    ],
+    " の「スレッドグループ」（設定 → 試験的機能）をオンにします。"
+  ],
+  "[\"Archive \",[\"name\"],\"? Its open threads stay in a section named \",[\"name\"],\".\"]": [
+    [
+      "name"
+    ],
+    " をアーカイブしますか？開いているスレッドは「",
+    [
+      "name"
+    ],
+    "」というセクションに残ります。"
+  ],
+  "[\"Archive \",[\"name\"],\"?\"]": [
+    [
+      "name"
+    ],
+    " をアーカイブしますか？"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[\"Settle \",[\"count\"],\" quiet thread\"],\"other\":[\"Settle \",[\"count\"],\" quiet threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          "静かなスレッド",
+          [
+            "count"
+          ],
+          "件を対応済みにする"
+        ]
+      }
+    ]
+  ],
+  "[\"Move to \",[\"name\"]]": [
+    [
+      "name"
+    ],
+    "に移動"
+  ],
+  "[\"Give to \",[\"name\"]]": [
+    [
+      "name"
+    ],
+    "に渡す"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread running\"],\"other\":[[\"count\"],\" threads running\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          [
+            "count"
+          ],
+          "件のスレッドが実行中"
+        ]
+      }
+    ]
+  ],
+  "[\"Threads under \",[\"name\"],\": \",[\"count\"]]": [
+    [
+      "name"
+    ],
+    "の下のスレッド: ",
+    [
+      "count"
+    ],
+    "件"
+  ],
+  "[\"New thread in \",[\"name\"]]": [
+    "「",
+    [
+      "name"
+    ],
+    "」に新しいスレッド"
+  ],
+  "[\"Options for \",[\"name\"]]": [
+    [
+      "name"
+    ],
+    "のオプション"
+  ],
+  "[\"Move or hide \",[\"tile\"]]": [
+    "「",
+    [
+      "tile"
+    ],
+    "」を動かす・隠す"
+  ],
+  "[\"Next run \",[\"time\"]]": [
+    "次回実行 ",
+    [
+      "time"
+    ]
+  ],
+  "[[\"count\"],\" more\"]": [
+    "あと",
+    [
+      "count"
+    ],
+    "件"
+  ],
+  "[\"Running \",[\"command\"]]": [
+    [
+      "command"
+    ],
+    " を動かしています"
+  ],
+  "[\"Editing \",[\"name\"]]": [
+    [
+      "name"
+    ],
+    " を直しています"
+  ],
+  "[\"Using \",[\"tool\"]]": [
+    [
+      "tool"
+    ],
+    " を使っています"
+  ],
+  "[\"I took you out of the project \",[\"from\"],\". You have a folder of your own now, and it is your working folder from here on.\"]": [
+    "プロジェクト「",
+    [
+      "from"
+    ],
+    "」から外しました。これからは、あなた専用のフォルダで作業してください。"
+  ],
+  "[\"I moved you to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "プロジェクト「",
+    [
+      "to"
+    ],
+    "」に移しました。これからは、そのフォルダで作業してください。"
+  ],
+  "[\"I moved you from the project \",[\"from\"],\" to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "プロジェクト「",
+    [
+      "from"
+    ],
+    "」から「",
+    [
+      "to"
+    ],
+    "」に移しました。これからは、そのフォルダで作業してください。"
+  ],
+  "[\"Keep your notes in \",[\"notes\"],\" from now on. Copy over what you have in \",[\"oldNotes\"],\", then add this change.\"]": [
+    "これからのメモは",
+    [
+      "notes"
+    ],
+    "に書いてください。",
+    [
+      "oldNotes"
+    ],
+    "にある中身を写してから、この変更を書き足してください。"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread\"],\"other\":[[\"count\"],\" threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          [
+            "count"
+          ],
+          "件のスレッド"
+        ]
+      }
+    ]
+  ],
+  "[\"Moved under \",[\"name\"]]": [
+    [
+      "name"
+    ],
+    "の下に移しました"
+  ],
+  "[\"Set up Dot Moon for me. Read \",[\"url\"],\" and do “Set it all up”.\"]": [
+    "Dot Moonを使えるようにして。",
+    [
+      "url"
+    ],
+    " を読んで、「Set it all up」のとおりに全部用意して。"
+  ]
+}

@@ -1,7 +1,8 @@
 import { formatModelSlugName } from "@t3tools/shared/model";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { useGT } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
-import { useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
@@ -17,14 +18,17 @@ import {
 } from "./captains.logic";
 import { PixelAvatar } from "./PixelAvatar";
 
-const CARD = "rounded-xl border bg-card text-card-foreground";
+export const CARD = "rounded-xl border bg-card text-card-foreground";
 const line = (lit: boolean) => (lit ? "z-1 border-warning" : "border-sidebar-muted-foreground/35");
 
 /** Who works for whom. Only the way to what waits for the user is colored. */
 export function WorkTree(props: {
   readonly board: ReturnType<typeof workBoard>;
   readonly open: (thread: EnvironmentThreadShell) => void;
+  /** Lists that start where the first column starts. */
+  readonly children?: ReactNode;
 }) {
+  const gt = useGT();
   const [closed, setClosed] = useState<ReadonlyArray<string>>([]);
   const { root, branches, presence } = workTree(props.board);
   const count = branches.length;
@@ -42,22 +46,21 @@ export function WorkTree(props: {
   const column = ({ captain, crew }: WorkBranch) => {
     const key = captain?.key ?? "other";
     const shut = closed.includes(key);
+    const name = captain?.thread.title ?? gt({ context: "threads that no agent leads" })`Other`;
     const lit = crew.map((thread) => presenceOf(thread) === "attention");
     return (
-      <li key={key} className="min-w-0 px-2">
+      <li key={key} className="min-w-0 md:px-2">
         <div className="relative">
           {captain ? (
             card(captain.thread, captain)
           ) : (
-            <p className={cn(CARD, "border-sidebar-border p-3 pb-4 font-medium text-sm")}>
-              Other
-            </p>
+            <p className={cn(CARD, "border-sidebar-border p-3 pb-4 font-medium text-sm")}>{name}</p>
           )}
           {crew.length > 0 ? (
             <button
               type="button"
               aria-expanded={!shut}
-              aria-label={`${captain?.thread.title ?? "Other"}: ${crew.length} threads`}
+              aria-label={gt`Threads under ${{ name }}: ${{ count: crew.length }}`}
               onClick={() =>
                 setClosed(shut ? closed.filter((name) => name !== key) : [...closed, key])
               }
@@ -100,13 +103,16 @@ export function WorkTree(props: {
   return (
     <div
       data-work-tree
-      className="mx-auto pt-4"
-      style={{ minWidth: `${count * 15}rem`, maxWidth: `${Math.max(count, 1) * 21}rem` }}
+      // Side by side where a column has room for its cards, one below the other on a phone.
+      className="mx-auto pt-4 md:min-w-[calc(var(--branches)*12rem)] md:max-w-[calc(var(--branches)*21rem)]"
+      style={{ "--branches": Math.max(count, 1) } as CSSProperties}
     >
-      {root ? <div className="mx-auto w-76 max-w-full">{card(root.thread, root)}</div> : null}
+      {root ? <div className="mx-auto md:w-76">{card(root.thread, root)}</div> : null}
       {root && count > 0 ? (
-        <div aria-hidden className="relative h-12">
-          <span className={cn("absolute top-0 left-1/2 h-6 border-s", line(waits))} />
+        <div aria-hidden className="relative h-12 max-md:h-6">
+          <span
+            className={cn("absolute top-0 left-1/2 h-6 border-s max-md:hidden", line(waits))}
+          />
           {branches.map((branch, index) => {
             // Each branch draws its own way from the middle to its column.
             const at = index + 0.5;
@@ -115,7 +121,7 @@ export function WorkTree(props: {
               <span
                 key={branch.captain?.key ?? "other"}
                 className={cn(
-                  "absolute top-6 bottom-0",
+                  "absolute top-6 bottom-0 max-md:hidden",
                   at === middle ? "border-s" : "border-t",
                   at < middle && "rounded-ss-xl border-s",
                   at > middle && "rounded-se-xl border-e",
@@ -130,9 +136,12 @@ export function WorkTree(props: {
           })}
         </div>
       ) : null}
-      <ul className="grid" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
+      <ul className="grid gap-y-6 md:grid-cols-[repeat(var(--branches),minmax(0,1fr))]">
         {branches.map(column)}
       </ul>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),24rem))] gap-x-4 pt-6 empty:hidden">
+        {props.children}
+      </div>
     </div>
   );
 }
@@ -144,6 +153,7 @@ function WorkCard(props: {
   readonly onClick: () => void;
 }) {
   const { thread, captain, presence } = props;
+  const gt = useGT();
   const attention = presence === "attention";
   // Work that stands still is one line.
   const full = captain !== undefined || presence !== "idle";
@@ -197,7 +207,7 @@ function WorkCard(props: {
         <span className="flex items-center gap-2 pt-2 text-sidebar-muted-foreground text-xs">
           <span className={cn("min-w-0 flex-1 truncate", attention && "font-medium text-warning")}>
             {attention
-              ? "Your turn"
+              ? gt`Your turn`
               : captain
                 ? formatModelSlugName(thread.modelSelection.model)
                 : null}

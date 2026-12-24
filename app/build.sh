@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Builds Dot Moon's front end from T3 Code's source.
-#   app/build.sh 0.1.17        English, .build/dot-moon-en.tgz
-#   app/build.sh 0.1.17 ja     Japanese, .build/dot-moon-ja.tgz
-# OWN=my.mjs app/build.sh ...  adds your own changes (a list like the ones in edits.mjs) and
+# Builds Dot Moon's front end from T3 Code's source, in every language T3 Code has.
+#   app/build.sh 0.1.17          makes .build/dot-moon.tgz
+# OWN=my.mjs app/build.sh ...    adds your own changes (a list like the ones in edits.mjs) and
 #   keeps T3 Code's name and icons. That one is for you only: T3 Code's TRADEMARK.md does not
 #   let you hand it out.
 # Needs git, node and Vite+ (https://viteplus.dev/guide/).
@@ -11,16 +10,14 @@ set -euo pipefail
 app="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 version="${1:-}"
 version="${version#v}"
-language="${2:-en}"
 own="${OWN:+$(realpath "$OWN")}"
 say() { printf '\n%s\n' "$*"; }
 die() { printf '\n%s\n' "$*" >&2; exit 1; }
 
 [ -n "$version" ] || die "Add the version of T3 Code: app/build.sh 0.1.17"
-case "$language" in en|ja) ;; *) die "The language is en or ja, not $language." ;; esac
 command -v vp >/dev/null || . "$HOME/.config/vite-plus/env" || die "Install Vite+ first: https://viteplus.dev/guide/"
 
-name="dot-moon-$language${own:+-own}"
+name="dot-moon${own:+-own}"
 work="${BUILD_DIR:-$app/../.build}"
 mkdir -p "$work"
 work="$(cd "$work" && pwd)"
@@ -52,7 +49,8 @@ fix it, and save it as app/patches/$version.patch."
 say "Patch: $(basename "$patch")"
 git apply "$patch"
 cp -R "$app/captains" apps/web/src/components/
-cp "$app"/../dist/dot-moon.{json,webp} apps/web/src/components/captains/
+cp "$app"/routes/* apps/web/src/routes/
+cp "$app"/../dist/dot-moon.{json,webp} "$app"/../skills/dot-moon/*.md apps/web/src/components/captains/
 node "$app/edits.mjs" .
 cp .env.example .env              # without it, T3 Connect looks switched off
 
@@ -61,13 +59,15 @@ with_node() { vp env exec --node "$node_version" "$@"; }
 check() { with_node vp run check --no-fmt --no-lint apps/web; }
 say "Installing packages (Node $node_version)"
 with_node vp i
-say "Checking types and running the tests"
+say "Running the tests and checking types"
+(cd apps/web && with_node vp test run src/components/captains)   # first: this lists our routes
 check
-(cd apps/web && with_node vp test run src/components/captains)
-if [ "$language" != en ] || [ -n "$own" ]; then
-  say "Applying ${language}${own:+ and $(basename "$own")}"
-  [ "$language" = en ] || node "$app/edits.mjs" . "$language"
-  [ -z "$own" ] || node "$app/edits.mjs" . "$own"
+say "Adding our texts to T3 Code's languages"
+(cd apps/web && with_node node node_modules/gt/bin/main.js generate)
+node "$app/i18n.mjs" .
+if [ -n "$own" ]; then
+  say "Applying $(basename "$own")"
+  node "$app/edits.mjs" . "$own"
   check
 fi
 say "Building"

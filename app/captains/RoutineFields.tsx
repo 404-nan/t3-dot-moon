@@ -1,5 +1,5 @@
 import type { ScheduledTaskSchedule } from "@t3tools/contracts";
-import { useMessages } from "gt-react";
+import { type Msg, msg, useGT, useMessages } from "gt-react";
 
 import { useClientSettings } from "../../hooks/useSettings";
 import { scheduleLabel, weekdayShortLabel } from "../settings/scheduledTasksSettings.logic";
@@ -8,20 +8,22 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../
 import { Textarea } from "../ui/textarea";
 import type { Cadence, RoutineDraft } from "./routines";
 
-const CADENCES: ReadonlyArray<{ readonly value: Cadence; readonly label: string }> = [
-  { value: "weekdays", label: "Every weekday" },
-  { value: "daily", label: "Every day" },
-  { value: "weekly", label: "Every week" },
-  { value: "hourly", label: "Every few hours" },
+const CADENCES: ReadonlyArray<{ readonly value: Cadence; readonly label: string | Msg }> = [
+  { value: "weekdays", label: msg("Every weekday") },
+  { value: "daily", label: msg("Every day") },
+  { value: "weekly", label: msg("Every week") },
+  { value: "hourly", label: msg("Every few hours") },
 ];
 
 /** "Weekdays at 9:00 AM", or "Every 4 hours" where the stock label counts minutes. */
 export function useScheduleLabel() {
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
+  const gt = useGT();
   const m = useMessages();
   return (schedule: ScheduledTaskSchedule, timeZone?: string, runAt?: string | null): string => {
     const hours = schedule.type === "interval" ? schedule.everyMs / 3_600_000 : 0;
-    if (hours >= 1 && Number.isInteger(hours)) return hours === 1 ? "Hourly" : `Every ${hours} h`;
+    if (hours >= 1 && Number.isInteger(hours))
+      return hours === 1 ? gt`Hourly` : gt`Every ${{ count: hours }} h`;
     return scheduleLabel(schedule, timestampFormat, timeZone, runAt, m);
   };
 }
@@ -34,6 +36,8 @@ export function RoutineFields(props: {
   readonly none: boolean;
   readonly onChange: (next: RoutineDraft | null) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const { id, value, onChange } = props;
   const patch = (change: Partial<RoutineDraft>) =>
     onChange({ ...(value ?? props.fallback), ...change });
@@ -48,14 +52,15 @@ export function RoutineFields(props: {
         >
           <SelectTrigger id={id} className="flex-1">
             <SelectValue>
-              {CADENCES.find((cadence) => cadence.value === value?.cadence)?.label ?? "No routine"}
+              {m(CADENCES.find((cadence) => cadence.value === value?.cadence)?.label) ??
+                gt`No routine`}
             </SelectValue>
           </SelectTrigger>
           <SelectPopup>
-            {props.none ? <SelectItem value="none">No routine</SelectItem> : null}
+            {props.none ? <SelectItem value="none">{gt`No routine`}</SelectItem> : null}
             {CADENCES.map((cadence) => (
               <SelectItem key={cadence.value} value={cadence.value}>
-                {cadence.label}
+                {m(cadence.label)}
               </SelectItem>
             ))}
           </SelectPopup>
@@ -65,7 +70,7 @@ export function RoutineFields(props: {
             value={String(value.weekday)}
             onValueChange={(next) => patch({ weekday: Number(next) })}
           >
-            <SelectTrigger aria-label="Day" className="w-24">
+            <SelectTrigger aria-label={gt({ context: "picker, one day of the week" })`Day`} className="w-24">
               <SelectValue>{weekdayShortLabel(value.weekday)}</SelectValue>
             </SelectTrigger>
             <SelectPopup>
@@ -80,7 +85,7 @@ export function RoutineFields(props: {
         {value === null ? null : value.cadence === "hourly" ? (
           <Input
             type="number"
-            aria-label="Hours between runs"
+            aria-label={gt`Hours between runs`}
             min={1}
             max={168}
             className="w-24"
@@ -90,7 +95,7 @@ export function RoutineFields(props: {
         ) : (
           <Input
             type="time"
-            aria-label="Time"
+            aria-label={gt`Time`}
             className="w-32"
             value={value.timeOfDay}
             onChange={(event) => patch({ timeOfDay: event.target.value })}
@@ -99,7 +104,7 @@ export function RoutineFields(props: {
       </div>
       {value === null ? null : (
         <Textarea
-          aria-label="What to do on each run"
+          aria-label={gt`What to do on each run`}
           dir="auto"
           rows={2}
           value={value.prompt}

@@ -14,7 +14,7 @@ import type {
   ThreadGroup,
   ThreadId,
 } from "@t3tools/contracts";
-import { useMessages } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { newMessageId, newThreadId, randomUUID } from "../../lib/utils";
 import { readEnvironmentThreadGroupsEnabled, readThreadShells } from "../../state/entities";
@@ -36,7 +36,7 @@ import {
   sectionKeyOf,
 } from "./captains.logic";
 import { showMove } from "./pendingMoves";
-import { type Routine, type RoutineDraft, routineSchedule } from "./routines";
+import { type CardDraft, cardTask, type Routine, type RoutineDraft, routineSchedule } from "./routines";
 
 type Thread = EnvironmentThreadShell;
 type NamedTraits = CaptainTraits & { readonly name: string };
@@ -63,6 +63,7 @@ export function useCaptainActions() {
   const setAutoSettle = useOrchestrationCommand(threadEnvironment.setAutoSettle, QUIET);
   const updateMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, QUIET);
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, QUIET);
+  const interruptTurn = useOrchestrationCommand(threadEnvironment.interruptTurn, QUIET);
   const pin = useOrchestrationCommand(threadEnvironment.pin, QUIET);
   const unpin = useOrchestrationCommand(threadEnvironment.unpin, QUIET);
   const openScratch = useAtomCommand(projectEnvironment.openScratch, QUIET);
@@ -74,21 +75,39 @@ export function useCaptainActions() {
   const deleteTask = useAtomCommand(serverEnvironment.deleteScheduledTask, QUIET);
 
   /** True when the command landed; a failure shows a toast. */
+  const sayFailed = (title: string, reason: string | null | undefined) =>
+    toastManager.add(
+      stackedThreadToast({
+        type: "error",
+        title: m(title),
+        description: reason?.startsWith("Runtime request")
+          ? m(msg("The question is already closed. Write to the thread instead."))
+          : (reason ?? m(msg("Check the connection to that machine and try again."))),
+      }),
+    );
+
   const landed = (title: string, result: AtomCommandResult<unknown, unknown>): boolean => {
     if (result._tag === "Success") return true;
-    if (!isAtomCommandInterrupted(result)) {
-      toastManager.add(
-        stackedThreadToast({
-          type: "error",
-          title,
-          description:
-            thrownErrorMessage(squashAtomCommandFailure(result), m) ??
-            "Check the connection to that machine and try again.",
-        }),
-      );
-    }
+    if (!isAtomCommandInterrupted(result))
+      sayFailed(title, thrownErrorMessage(squashAtomCommandFailure(result), m));
     return false;
   };
+
+  /** Sends a message into a thread, which starts a run. */
+  const say = async (thread: Thread, text: string, failed: string) =>
+    landed(
+      failed,
+      await startTurn({
+        environmentId: thread.environmentId,
+        input: {
+          threadId: thread.id,
+          message: { messageId: newMessageId(), role: "user", text, attachments: [] },
+          modelSelection: thread.modelSelection,
+          runtimeMode: thread.runtimeMode,
+          interactionMode: thread.interactionMode,
+        },
+      }),
+    );
 
   const enableGroups = async (environmentId: EnvironmentId, failed: string) =>
     readEnvironmentThreadGroupsEnabled(environmentId) ||
@@ -100,7 +119,7 @@ export function useCaptainActions() {
   const regroup = async (
     changes: ReadonlyArray<{ readonly thread: Thread; readonly group: ThreadGroup | null }>,
   ): Promise<boolean> => {
-    const failed = "Could not update the sidebar";
+    const failed = msg("Could not update the sidebar");
     const settle = changes.map(({ thread, group }) => showMove(thread, { group }));
     for (const environmentId of new Set(changes.map(({ thread }) => thread.environmentId)))
       if (!(await enableGroups(environmentId, failed))) {
@@ -136,7 +155,7 @@ export function useCaptainActions() {
       input: { threadId: thread.id },
     });
     settle(result._tag === "Success");
-    return landed("Could not move the captain", result);
+    return landed(msg("Could not move the moon"), result);
   };
 
   const addRoutine = async (
@@ -147,7 +166,7 @@ export function useCaptainActions() {
     draft: RoutineDraft,
   ) =>
     landed(
-      "Could not save the routine",
+      msg("Could not save the routine"),
       await upsertTask({
         environmentId: thread.environmentId,
         input: {
@@ -167,9 +186,51 @@ export function useCaptainActions() {
       }),
     );
 
+  const onTask =
+    (
+      command: (value: {
+        environmentId: EnvironmentId;
+        input: { id: ScheduledTask["id"] };
+      }) => Promise<AtomCommandResult<unknown, unknown>>,
+      failed: string = msg("Could not update the routine"),
+    ) =>
+    async ({ environmentId, task }: Routine) =>
+      landed(failed, await command({ environmentId, input: { id: task.id } }));
+
+  /** Puts a card on the board, or changes the one with this id. Null when that failed. */
+  const saveCard = async (
+    draft: CardDraft,
+    id?: ScheduledTask["id"],
+  ): Promise<ScheduledTask | null> => {
+    const result = await upsertTask({
+      environmentId: draft.environmentId,
+      input: { ...cardTask(draft), ...(id === undefined ? {} : { id }) },
+    });
+    landed(msg("Could not save the card"), result);
+    return result._tag === "Success" ? result.value.task : null;
+  };
+
+  /** Runs it once, now. The server also answers for a run that failed, with the reason on the task. */
+  const runNow =
+    (failed: string) =>
+    async ({ environmentId, task }: Routine): Promise<boolean> => {
+      const result = await runTask({ environmentId, input: { id: task.id } });
+      if (!landed(failed, result) || result._tag === "Failure") return false;
+      const { lastRunStatus, lastRunError } = result.value.task;
+      if (lastRunStatus !== "failed") return true;
+      sayFailed(failed, lastRunError);
+      return false;
+    };
+
+  /** Starts a card. The thread it starts takes its place on the board, so the card goes. */
+  const startCard = async (card: Routine) => {
+    if (!(await runNow(msg("Could not start the card"))(card))) return false;
+    return onTask(deleteTask, msg("The work started, but the card is still there"))(card);
+  };
+
   const create = async (input: NewCaptain): Promise<ThreadId | null> => {
     const { environmentId, modelSelection, runtimeMode } = input;
-    const failed = "Could not create the captain";
+    const failed = msg("Could not create the moon");
     // The server puts each thread an agent launches in the agent's own group, while groups are on.
     if (!(await enableGroups(environmentId, failed))) return null;
     let projectId = input.project?.id;
@@ -220,9 +281,9 @@ export function useCaptainActions() {
     if (!landed(failed, started)) return null;
     // The thread exists from here on, so open it even when a later step fails and says so.
     if (input.tile)
-      landed("Could not make a big tile", await pin({ environmentId, input: { threadId } }));
+      landed(msg("Could not make a big tile"), await pin({ environmentId, input: { threadId } }));
     landed(
-      "The captain may settle when idle",
+      msg("The moon may settle when idle"),
       await setAutoSettle({ environmentId, input: { threadId, enabled: false } }),
     );
     if (input.routine)
@@ -247,7 +308,7 @@ export function useCaptainActions() {
         environmentId: thread.environmentId,
         input: { threadId: thread.id, title: next.name },
       });
-      if (!landed("Could not rename the captain", renamed)) return false;
+      if (!landed(msg("Could not rename the moon"), renamed)) return false;
     }
     // Together, so a captain that moves between the top and a section does not stop halfway.
     const [grouped, pinned] = await Promise.all([
@@ -271,28 +332,18 @@ export function useCaptainActions() {
         target: to === null ? { type: "scratch" } : { type: "project", projectId: to.id },
       },
     });
-    if (!landed("Could not change the project", moved)) return false;
-    landed(
-      "The captain moved, but could not be told",
-      await startTurn({
-        environmentId,
-        input: {
+    if (!landed(msg("Could not change the project"), moved)) return false;
+    await say(
+      thread,
+      projectNote(
+        {
           threadId: thread.id,
-          message: {
-            messageId: newMessageId(),
-            role: "user",
-            text: projectNote({
-              threadId: thread.id,
-              from: { project: from, folder: thread.worktreePath },
-              to: to?.title ?? null,
-            }),
-            attachments: [],
-          },
-          modelSelection: thread.modelSelection,
-          runtimeMode: thread.runtimeMode,
-          interactionMode: thread.interactionMode,
+          from: { project: from, folder: thread.worktreePath },
+          to: to?.title ?? null,
         },
-      }),
+        m,
+      ),
+      msg("The moon moved, but could not be told"),
     );
     return true;
   };
@@ -305,30 +356,17 @@ export function useCaptainActions() {
   ): Promise<boolean> => {
     if (!(await edit({ ...traits, key: "", thread, workers: [] }, traits))) return false;
     landed(
-      "The captain may settle when idle",
+      msg("The moon may settle when idle"),
       await setAutoSettle({
         environmentId: thread.environmentId,
         input: { threadId: thread.id, enabled: false },
       }),
     );
     if (brief.job.length === 0) return true;
-    return landed(
-      "Could not send the job",
-      await startTurn({
-        environmentId: thread.environmentId,
-        input: {
-          threadId: thread.id,
-          message: {
-            messageId: newMessageId(),
-            role: "user",
-            text: captainBrief({ threadId: thread.id, traits, ...brief, routine: null }),
-            attachments: [],
-          },
-          modelSelection: thread.modelSelection,
-          runtimeMode: thread.runtimeMode,
-          interactionMode: thread.interactionMode,
-        },
-      }),
+    return say(
+      thread,
+      captainBrief({ threadId: thread.id, traits, ...brief, routine: null }),
+      msg("Could not send the job"),
     );
   };
 
@@ -351,23 +389,19 @@ export function useCaptainActions() {
     return regroup(threads.map((thread) => ({ thread, group })));
   };
 
-  const handOver = async (threads: ReadonlyArray<Thread>, { thread }: Captain) =>
+  const handOver = (threads: ReadonlyArray<Thread>, { thread }: Captain) =>
+    say(thread, handoffNote(thread, threads, m), msg("Could not hand the work over"));
+
+  /** Gets a thread that stopped or finished going again. */
+  const resume = (thread: Thread) =>
+    say(thread, m(msg("Continue.")), msg("Could not get the thread going again"));
+
+  const stop = async (thread: Thread) =>
     landed(
-      "Could not hand the work over",
-      await startTurn({
+      msg("Could not stop the thread"),
+      await interruptTurn({
         environmentId: thread.environmentId,
-        input: {
-          threadId: thread.id,
-          message: {
-            messageId: newMessageId(),
-            role: "user",
-            text: handoffNote(thread, threads),
-            attachments: [],
-          },
-          modelSelection: thread.modelSelection,
-          runtimeMode: thread.runtimeMode,
-          interactionMode: thread.interactionMode,
-        },
+        input: { threadId: thread.id },
       }),
     );
 
@@ -381,11 +415,11 @@ export function useCaptainActions() {
     const name = captain.thread.title;
     const id = toastManager.add({
       type: "success",
-      title: `Moved under ${name}`,
-      description: "Should it take over the work too?",
+      title: m(msg`Moved under ${{ name }}`),
+      description: m(msg("Should it take over the work too?")),
       timeout: 10_000,
       actionProps: {
-        children: "Hand over",
+        children: m(msg("Hand over")),
         onClick: () => {
           toastManager.close(id);
           void handOver(threads, captain);
@@ -437,20 +471,8 @@ export function useCaptainActions() {
     });
   };
 
-  const onTask = (
-    command: (value: {
-      environmentId: EnvironmentId;
-      input: { id: ScheduledTask["id"] };
-    }) => Promise<AtomCommandResult<unknown, unknown>>,
-  ) => {
-    return async ({ environmentId, task }: Routine) =>
-      landed(
-        "Could not update the routine",
-        await command({ environmentId, input: { id: task.id } }),
-      );
-  };
-
   return {
+    landed,
     create,
     edit,
     changeProject,
@@ -461,12 +483,17 @@ export function useCaptainActions() {
     editSection,
     dissolveSection,
     retire,
+    resume,
+    stop,
+    saveCard,
+    startCard,
+    deleteCard: onTask(deleteTask, msg("Could not delete the card")),
     addRoutine,
-    runRoutine: onTask(runTask),
+    runRoutine: runNow(msg("Could not run the routine")),
     deleteRoutine: onTask(deleteTask),
     toggleRoutine: async ({ environmentId, task }: Routine) =>
       landed(
-        "Could not update the routine",
+        msg("Could not update the routine"),
         await setTaskEnabled({ environmentId, input: { id: task.id, enabled: !task.enabled } }),
       ),
   };

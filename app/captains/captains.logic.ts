@@ -13,6 +13,9 @@ import {
   type ThreadGroup,
   type ThreadId,
 } from "@t3tools/contracts";
+import { getLocale, type Msg, msg, mSource } from "gt-react";
+
+import type { MessageResolver } from "../../i18n/messages";
 
 /*
  * Everything here lives in T3 Code's own thread groups, so any agent can change the sidebar with
@@ -106,7 +109,7 @@ export function captainGroup(
     cleanLabel(
       traits.name.replaceAll(": ", " ").replaceAll(" @ ", " "),
       MAX_GROUP_NAME - tail.length,
-    ) ?? "Captain";
+    ) ?? "Moon";
   return {
     id: captainGroupId(threadId),
     name: title + tail,
@@ -364,39 +367,44 @@ export function previewText(markdown: string): string {
 }
 
 /** Common tools in plain words. Others show their own name. */
-const TOOL_WORDS: Readonly<Record<string, string>> = {
-  Read: "Reading a file",
-  ToolSearch: "Finding the right tool",
-  t3_thread_launch: "Starting a thread",
-  t3_thread_list: "Checking on threads",
-  t3_thread_read: "Checking on a thread",
-  t3_thread_send: "Messaging a thread",
-  t3_thread_wait: "Waiting for a thread",
+const TOOL_WORDS: Readonly<Record<string, string | Msg>> = {
+  Read: msg("Reading a file"),
+  ToolSearch: msg("Finding the right tool"),
+  t3_thread_launch: msg("Starting a thread"),
+  t3_thread_list: msg("Checking on threads"),
+  t3_thread_read: msg("Checking on a thread"),
+  t3_thread_send: msg("Messaging a thread"),
+  t3_thread_wait: msg("Waiting for a thread"),
 };
 
 const fileNameOf = (path: string) => path.split(/[\\/]/u).findLast((part) => part !== "") ?? path;
 
 /** What an agent is doing, from the newest thing it did. Null when that says nothing useful. */
-export function doingNow(item: OrchestrationV2TurnItem): string | null {
+export function doingNow(
+  item: OrchestrationV2TurnItem,
+  m: MessageResolver = mSource,
+): string | null {
   switch (item.type) {
     case "command_execution":
-      return cleanLabel(item.description || `Running ${item.input}`, 120);
+      return cleanLabel(item.description || m(msg`Running ${{ command: item.input }}`), 120);
     case "file_change":
-      return `Editing ${fileNameOf(item.fileName)}`;
+      return m(msg`Editing ${{ name: fileNameOf(item.fileName) }}`);
     case "file_search":
-      return "Looking through files";
+      return m(msg("Looking through files"));
     case "web_search":
-      return "Searching the web";
+      return m(msg("Searching the web"));
     case "reasoning":
-      return "Thinking";
+      return m(msg("Thinking"));
     case "subagent":
-      return "Working with a subagent";
+      return m(msg("Working with a subagent"));
     case "dynamic_tool": {
       // "mcp__linear__list_issues" is the tool "list_issues" from a server.
       const tool = item.toolName?.split("__").at(-1);
-      return tool
-        ? (TOOL_WORDS[tool] ?? cleanLabel(`Using ${tool.replaceAll("_", " ")}`, 120))
-        : null;
+      if (!tool) return null;
+      const words = TOOL_WORDS[tool];
+      return words
+        ? m(words)
+        : cleanLabel(m(msg`Using ${{ tool: tool.replaceAll("_", " ") }}`), 120);
     }
     default:
       return null;
@@ -443,8 +451,8 @@ export interface HomeRow {
   readonly owner: string | null;
 }
 
-/** Agents put what only the user can do in this section. */
-const USER_TURN_SECTION = "Your turn";
+/** Agents put what only the user can do in this section. Its name can be in the user's language. */
+const USER_TURN_SECTION = msg("Your turn");
 const HOME_ORDER: ReadonlyArray<CaptainPresence> = ["attention", "unread", "working"];
 
 /** What the new-thread screen lists: what waits for the user, then new replies, then work. */
@@ -452,7 +460,9 @@ export function homeRows(
   threads: ReadonlyArray<Thread>,
   now: string,
   presenceOf: (thread: Thread) => CaptainPresence,
+  m: MessageResolver = mSource,
 ): ReadonlyArray<HomeRow> {
+  const userTurnNames = [mSource(USER_TURN_SECTION), m(USER_TURN_SECTION)];
   const { captains, sections } = partitionSidebar(threads, { now, showsInWorking: () => false });
   const owners = new Map<string, string>();
   const crew = new Set<string>();
@@ -464,7 +474,8 @@ export function homeRows(
     }
   for (const section of sections)
     for (const thread of section.threads) {
-      if (section.name.startsWith(USER_TURN_SECTION)) userTurn.add(threadKeyOf(thread));
+      if (userTurnNames.some((name) => section.name.startsWith(name)))
+        userTurn.add(threadKeyOf(thread));
       else owners.set(threadKeyOf(thread), section.name);
     }
   return openThreads(threads, now)
@@ -491,6 +502,7 @@ export function workBoard(
   threads: ReadonlyArray<Thread>,
   now: string,
   presenceOf: (thread: Thread) => CaptainPresence,
+  m: MessageResolver = mSource,
 ): Readonly<Record<WorkColumn, ReadonlyArray<WorkItem>>> & {
   readonly captains: ReadonlyArray<Captain>;
 } {
@@ -500,7 +512,7 @@ export function workBoard(
     thread,
     captain: (thread.group && byGroup.get(thread.group.id)) ?? null,
   });
-  const rows = homeRows(threads, now, presenceOf);
+  const rows = homeRows(threads, now, presenceOf, m);
   const at = (presence: CaptainPresence) =>
     rows.filter((row) => row.presence === presence).map((row) => item(row.thread));
   const shown = new Set(rows.map((row) => threadKeyOf(row.thread)));
@@ -518,6 +530,44 @@ export function workBoard(
       .toSorted((a, b) => activityOf(b).localeCompare(activityOf(a)))
       .map(item),
   };
+}
+
+/** A column of the board. `next` holds cards that nobody started, the others hold threads. */
+export const BOARD_COLUMNS = ["next", "working", "yours", "paused", "done"] as const;
+export type BoardColumn = (typeof BOARD_COLUMNS)[number];
+/** Where something stands on the board: a card, or a thread in one group of {@link workBoard}. */
+export type BoardPlace = "card" | WorkColumn;
+export type BoardMove = "run" | "continue" | "stop" | "settle" | "reopen" | "read" | "unread";
+
+const BOARD_MOVES: Readonly<
+  Record<BoardPlace, Readonly<Partial<Record<BoardColumn, BoardMove>>>>
+> = {
+  card: { working: "run" },
+  working: { paused: "stop" },
+  // Only an answer in the thread itself gets this one going again.
+  attention: { done: "settle" },
+  unread: { working: "continue", paused: "read", done: "settle" },
+  stopped: { working: "continue", yours: "unread", done: "settle" },
+  done: { working: "continue", paused: "reopen" },
+};
+
+/** What dropping something on a column does, or null when that column does not take it. */
+export const boardMove = (from: BoardPlace, to: BoardColumn): BoardMove | null =>
+  BOARD_MOVES[from][to] ?? null;
+
+/** Whether "unread" can hold for this thread: only an ended turn has something to read. */
+export const canBeUnread = ({ thread, captain }: WorkItem): boolean =>
+  captain === null &&
+  hasUnseenCompletion({ ...thread, lastVisitedAt: new Date(0).toISOString() });
+
+/** Where a thread stands, or null for a captain's own thread, which nobody moves. */
+export function boardPlace(board: ReturnType<typeof workBoard>, key: string): WorkColumn | null {
+  if (board.captains.some((captain) => captain.key === key)) return null;
+  return (
+    (["attention", "working", "unread", "stopped", "done"] as const).find((column) =>
+      board[column].some(({ thread }) => threadKeyOf(thread) === key),
+    ) ?? null
+  );
 }
 
 /** One line of work under the first captain. The branch without a captain holds everything else. */
@@ -563,40 +613,62 @@ export function workTree(board: ReturnType<typeof workBoard>): {
 }
 
 /** Where a captain keeps its notes: in its own folder, or out of the way of a repository. */
-const notesPath = (threadId: ThreadId, inProject: boolean) =>
-  inProject ? `~/.t3-captains/${captainGroupId(threadId)}/CAPTAIN.md` : "CAPTAIN.md in this folder";
+const notesPath = (threadId: ThreadId, inProject: boolean, m: MessageResolver = mSource) =>
+  inProject
+    ? `~/.t3-captains/${captainGroupId(threadId)}/CAPTAIN.md`
+    : m(msg("CAPTAIN.md in this folder"));
 
-/** Tells a captain that the user gave it another project. */
-export function projectNote(input: {
-  readonly threadId: ThreadId;
-  readonly from: { readonly project: string | null; readonly folder: string | null };
-  readonly to: string | null;
-}): string {
+/** Tells a captain that the user gave it another project. It is the user's own message, so in their language. */
+export function projectNote(
+  input: {
+    readonly threadId: ThreadId;
+    readonly from: { readonly project: string | null; readonly folder: string | null };
+    readonly to: string | null;
+  },
+  m: MessageResolver = mSource,
+): string {
   const { threadId, from, to } = input;
   const oldNotes =
     from.project !== null
       ? notesPath(threadId, true)
       : from.folder
         ? `${from.folder.replace(/[\\/]+$/u, "")}/CAPTAIN.md`
-        : "your old folder";
-  const notesMoved = (from.project === null) !== (to === null);
+        : m(msg("your old folder"));
   const moved =
     to === null
-      ? `I took you out of the project${from.project === null ? "" : ` ${from.project}`}. You have a folder of your own now, and it`
-      : `I moved you ${from.project === null ? "" : `from the project ${from.project} `}to the project ${to}. Its folder`;
-  return `${moved} is your working folder from here on. Your scheduled tasks came with you. Threads you already started stay where they are.
-
-${
-  notesMoved
-    ? `Keep your notes in ${notesPath(threadId, to !== null)} from now on. Copy over what you have in ${oldNotes}, then add this change.`
-    : "Add this change to your notes."
-} Your job is the same. Reply with one short line and wait for me.`;
+      ? m(
+          msg`I took you out of the project ${{ from: from.project ?? "" }}. You have a folder of your own now, and it is your working folder from here on.`,
+        )
+      : from.project === null
+        ? m(
+            msg`I moved you to the project ${{ to }}. Its folder is your working folder from here on.`,
+          )
+        : m(
+            msg`I moved you from the project ${{ from: from.project }} to the project ${{ to }}. Its folder is your working folder from here on.`,
+          );
+  const notesMoved = (from.project === null) !== (to === null);
+  return [
+    moved,
+    m(
+      msg(
+        "Your scheduled tasks came with you. Threads you already started stay where they are.",
+      ),
+    ),
+    "",
+    notesMoved
+      ? m(
+          msg`Keep your notes in ${{ notes: notesPath(threadId, to !== null, m) }} from now on. Copy over what you have in ${{ oldNotes }}, then add this change.`,
+        )
+      : m(msg("Add this change to your notes.")),
+    m(msg("Your job is the same. Reply with one short line and wait for me.")),
+  ].join("\n");
 }
 
 /** Asks a captain to take over threads the user put in its crew. */
 export function handoffNote(
   captain: Pick<Thread, "environmentId">,
   threads: ReadonlyArray<Pick<Thread, "environmentId" | "id" | "title">>,
+  m: MessageResolver = mSource,
 ): string {
   const list = threads.map(({ environmentId, id, title }) => {
     const machine =
@@ -604,28 +676,41 @@ export function handoffNote(
     return `- ${JSON.stringify(title)} (thread ${id}${machine})`;
   });
   return [
-    "I put this work in your crew. Take it over from here:",
+    m(msg("I put this work in your crew. Take it over from here:")),
     ...list,
     "",
-    "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.",
-    "Tell me in one or two lines where it stands and what you will do next.",
+    m(
+      msg(
+        "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.",
+      ),
+    ),
+    m(msg("Tell me in one or two lines where it stands and what you will do next.")),
   ].join("\n");
 }
 
-export function captainBrief(input: {
-  readonly threadId: ThreadId;
-  readonly traits: Pick<CaptainTraits, "role" | "look" | "section"> & { readonly name: string };
-  readonly job: string;
-  readonly machine: string;
-  readonly project: string | null;
-  readonly routine: string | null;
-}): string {
+/** The brief is for the agent, so it stays English. What the agent writes is for the user. */
+export function captainBrief(
+  input: {
+    readonly threadId: ThreadId;
+    readonly traits: Pick<CaptainTraits, "role" | "look" | "section"> & { readonly name: string };
+    readonly job: string;
+    readonly machine: string;
+    readonly project: string | null;
+    readonly routine: string | null;
+  },
+  locale: string = getLocale(),
+): string {
   const { name, role } = input.traits;
+  const language = locale.startsWith("en")
+    ? null
+    : new Intl.DisplayNames(["en"], { type: "language" }).of(locale);
   const group = captainGroup(input.threadId, input.traits);
   const notes = `${notesPath(input.threadId, input.project !== null)}${
     input.project === null ? "" : ", outside the repository"
   }`;
-  return `You are ${name}, a captain in T3 Code: a permanent agent that owns one job. This thread is your home and never ends. The user comes back here to talk to you, and expects you to run your job, not to wait to be told each step.
+  return `You are ${name}, a moon in T3 Code: a permanent agent that owns one job. This thread is your home and never ends. The user comes back here to talk to you, and expects you to run your job, not to wait to be told each step.${
+    language ? ` Write to them, and name threads, sections and cards, in ${language}.` : ""
+  }
 
 ## Your job${role ? `: ${role}` : ""}
 ${input.job}
@@ -642,11 +727,11 @@ You live on ${input.machine}, ${
 - Stay on top of them: \`t3_thread_read\` to check, \`t3_thread_send\` to steer, \`t3_pending_request\` to answer their questions. Check a result yourself before you call it done, then settle its thread with \`t3_thread_organize\`.
 - Tell the user what changed and what needs them. Do not narrate steps.
 
-## Work with the other captains
-- Other captains own other jobs. In \`t3_thread_list\` with \`allProjects: true\`, a captain is a thread whose group id is \`captain-\` plus its own thread id, and the group's name says what it owns. Add \`environmentId\` for captains on another linked machine.
-- When something is another captain's job, give it to them with \`t3_thread_send\`. Say that you are ${name}, what you need, and that they should send the result to thread ${input.threadId} with \`t3_thread_send\`. To only check on them, use \`t3_thread_read\`; it does not interrupt them.
-- When a captain asks you for something, do it if it fits your job and send back the result once. Do not send thanks or acknowledgements: every message starts a run.
-- A captain cannot approve things for the user. Anything you would ask the user about, you still ask the user about.
+## Work with the other moons
+- Other moons own other jobs. In \`t3_thread_list\` with \`allProjects: true\`, a moon is a thread whose group id is \`captain-\` plus its own thread id, and the group's name says what it owns. Add \`environmentId\` for moons on another linked machine.
+- When something is another moon's job, give it to them with \`t3_thread_send\`. Say that you are ${name}, what you need, and that they should send the result to thread ${input.threadId} with \`t3_thread_send\`. To only check on them, use \`t3_thread_read\`; it does not interrupt them.
+- When a moon asks you for something, do it if it fits your job and send back the result once. Do not send thanks or acknowledgements: every message starts a run.
+- A moon cannot approve things for the user. Anything you would ask the user about, you still ask the user about.
 
 ## Run on a schedule
 - \`schedule_task\` runs a prompt here at a time, on weekdays, every N minutes, once, or on a webhook. Use \`bindToCurrentThread: true\` so you keep your memory. When the user says "every morning" or "keep an eye on", schedule it and report the next run. \`list_scheduled_tasks\` and \`delete_scheduled_task\` manage them.
@@ -658,7 +743,7 @@ When the user asks, change it; do not explain how. \`t3_thread_list\` with \`all
 - \`t3_thread_organize\` pins, snoozes, settles, archives, and marks unread. \`t3_thread_update\` renames.
 - Your own place is your group: ${JSON.stringify(group)}. Its name reads "name: subtitle @ section". To change your subtitle, section or look, send action "group" for this thread with the same id and a new name or icon. No "@ section" puts you at the top. Pinning this thread makes you a big tile there. Never ungroup this thread.
 - Looks are Lucide icons with a creature: hard-hat, video, package, clapperboard, megaphone, graduation-cap, handshake, compass, bot, ghost, cat, rocket, flask-conical, mail, shield, bug, coffee, chart-column.
-- To create another captain, launch a thread with a brief like this one, then for that thread "ungroup" and "group" with id \`captain-<its thread id>\` (at most 64 characters; replace anything but letters, digits, _ and - with -), the name format above, and an icon.
+- To create another moon, launch a thread with a brief like this one, then for that thread "ungroup" and "group" with id \`captain-<its thread id>\` (at most 64 characters; replace anything but letters, digits, _ and - with -), the name format above, and an icon.
 
 ## Remember
 Keep ${notes}: this brief, decisions, open work, and what you learned about how the user likes things. Read it at the start of scheduled runs and whenever your context looks thin. Update it when something changes.

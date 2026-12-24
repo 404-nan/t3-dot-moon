@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Installs Dot Moon for the T3 Code desktop app on macOS and Linux.
 #   curl -fsSL https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/install.sh | bash -s -- ja
 # It writes to two places: ~/dot-moon (the interface) and ~/.t3/userdata/themes (the theme).
 set -euo pipefail
 
@@ -11,10 +10,11 @@ themes="$HOME/.t3/userdata/themes"
 say() { printf '\n%s\n' "$*"; }
 die() { printf '\n%s\n' "$*" >&2; exit 1; }
 
-system_language() {
+# Only for the steps printed at the end. Dot Moon follows the language set in T3 Code.
+in_japanese() {
   local first
   first="$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p || true)"
-  case "${first:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ja*|*\"ja*) echo ja ;; *) echo en ;; esac
+  case "${first:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in ja*|*\"ja*) ;; *) return 1 ;; esac
 }
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
@@ -27,8 +27,7 @@ copy() {
 }
 
 main() {
-  local language="${1:-$(system_language)}" file copied=""
-  case "$language" in en|ja) ;; *) die "The language is en or ja, not $language." ;; esac
+  local file copied=""
   if [ -e "$dir" ] && [ ! -f "$dir/t3-version.txt" ]; then
     die "$dir is already there and isn't Dot Moon. Move it and run this again."
   fi
@@ -36,23 +35,23 @@ main() {
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp" "$dir.new"' EXIT
   say "Getting Dot Moon"
-  for file in SHA256SUMS "dot-moon-$language.tgz" dot-moon.json dot-moon.webp; do
+  for file in SHA256SUMS dot-moon.tgz dot-moon.json dot-moon.webp; do
     curl -fsSL "$from/$file" -o "$tmp/$file" || die "Couldn't download $file. Check your connection and run this again."
   done
-  for file in "dot-moon-$language.tgz" dot-moon.json dot-moon.webp; do
+  for file in dot-moon.tgz dot-moon.json dot-moon.webp; do
     grep -qxF "$(cd "$tmp" && sha256 "$file")" "$tmp/SHA256SUMS" || die "$file didn't download correctly. Run this again."
   done
 
   # Unpack beside the old one and swap, so an open T3 Code never loads half of it.
   rm -rf "$dir.new"
   mkdir "$dir.new"
-  tar -xzf "$tmp/dot-moon-$language.tgz" -C "$dir.new"
+  tar -xzf "$tmp/dot-moon.tgz" -C "$dir.new"
   rm -rf "$dir"
   mv "$dir.new" "$dir"
   mkdir -p "$themes"
   cp "$tmp/dot-moon.json" "$tmp/dot-moon.webp" "$themes/"
 
-  if [ "$language" = ja ]; then
+  if in_japanese; then
     copy "$dir" && copied="（コピー済み）"
     say "入りました。あとは T3 Code で:
 
@@ -61,6 +60,7 @@ main() {
      $dir
   3. 信頼して使用 を押す
 
+言葉を変える時は 設定 → 一般 → 言語
 元に戻す時は 表示 → 同梱のフロントエンドに戻す
 新しくする時は、同じ1行をもう一度"
   else
@@ -72,10 +72,11 @@ main() {
      $dir
   3. Choose Trust and Use
 
+To change the language, go to Settings → General → Language.
 View → Restore Bundled Frontend takes you back.
 To update, run the same line again."
   fi
 }
 
 # Last, so a download that stops halfway runs nothing.
-main "$@"
+main

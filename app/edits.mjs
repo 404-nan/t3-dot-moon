@@ -1,9 +1,8 @@
 // The changes to T3 Code's own files, on top of the Captains patch. build.sh runs this.
 //   node app/edits.mjs <checkout>              our changes, and our own name and mark
-//   node app/edits.mjs <checkout> ja           then Japanese
 //   node app/edits.mjs <checkout> <own.mjs>    then your own changes (see OWN in build.sh)
-// Every text must be there exactly once (T3 Code's files) or at least once (ja.json). If a new
-// version of T3 Code or Captains changed one, this stops and says which.
+// Every text must be there exactly once. If a new version of T3 Code or Captains changed one, this
+// stops and says which.
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -14,8 +13,8 @@ const CHAT = "apps/web/src/components/ChatView.tsx";
 const HERO = "apps/web/src/components/chat/DraftHeroHeadline.tsx";
 const ROW = "apps/web/src/components/sidebar/SidebarThreadRow.tsx";
 const LAYOUT = "apps/web/src/components/AppSidebarLayout.tsx";
+const HEADER = "apps/web/src/components/sidebar/SidebarThreadHeader.tsx";
 const CARD = "apps/web/src/components/ThreadHoverCard.tsx";
-const CAPTAINS = "apps/web/src/components/captains";
 const CHROME = "apps/web/src/components/sidebar/SidebarChrome.tsx";
 const PAGE = "apps/web/src/components/ui/standalone-page.tsx";
 const ABOUT = "apps/web/src/components/settings/AboutVersionTitle.tsx";
@@ -95,6 +94,136 @@ const EDITS = [
     "        {children}\n        <BackgroundThreadAnnouncer />",
     "        {children}\n        {showSidebar ? <WorkPanel /> : null}\n        <BackgroundThreadAnnouncer />",
   ],
+  // The top of the sidebar is one row each: new thread, search, map, inbox. The map is a page.
+  ["apps/web/src/components/sidebar/mainAppLocation.ts", "|issues|workflows)", "|issues|workflows|map)"],
+  [HEADER, "import { SearchIcon, SquarePenIcon, XIcon }", "import { PlusIcon, SearchIcon, XIcon }"],
+  [
+    HEADER,
+    'import { Button } from "../ui/button";',
+    'import { NavRow } from "../captains/CaptainSidebar";\nimport { Button } from "../ui/button";',
+  ],
+  [
+    HEADER,
+    `    <div className="isolate flex items-center gap-1">
+      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium`,
+    `    <div className="isolate flex flex-col gap-px">
+      <SharedTooltipTrigger
+        render={
+          <NavRow
+            icon={PlusIcon}
+            label={gt\`New thread\`}
+            disabled={newThreadDisabled}
+            onClick={onNewThread}
+          />
+        }
+        label={
+          showNewThreadInProjectHint ? (
+            <span className="flex flex-col gap-0.5">
+              <span>{newThreadLabel}</span>
+              <span className="text-muted-foreground">
+                {newThreadInProjectShortcutLabel
+                  ? gt\`New thread in current project: Shift+click (\${{ shortcut: newThreadInProjectShortcutLabel }})\`
+                  : gt\`New thread in current project: Shift+click\`}
+              </span>
+            </span>
+          ) : (
+            newThreadLabel
+          )
+        }
+      />
+      <div className="flex items-center gap-1">
+      <div className="flex h-9 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1.5 text-sm`,
+  ],
+  [
+    HEADER,
+    '<SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />',
+    '<SearchIcon className="size-4.5 shrink-0 text-sidebar-muted-foreground" />',
+  ],
+  [
+    HEADER,
+    '          className="min-w-0 flex-1"\n        />',
+    '          className="min-w-0 flex-1 [&_[data-slot=input]]:font-normal [&_[data-slot=input]]:placeholder:text-sidebar-foreground"\n        />',
+  ],
+  [
+    HEADER,
+    `      <div className="flex shrink-0 items-center">
+        {hasProjects ? projectScope : null}
+        <SidebarHeaderIconButton
+          label={gt\`New thread\`}
+          tooltip={
+            showNewThreadInProjectHint ? (
+              <span className="flex flex-col gap-0.5">
+                <span>{newThreadLabel}</span>
+                <span className="text-muted-foreground">
+                  {newThreadInProjectShortcutLabel
+                    ? gt\`New thread in current project: Shift+click (\${{ shortcut: newThreadInProjectShortcutLabel }})\`
+                    : gt\`New thread in current project: Shift+click\`}
+                </span>
+              </span>
+            ) : (
+              newThreadLabel
+            )
+          }
+          disabled={newThreadDisabled}
+          onClick={onNewThread}
+        >
+          <SquarePenIcon />
+        </SidebarHeaderIconButton>
+      </div>
+`,
+    `      {hasProjects ? projectScope : null}
+      </div>
+`,
+  ],
+  [
+    SIDEBAR,
+    `            <SidebarNav
+              threads={threads}
+              partition={sidebarPartition}
+              view={sidebarView}
+              onViewChange={(view) => {
+                if (isSearchingThreads) clearThreadSearch();
+                setSidebarView(view);
+              }}
+            />
+            <SidebarThreadHeader
+`,
+    "            <SidebarThreadHeader\n",
+  ],
+  [SIDEBAR, "  type SidebarView,\n} from", "  type SidebarView,\n  useOnMap,\n} from"],
+  [
+    SIDEBAR,
+    "  const [sidebarView, setSidebarView] = useState<SidebarView>(null);\n",
+    `  const [openView, setSidebarView] = useState<SidebarView>(null);
+  // One place at a time: the map takes the page, and the captains stay beside it.
+  const sidebarView = useOnMap() ? null : openView;
+`,
+  ],
+  [
+    SIDEBAR,
+    "              onClearSearch={clearThreadSearch}\n            />\n",
+    `              onClearSearch={clearThreadSearch}
+            />
+            {showThreadList ? (
+              <SidebarNav
+                threads={threads}
+                partition={sidebarPartition}
+                view={sidebarView}
+                onViewChange={setSidebarView}
+              />
+            ) : null}
+`,
+  ],
+  // The texts of the Captains patch, in the language of the app like all others.
+  ...[
+    "Move to section",
+    "New section…",
+    "Back to Chats",
+    "Give to moon",
+    "Make this a moon…",
+    "Stay here while working",
+  ].map((text) => [SIDEBAR, `label: "${text}"`, `label: gt\`${text}\``]),
+  [HERO, "? gt`No project`", "? gt`Choose a project`"],
 ];
 
 // What we hand out carries our own name, mark and icons, and says it is unofficial:
@@ -131,28 +260,10 @@ const BRAND = [
         rel="noreferrer"
         target="_blank"
       >
-        Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.
+        <T>Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.</T>
       </a>
 `,
   ],
-];
-const BRAND_JA = [
-  [
-    ABOUT,
-    "Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.",
-    "Dot Moon（非公式。T3 Tools, Inc. とは関係ありません）",
-  ],
-];
-
-// T3 Code is translated already. These are the texts the Captains patch adds, and one it lacks.
-const JA = [
-  [HERO, "? gt`No project`", '? "プロジェクトを選ぶ"'],
-  [SIDEBAR, 'label: "Move to section"', 'label: "セクションに移動"'],
-  [SIDEBAR, 'label: "New section…"', 'label: "新しいセクション…"'],
-  [SIDEBAR, 'label: "Back to Chats"', 'label: "チャットに戻す"'],
-  [SIDEBAR, 'label: "Give to captain"', 'label: "担当に渡す"'],
-  [SIDEBAR, 'label: "Make this a captain…"', 'label: "担当にする…"'],
-  [SIDEBAR, 'label: "Stay here while working"', 'label: "作業中もここに残す"'],
 ];
 
 const [checkout, step] = process.argv.slice(2);
@@ -169,32 +280,12 @@ function replaceOnce([file, from, to]) {
   writeFileSync(path, parts.join(to));
 }
 
-/** ja.json: file → English line → Japanese line, both without their indentation. */
-function translate(table) {
-  for (const [file, lines] of Object.entries(table)) {
-    const path = join(checkout, CAPTAINS, file);
-    const unused = new Set(Object.keys(lines));
-    const text = readFileSync(path, "utf8").split("\n").map((line) => {
-      const english = line.trim();
-      if (!Object.hasOwn(lines, english)) return line;
-      unused.delete(english);
-      return line.slice(0, line.length - line.trimStart().length) + lines[english];
-    });
-    if (unused.size > 0) stop(`${file} no longer has these lines of ja.json:\n${[...unused].join("\n")}`);
-    writeFileSync(path, text.join("\n"));
-  }
-}
-
 if (step === undefined) {
   EDITS.forEach(replaceOnce);
   if (branded) {
     BRAND.forEach(replaceOnce);
     copyFileSync(new URL("brand/T3Wordmark.tsx", import.meta.url), join(checkout, MARK));
   }
-} else if (step === "ja") {
-  JA.forEach(replaceOnce);
-  if (branded) BRAND_JA.forEach(replaceOnce);
-  translate(JSON.parse(readFileSync(new URL("ja.json", import.meta.url), "utf8")));
 } else {
   (await import(pathToFileURL(resolve(step)))).default.forEach(replaceOnce);
 }

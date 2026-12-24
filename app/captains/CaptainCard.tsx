@@ -1,6 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { getLocale } from "gt-react";
+import { getLocale, type Msg, msg, useGT, useMessages } from "gt-react";
 import { ActivityIcon, CalendarClockIcon, LaptopIcon, MessageCircleIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -17,16 +17,16 @@ import { type Mood, PixelAvatar } from "./PixelAvatar";
 
 type Thread = EnvironmentThreadShell;
 
-const PRESENCE_LABEL: Record<CaptainPresence, string | null> = {
-  attention: "Needs you",
-  working: "Working",
-  unread: "New reply",
+const PRESENCE_LABEL: Record<CaptainPresence, string | Msg | null> = {
+  attention: msg("Needs you"),
+  working: msg("Working"),
+  unread: msg("New reply"),
   idle: null,
 };
 
 export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
-  const label = PRESENCE_LABEL[presence];
-  if (label === null) return null;
+  const label = useMessages()(PRESENCE_LABEL[presence]);
+  if (!label) return null;
   return presence === "working" ? (
     <span
       role="img"
@@ -55,6 +55,7 @@ export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
 
 /** What a captain last said and last did. Thread rows carry neither, so this loads the thread. */
 export function useLatest(thread: Thread): { words: string | null; doing: string | null } {
+  const m = useMessages();
   const items = useThreadVisibleTurnItems(scopeThreadRef(thread.environmentId, thread.id));
   const said = items.findLast(
     ({ item }) => item.type === "assistant_message" && item.text.trim().length > 0,
@@ -62,7 +63,7 @@ export function useLatest(thread: Thread): { words: string | null; doing: string
   const last = items.at(-1);
   return {
     words: said?.item.type === "assistant_message" ? previewText(said.item.text) || null : null,
-    doing: last ? doingNow(last.item) : null,
+    doing: last ? doingNow(last.item, m) : null,
   };
 }
 
@@ -98,6 +99,7 @@ export function CaptainCard(props: {
   readonly nextRun: string | null;
   readonly now: number;
 }) {
+  const gt = useGT();
   const { captain, presence } = props;
   const { words, doing } = useLatest(captain.thread);
   const isBusy = props.presenceOf(captain.thread) === "working";
@@ -111,7 +113,7 @@ export function CaptainCard(props: {
             {captain.thread.title}
           </div>
           <div className="truncate text-muted-foreground" dir="auto">
-            {captain.role || "Captain"}
+            {captain.role || gt`Moon`}
           </div>
         </div>
       </div>
@@ -135,7 +137,7 @@ export function CaptainCard(props: {
         {props.nextRun
           ? fact(
               <CalendarClockIcon className="size-3" />,
-              `Next run ${nextRunLabel(props.nextRun, props.now)}`,
+              gt`Next run ${{ time: nextRunLabel(props.nextRun, props.now) }}`,
             )
           : null}
         {props.machine ? fact(<LaptopIcon className="size-3" />, props.machine) : null}
@@ -151,11 +153,11 @@ export function CaptainCard(props: {
             </div>
           ))}
           {crew.length > 5 ? (
-            <span className="text-muted-foreground">{crew.length - 5} more</span>
+            <span className="text-muted-foreground">{gt`${{ count: crew.length - 5 }} more`}</span>
           ) : null}
         </div>
       ) : presence === "idle" && words === null ? (
-        <p className="text-muted-foreground">Ready. Open it to give it something to do.</p>
+        <p className="text-muted-foreground">{gt`Ready. Open it to give it something to do.`}</p>
       ) : null}
     </div>
   );

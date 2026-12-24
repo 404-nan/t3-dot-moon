@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useNavigate } from "@tanstack/react-router";
+import { type Msg, msg, useGT, useMessages } from "gt-react";
 import { CircleDashedIcon } from "lucide-react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -11,25 +12,30 @@ import { activityOf, type HomeRow, homeRows, threadKeyOf, threadPresence } from 
 
 const MAX_ROWS = 4;
 
-const STATUS: Record<HomeRow["presence"], string> = {
-  attention: "Your turn",
-  unread: "New reply",
-  working: "Working",
+const STATUS: Record<HomeRow["presence"], string | Msg> = {
+  attention: msg("Your turn"),
+  unread: msg("New reply"),
+  working: msg("Working"),
 };
 
 /** Under the composer of a new thread: what waits for the user, and what is running. */
 export function HomeBoard() {
+  const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
   const lastVisited = useLastVisited();
   const now = `${useNowMinute()}:00.000Z`;
-  const rows = homeRows(useQuietThreadShells(), now, (thread) =>
-    threadPresence(thread, lastVisited(thread)),
+  const rows = homeRows(
+    useQuietThreadShells(),
+    now,
+    (thread) => threadPresence(thread, lastVisited(thread)),
+    m,
   );
   if (rows.length === 0) return null;
   return (
     <ul
       data-home-board=""
-      aria-label="Current work"
+      aria-label={gt`Current work`}
       className="absolute inset-x-0 top-full flex flex-col pt-3 [@media(max-height:46rem)]:hidden"
     >
       {rows.slice(0, MAX_ROWS).map(({ thread, presence, owner }) => (
@@ -73,7 +79,7 @@ export function HomeBoard() {
                   : "ms-auto shrink-0 text-muted-foreground text-xs"
               }
             >
-              {STATUS[presence]}
+              {m(STATUS[presence])}
             </span>
             <span className="w-12 shrink-0 text-right text-muted-foreground text-xs tabular-nums">
               <RelativeTimeLabel timestamp={activityOf(thread)} />

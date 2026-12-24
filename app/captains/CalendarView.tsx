@@ -1,6 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ContextMenuItem } from "@t3tools/contracts";
-import { getLocale } from "gt-react";
+import { getLocale, useGT } from "gt-react";
 import { type MouseEvent, useState } from "react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -30,6 +30,7 @@ export function CalendarView(props: {
     items: ReadonlyArray<ContextMenuItem<string>>,
   ) => Promise<string | null>;
 }) {
+  const gt = useGT();
   const { routines, captains } = props;
   const now = Date.parse(`${useNowMinute()}:00.000Z`);
   const { runRoutine, toggleRoutine, deleteRoutine } = useCaptainActions();
@@ -55,10 +56,10 @@ export function CalendarView(props: {
     const manage = () => props.onManage(routine);
     const openMenu = async (event: MouseEvent) => {
       const picked = await props.showMenu(event, [
-        ...(task.schedule.type === "webhook" ? [] : [{ id: "run", label: "Run now" }]),
-        { id: "toggle", label: task.enabled ? "Pause" : "Resume" },
-        { id: "edit", label: "Edit…" },
-        { id: "delete", label: "Delete", destructive: true, separatorBefore: true },
+        ...(task.schedule.type === "webhook" ? [] : [{ id: "run", label: gt`Run now` }]),
+        { id: "toggle", label: task.enabled ? gt`Pause` : gt`Resume` },
+        { id: "edit", label: gt`Edit…` },
+        { id: "delete", label: gt`Delete`, destructive: true, separatorBefore: true },
       ]);
       if (picked === "run") void runRoutine(routine);
       else if (picked === "toggle") void toggleRoutine(routine);
@@ -102,7 +103,7 @@ export function CalendarView(props: {
 
   return (
     <div className="flex flex-col gap-1 pt-2">
-      <div role="group" aria-label="Days" className="grid grid-cols-7 gap-0.5 px-1 pb-1">
+      <div role="group" aria-label={gt`Days`} className="grid grid-cols-7 gap-0.5 px-1 pb-1">
         {days.map((day) => (
           <button
             key={day}
@@ -134,22 +135,24 @@ export function CalendarView(props: {
         <section key={day} className="pt-1">
           <h3 className="flex items-center gap-2 px-2 py-1 font-semibold text-sidebar-muted-foreground text-xs uppercase tracking-widest">
             {day === days[0]
-              ? "Today"
+              ? gt`Today`
               : day === days[1]
-                ? "Tomorrow"
+                ? gt`Tomorrow`
                 : dateLabel(day, { weekday: "long" })}
             <span aria-hidden className="h-px flex-1 bg-sidebar-border" />
           </h3>
           {runsOn(day).map((run) => row(run, run.at))}
           {runsOn(day).length === 0 ? (
-            <p className="px-2 py-2 text-sidebar-muted-foreground text-xs">Nothing scheduled.</p>
+            <p className="px-2 py-2 text-sidebar-muted-foreground text-xs">
+              {gt`Nothing scheduled.`}
+            </p>
           ) : null}
         </section>
       ))}
       {chosen === null && others.length > 0 ? (
         <section className="pt-1">
           <h3 className="flex items-center gap-2 px-2 py-1 font-semibold text-sidebar-muted-foreground text-xs uppercase tracking-widest">
-            Later and paused
+            {gt`Later and paused`}
             <span aria-hidden className="h-px flex-1 bg-sidebar-border" />
           </h3>
           {others.map((routine) => row(routine, null))}
@@ -157,7 +160,7 @@ export function CalendarView(props: {
       ) : null}
       {routines.length === 0 ? (
         <p className="px-2 py-4 text-center text-sidebar-muted-foreground text-xs">
-          Nothing scheduled. Give a captain a routine, or ask any agent to do something every day.
+          {gt`Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.`}
         </p>
       ) : null}
       <button
@@ -165,7 +168,7 @@ export function CalendarView(props: {
         onClick={() => props.onManage(null)}
         className={cn(props.rowClassName, "mt-1 px-2 py-1.5 text-sidebar-muted-foreground text-xs")}
       >
-        Manage all schedules
+        {gt`Manage all schedules`}
       </button>
     </div>
   );

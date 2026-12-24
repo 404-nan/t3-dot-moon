@@ -53,15 +53,15 @@ npx t3extensions install https://github.com/404-nan/t3-dot-moon/releases/latest/
 
 ### Hand work over by dragging it
 
-Agents you keep around are called captains. Each has a name, a face, a job and its own threads. Drop a thread on one and it moves under them. Press **Hand over** and that captain reads it and carries on. Until you press it, nothing runs.
+Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drop a thread on a moon and it moves under it. Press **Hand over** and that moon reads it and carries on. Until you press it, nothing runs.
 
-You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Captains can give each other work, and wake up on a schedule: hourly, daily, on weekdays or weekly.
+You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Moons can give each other work, and wake up on a schedule: hourly, daily, on weekdays or weekly.
 
 ### See who is doing what
 
-![The board: a chief on top, five captains under it, and the threads each one is working on](media/board.webp)
+![The board: a chief on top, five moons under it, and the threads each one is working on](media/board.webp)
 
-The button next to **Captains** lists all the work. Make the list bigger and it becomes this board. If something is waiting for you, it turns orange, and so does the line that leads to it.
+The button next to **Moons** lists all the work. Make the list bigger and it becomes this board. If something is waiting for you, it turns orange, and so does the line that leads to it.
 
 ### Know how much is left
 
@@ -69,7 +69,7 @@ The button next to **Captains** lists all the work. Make the list bigger and it 
 | --- | --- |
 | ![The moon going from full to a thin crescent as the context goes from 12% to 91%](media/meter.webp) | ![Picking a reasoning level from five dots of growing size](media/effort.webp) |
 
-The moon is full at 0% and almost gone at 92%. The big moon behind the thread goes dark with it. Your plan's limits, CPU, memory and disk are on the same card.
+This moon isn't an agent. It's the real one, drawn from NASA's maps, and it is full at 0% and almost gone at 92%. The big moon behind the thread goes dark with it. Your plan's limits, CPU, memory and disk are on the same card.
 
 **No meters?** Open the thread details (top right), right-click the card, and pick what to show.
 
@@ -87,7 +87,7 @@ There is a light one too.
 
 - **It can do what T3 Code can do.** A custom front end can read your threads and run commands. That is true of this one as well. The code is in [`app`](app), and GitHub builds every release from it [in the open](.github/workflows/release.yml).
 - **It is made for T3 Code 0.1.17.** The app keeps updating by itself, and this front end stays where it is until you run the install line again. If something breaks after an update, restore the bundled front end first. If that fixes it, [open an issue here](https://github.com/404-nan/t3-dot-moon/issues), not with T3 Code.
-- **Captains and the board are only in the desktop app.** In a browser, on a phone too, you get the theme. The native mobile app has its own themes and can't show this one. I checked the phone size in Chrome, not on a real iPhone.
+- **Moons and the board are only in the desktop app.** In a browser, on a phone too, you get the theme. The native mobile app has its own themes and can't show this one. I checked the phone size in Chrome, not on a real iPhone.
 - **Your theme stays yours.** Dot Moon turns its theme on only if you never picked one. Otherwise, choose it in **Settings → Appearance**.
 - The pictures use a demo project, and the numbers in them are samples.
 
@@ -96,7 +96,7 @@ It speaks English and Japanese, and follows your computer's language. To choose,
 <details>
 <summary><b>Only want the theme?</b></summary>
 
-You get the moon, the stars, the meters and the model picker, without the captains and the board.
+You get the context moon, the stars, the meters and the model picker, without the agents and the board.
 
 macOS / Linux
 
@@ -151,7 +151,7 @@ Two things I learned:
 
 ## Credits
 
-- **[Captains](https://github.com/SoulSniper-V2/captains)** by SoulSniper-V2 (MIT). The idea of captains, the dragging, the routines and the calendar come from there. Dot Moon adds the board, the **Hand over** button, new faces, the moon and Japanese.
+- **[Captains](https://github.com/SoulSniper-V2/captains)** by SoulSniper-V2 (MIT). The agents in the sidebar, the dragging, the routines and the calendar come from there. Dot Moon calls them moons, and adds the board, the **Hand over** button, new faces, the moon and Japanese.
 - **[T3 Code](https://github.com/pingdotgg/t3code)** by T3 Tools Inc. (MIT). This is their front end with these changes on top.
 - Moon: NASA's Scientific Visualization Studio, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)
 - Milky Way: NASA's Scientific Visualization Studio, [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851)

@@ -450,7 +450,7 @@ index 00df0acc59..a17baeefe3 100644
 +        ? [
 +            {
 +              id: "join-crew",
-+              label: "Give to captain",
++              label: "Give to moon",
 +              children: sidebarPartition.captains.map((captain) => ({
 +                id: `crew:${captain.key}`,
 +                label: captain.thread.title,
@@ -588,7 +588,7 @@ index 00df0acc59..a17baeefe3 100644
 +          readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope);
 +        const placeItems = [
 +          ...placeMenuItems([thread]),
-+          { id: "make-captain", label: "Make this a captain…" },
++          { id: "make-captain", label: "Make this a moon…" },
 +          ...(workingSectionEnabled
 +            ? [
 +                {

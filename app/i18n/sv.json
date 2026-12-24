@@ -1,0 +1,496 @@
+{
+  "Move to section": "Flytta till sektion",
+  "New section…": "Ny sektion…",
+  "Back to Chats": "Tillbaka till Chattar",
+  "Give to moon": "Ge till en måne",
+  "Make this a moon…": "Gör till en måne…",
+  "Stay here while working": "Låt ligga kvar här under arbetet",
+  "Run now": "Kör nu",
+  "Pause": "Pausa",
+  "Resume": "Återuppta",
+  "Edit…": "Redigera…",
+  "Delete": "Ta bort",
+  "Sign in to a provider, and what is left of its limits shows up here.": "Logga in hos en leverantör, så visas det här vad som är kvar av dina gränser.",
+  "Not connected right now.": "Inte ansluten just nu.",
+  "Nothing needs you. Take a break.": "Inget väntar på dig. Ta en paus.",
+  "Cards you add and work that runs on a schedule show up here.": "Här visas kort du lägger till och arbete som körs enligt schema.",
+  "Nothing is running. Ask for something above.": "Inget körs. Be om något här ovanför.",
+  "A moon is an agent you keep. Make one with the + in the sidebar.": "En måne är en agent du behåller. Skapa en med + i sidofältet.",
+  "Full": "Fullständig",
+  "Compact": "Kompakt",
+  "One line": "En rad",
+  "Recent": "Senaste",
+  "Move earlier": "Flytta framåt",
+  "Move later": "Flytta bakåt",
+  "Tiny": "Pytteliten",
+  "List": "Lista",
+  "Inbox": "Inkorg",
+  "Active work": "Pågående arbete",
+  "Customize sidebar": "Anpassa sidofältet",
+  "Threads in sections": "Trådar i sektioner",
+  "Choose what each row shows": "Välj vad varje rad visar",
+  "Sort sections by": "Sortera sektioner efter",
+  "Move working threads to Working": "Flytta trådar som arbetar till ”Arbetar”",
+  "Keep moons' threads open": "Håll månarnas trådar öppna",
+  "Animate moons": "Animera månar",
+  "Section icons and colors": "Ikoner och färger för sektioner",
+  "Your turn": "Din tur",
+  "Current work": "Aktuellt arbete",
+  "At a glance": "I korthet",
+  "Board": "Tavla",
+  "Map": "Karta",
+  "Cockpit breadcrumb": "Navigeringsstig i cockpit",
+  "View": "Vy",
+  "Cockpit": "Cockpit",
+  "List beside chats": "Lista bredvid chattar",
+  "Start a thread, and it shows up here.": "Starta en tråd, så visas den här.",
+  "Every weekday": "Varje vardag",
+  "Every day": "Varje dag",
+  "Every week": "Varje vecka",
+  "Every few hours": "Med några timmars mellanrum",
+  "Hourly": "Varje timme",
+  "No routine": "Ingen rutin",
+  "Day": "Dag",
+  "Hours between runs": "Timmar mellan körningar",
+  "Time": "Tid",
+  "What to do on each run": "Vad som ska göras vid varje körning",
+  "paused": "pausad",
+  "Routines run in this moon's thread, so it remembers what it did last time.": "Rutiner körs i månens tråd, så den minns vad den gjorde förra gången.",
+  "Delete routine": "Ta bort rutin",
+  "Nothing scheduled yet.": "Inget schemalagt än.",
+  "New routine": "Ny rutin",
+  "Done": "Klar",
+  "Add routine": "Lägg till rutin",
+  "Up next": "Härnäst",
+  "Drop a card here to start it.": "Släpp ett kort här för att starta det.",
+  "Questions and new replies show up here.": "Här visas frågor och nya svar.",
+  "Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.": "Dot Moon, inofficiellt. Inte anslutet till T3 Tools, Inc.",
+  "Routine": "Rutin",
+  "Its chat and routines move too, and it gets a message about it. Threads it already started stay where they are.": "Chatten och rutinerna flyttar med, och månen får ett meddelande om det. Trådar den redan har startat ligger kvar där de är.",
+  "Show in": "Visa i",
+  "marketing": "marknadsföring",
+  "Subtitle": "Underrubrik",
+  "Campaigns and launches": "Kampanjer och lanseringar",
+  "Job": "Uppdrag",
+  "Job (optional)": "Uppdrag (valfritt)",
+  "The one thing this moon owns, and what good looks like.": "Det enda den här månen ansvarar för, och hur ett bra resultat ser ut.",
+  "Machine": "Dator",
+  "No machine connected": "Ingen dator ansluten",
+  "Pick the project it looks after.": "Välj projektet den tar hand om.",
+  "Drop running work here to stop it.": "Släpp pågående arbete här för att stoppa det.",
+  "Drop work here once you are happy with it.": "Släpp arbetet här när du är nöjd med det.",
+  "Start": "Starta",
+  "Make moon": "Gör till måne",
+  "Create moon": "Skapa måne",
+  "New section": "Ny sektion",
+  "Edit section": "Redigera sektion",
+  "Section": "Sektion",
+  "Section name": "Sektionens namn",
+  "Growth": "Tillväxt",
+  "Icon": "Ikon",
+  "No icon": "Ingen ikon",
+  "Create section": "Skapa sektion",
+  "No project, own folder": "Inget projekt, egen mapp",
+  "A permanent agent with one job. It starts its own threads and manages them for you.": "En permanent agent med ett enda uppdrag. Den startar egna trådar och sköter dem åt dig.",
+  "With a job, the thread is told how to run a crew, schedules and the sidebar.": "Med ett uppdrag får tråden veta hur den leder ett team och använder scheman och sidofältet.",
+  "No signed-in agent on this machine.": "Ingen inloggad agent på den här datorn.",
+  "To change the job itself, tell the moon in its chat.": "Säg till månen i dess chatt om du vill ändra själva uppdraget.",
+  "That section already exists.": "Den sektionen finns redan.",
+  "None": "Ingen",
+  "Views": "Vyer",
+  "Edit moon…": "Redigera måne…",
+  "Routines…": "Rutiner…",
+  "New thread under this moon": "Ny tråd under den här månen",
+  "Turn into a normal thread": "Gör om till en vanlig tråd",
+  "Archive moon": "Arkivera måne",
+  "New thread here": "Ny tråd här",
+  "New moon here…": "Ny måne här…",
+  "Edit name, icon and color…": "Redigera namn, ikon och färg…",
+  "Show threads as": "Visa trådar som",
+  "Same as sidebar": "Samma som sidofältet",
+  "Sort by": "Sortera efter",
+  "My order": "Min ordning",
+  "Remove section": "Ta bort sektion",
+  "Move here": "Flytta hit",
+  "Start a new section": "Skapa en ny sektion",
+  "Pin at the top": "Fäst högst upp",
+  "Show as a row": "Visa som rad",
+  "Needs your answer": "Väntar på ditt svar",
+  "Nothing needs you right now.": "Inget väntar på dig just nu.",
+  "No threads are working.": "Inga trådar arbetar.",
+  "Moons": "Månar",
+  "New moon or section": "Ny måne eller sektion",
+  "New moon…": "Ny måne…",
+  "Create your first moon": "Skapa din första måne",
+  "An agent that owns one job and runs its own threads": "En agent som ansvarar för ett uppdrag och kör egna trådar",
+  "Start a thread, or drag one here": "Starta en tråd eller dra hit en",
+  "Chats": "Chattar",
+  "Chat options": "Alternativ för chattar",
+  "Every thread is in a section": "Alla trådar ligger i en sektion",
+  "What to do": "Vad som ska göras",
+  "What should get done?": "Vad ska göras?",
+  "Who does it": "Vem som gör det",
+  "New thread in": "Ny tråd i",
+  "Add a project first. Then you can write down work for it.": "Lägg till ett projekt först. Sedan kan du skriva upp arbete för det.",
+  "Start now": "Starta nu",
+  "Limits left": "Kvar av gränserna",
+  "Waiting for you": "Väntar på dig",
+  "Working now": "Arbetar nu",
+  "Coming up": "På gång",
+  "Room on your machine": "Ledig kapacitet på datorn",
+  "Hidden tiles": "Dolda rutor",
+  "Nothing scheduled.": "Inget schemalagt.",
+  "Later and paused": "Senare och pausat",
+  "Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.": "Inget schemalagt. Ge en måne en rutin, eller be valfri agent att göra något varje dag.",
+  "Manage all schedules": "Hantera alla scheman",
+  "New reply": "Nytt svar",
+  "Moon": "Måne",
+  "Ready. Open it to give it something to do.": "Redo. Öppna den och ge den något att göra.",
+  "Character": "Figur",
+  "Color": "Färg",
+  "Top, as a big tile": "Högst upp, som stor ruta",
+  "Top, as a row": "Högst upp, som rad",
+  "Edit moon": "Redigera måne",
+  "Make this thread a moon": "Gör den här tråden till en måne",
+  "New moon": "Ny måne",
+  "Start from": "Mall",
+  "Mark as done": "Markera som klar",
+  "Reopen": "Öppna igen",
+  "Mark as read": "Markera som läst",
+  "Mark as unread": "Markera som oläst",
+  "Could not mark it as done": "Det gick inte att markera som klar",
+  "Could not reopen it": "Det gick inte att öppna igen",
+  "Edit": "Redigera",
+  "Open": "Öppna",
+  "Columns": "Kolumner",
+  "Write down work": "Skriv upp arbete",
+  "Show more": "Visa mer",
+  "Planned": "Planerat",
+  "Work": "Arbete",
+  "Open the cockpit": "Öppna cockpit",
+  "Other": "Övrigt",
+  "Reading a file": "Läser en fil",
+  "Finding the right tool": "Letar efter rätt verktyg",
+  "Starting a thread": "Startar en tråd",
+  "Checking on threads": "Kollar trådar",
+  "Checking on a thread": "Kollar en tråd",
+  "Messaging a thread": "Skriver till en tråd",
+  "Waiting for a thread": "Väntar på en tråd",
+  "Looking through files": "Letar igenom filer",
+  "Searching the web": "Söker på webben",
+  "Working with a subagent": "Arbetar med en subagent",
+  "CAPTAIN.md in this folder": "CAPTAIN.md i den här mappen",
+  "your old folder": "din gamla mapp",
+  "Your scheduled tasks came with you. Threads you already started stay where they are.": "Dina schemalagda uppgifter följde med dig. Trådar du redan har startat ligger kvar där de är.",
+  "Add this change to your notes.": "Lägg till den här ändringen i dina anteckningar.",
+  "Your job is the same. Reply with one short line and wait for me.": "Ditt uppdrag är detsamma. Svara med en kort rad och vänta på mig.",
+  "I put this work in your crew. Take it over from here:": "Jag har lagt det här arbetet i ditt team. Ta över härifrån:",
+  "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "Läs varje tråd med `t3_thread_read` först. Om den fortfarande arbetar, låt den bli klar. Styr den sedan med `t3_thread_send` tills arbetet är färdigt, kontrollera resultatet själv och markera tråden som klar.",
+  "Tell me in one or two lines where it stands and what you will do next.": "Berätta på en eller två rader hur det ligger till och vad du gör härnäst.",
+  "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.": "Regelbunden avstämning. Läs dina anteckningar, kolla dina trådar och ditt uppdrag, för arbetet framåt och berätta bara vad som har ändrats eller behöver mig.",
+  "Drop on a column": "Släpp på en kolumn",
+  "Drop on a section or moon": "Släpp på en sektion eller måne",
+  "Saturn": "Saturnus",
+  "Star": "Stjärna",
+  "Asteroid": "Asteroid",
+  "Eclipse": "Förmörkelse",
+  "Comet": "Komet",
+  "Half moon": "Halvmåne",
+  "Full moon": "Fullmåne",
+  "Evening star": "Aftonstjärna",
+  "Satellite": "Satellit",
+  "Cloud": "Moln",
+  "Cat moon": "Kattmåne",
+  "Rocket": "Raket",
+  "Crescent": "Månskära",
+  "Companion moon": "Följemåne",
+  "Spacesuit": "Rymddräkt",
+  "UFO": "UFO",
+  "Sun": "Sol",
+  "Jupiter": "Jupiter",
+  "Chief of staff": "Samordning",
+  "chief": "samordning",
+  "Runs the other moons": "Leder de andra månarna",
+  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "Var min enda kontaktpunkt för alla andra månar. Håll reda på vad var och en ansvarar för och vad den arbetar med. När jag ber om något, ge det till månen vars uppdrag det är, följ upp tills det är klart och ge mig resultatet. Om ingen måne ansvarar för det, gör det själv eller föreslå en ny måne. Kom bara till mig med beslut som behöver mig.",
+  "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "Morgongenomgång. Kolla alla månar. Berätta på några rader vad som blev klart, vad som pågår och vad som väntar på mitt svar.",
+  "Bug fixer": "Felrättning",
+  "bugs": "buggar",
+  "Fixes what breaks": "Lagar det som går sönder",
+  "Own the bugs in this project. When I report one, reproduce it first, then fix it in its own thread with a test that fails without the fix. Keep a list of open bugs in your notes, worst first.": "Ta hand om buggarna i det här projektet. När jag rapporterar en, återskapa den först och rätta den sedan i en egen tråd, med ett test som misslyckas utan rättningen. Ha en lista över öppna buggar i dina anteckningar, de värsta först.",
+  "Reviewer": "Granskning",
+  "review": "granskning",
+  "Reads every PR": "Läser varje PR",
+  "Review the open pull requests in this project. Look for real bugs, missing tests and risky changes, not style. Tell me which are good to merge and what is wrong with the rest. Do not merge or comment on GitHub unless I ask.": "Granska de öppna pull requests som finns i det här projektet. Leta efter riktiga buggar, tester som saknas och riskabla ändringar, inte stilfrågor. Berätta vilka som går att slå ihop och vad som är fel med resten. Slå inte ihop och kommentera inte på GitHub om jag inte ber om det.",
+  "Look for pull requests that are new or changed since your last run and review them. If there are none, say so in one line.": "Leta efter pull requests som är nya eller ändrade sedan din senaste körning och granska dem. Om det inte finns några, säg det på en rad.",
+  "Changelog": "Ändringslogg",
+  "changelog": "ändringslogg",
+  "Writes what changed": "Skriver vad som har ändrats",
+  "Keep track of what ships in this project and write it up for the people who use it: short, plain, what they can do now that they could not before. Show me drafts. Do not publish anything unless I ask.": "Håll koll på vad som släpps i det här projektet och skriv om det för dem som använder det: kort, enkelt, vad de kan göra nu som de inte kunde förut. Visa mig utkast. Publicera inget om jag inte ber om det.",
+  "Draft this week's changelog from what was merged since the last one.": "Skriv ett utkast till veckans ändringslogg utifrån det som har slagits ihop sedan den förra.",
+  "The question is already closed. Write to the thread instead.": "Frågan är redan stängd. Skriv i tråden i stället.",
+  "Check the connection to that machine and try again.": "Kontrollera anslutningen till datorn och försök igen.",
+  "Could not update the sidebar": "Det gick inte att uppdatera sidofältet",
+  "Could not move the moon": "Det gick inte att flytta månen",
+  "Could not save the routine": "Det gick inte att spara rutinen",
+  "Could not update the routine": "Det gick inte att uppdatera rutinen",
+  "Could not save the card": "Det gick inte att spara kortet",
+  "Could not start the card": "Det gick inte att starta kortet",
+  "The work started, but the card is still there": "Arbetet har startat, men kortet är kvar",
+  "Could not create the moon": "Det gick inte att skapa månen",
+  "Could not make a big tile": "Det gick inte att skapa den stora rutan",
+  "The moon may settle when idle": "Månen kan markeras som klar när den är inaktiv",
+  "Could not rename the moon": "Det gick inte att byta namn på månen",
+  "Could not change the project": "Det gick inte att byta projekt",
+  "The moon moved, but could not be told": "Månen har flyttats, men det gick inte att meddela den",
+  "Could not send the job": "Det gick inte att skicka uppdraget",
+  "Could not hand the work over": "Det gick inte att lämna över arbetet",
+  "Continue.": "Fortsätt.",
+  "Could not get the thread going again": "Det gick inte att få igång tråden igen",
+  "Could not stop the thread": "Det gick inte att stoppa tråden",
+  "Should it take over the work too?": "Ska den ta över arbetet också?",
+  "Hand over": "Lämna över",
+  "Could not delete the card": "Det gick inte att ta bort kortet",
+  "Could not run the routine": "Det gick inte att köra rutinen",
+  "Set it all up for me": "Ordna allt åt mig",
+  "Session": "Session",
+  "Weekly": "Vecka",
+  "Monthly": "Månad",
+  "[[\"count\"],\" cores\"]": [
+    [
+      "count"
+    ],
+    " kärnor"
+  ],
+  "[[\"size\"],\" free\"]": [
+    [
+      "size"
+    ],
+    " ledigt"
+  ],
+  "[\"Show \",[\"view\"]]": [
+    "Visa ",
+    [
+      "view"
+    ]
+  ],
+  "[\"Every \",[\"count\"],\" h\"]": [
+    "Var ",
+    [
+      "count"
+    ],
+    ":e timme"
+  ],
+  "[\"You can also just tell \",[\"name\"],\" when to run, in its chat.\"]": [
+    "Du kan också bara säga till ",
+    [
+      "name"
+    ],
+    " i chatten när det är dags att köra."
+  ],
+  "[\"This turns on Thread groups (Settings → Labs) on \",[\"machine\"],\", which keeps a moon's threads under it.\"]": [
+    "Det här slår på Trådgrupper (Inställningar → Labs) på ",
+    [
+      "machine"
+    ],
+    ", så att en månes trådar ligger under den."
+  ],
+  "[\"Archive \",[\"name\"],\"? Its open threads stay in a section named \",[\"name\"],\".\"]": [
+    "Arkivera ",
+    [
+      "name"
+    ],
+    "? De öppna trådarna blir kvar i en sektion som heter ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "[\"Archive \",[\"name\"],\"?\"]": [
+    "Arkivera ",
+    [
+      "name"
+    ],
+    "?"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[\"Settle \",[\"count\"],\" quiet thread\"],\"other\":[\"Settle \",[\"count\"],\" quiet threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Markera ",
+          [
+            "count"
+          ],
+          " inaktiv tråd som klar"
+        ],
+        "other": [
+          "Markera ",
+          [
+            "count"
+          ],
+          " inaktiva trådar som klara"
+        ]
+      }
+    ]
+  ],
+  "[\"Move to \",[\"name\"]]": [
+    "Flytta till ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Give to \",[\"name\"]]": [
+    "Ge till ",
+    [
+      "name"
+    ]
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread running\"],\"other\":[[\"count\"],\" threads running\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " tråd körs"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " trådar körs"
+        ]
+      }
+    ]
+  ],
+  "[\"Threads under \",[\"name\"],\": \",[\"count\"]]": [
+    "Trådar under ",
+    [
+      "name"
+    ],
+    ": ",
+    [
+      "count"
+    ]
+  ],
+  "[\"New thread in \",[\"name\"]]": [
+    "Ny tråd i ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Options for \",[\"name\"]]": [
+    "Alternativ för ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Move or hide \",[\"tile\"]]": [
+    "Flytta eller dölj ",
+    [
+      "tile"
+    ]
+  ],
+  "[\"Next run \",[\"time\"]]": [
+    "Nästa körning ",
+    [
+      "time"
+    ]
+  ],
+  "[[\"count\"],\" more\"]": [
+    [
+      "count"
+    ],
+    " till"
+  ],
+  "[\"Running \",[\"command\"]]": [
+    "Kör ",
+    [
+      "command"
+    ]
+  ],
+  "[\"Editing \",[\"name\"]]": [
+    "Redigerar ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Using \",[\"tool\"]]": [
+    "Använder ",
+    [
+      "tool"
+    ]
+  ],
+  "[\"I took you out of the project \",[\"from\"],\". You have a folder of your own now, and it is your working folder from here on.\"]": [
+    "Jag har tagit ut dig ur projektet ",
+    [
+      "from"
+    ],
+    ". Du har en egen mapp nu, och den är din arbetsmapp från och med nu."
+  ],
+  "[\"I moved you to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "Jag har flyttat dig till projektet ",
+    [
+      "to"
+    ],
+    ". Dess mapp är din arbetsmapp från och med nu."
+  ],
+  "[\"I moved you from the project \",[\"from\"],\" to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "Jag har flyttat dig från projektet ",
+    [
+      "from"
+    ],
+    " till projektet ",
+    [
+      "to"
+    ],
+    ". Dess mapp är din arbetsmapp från och med nu."
+  ],
+  "[\"Keep your notes in \",[\"notes\"],\" from now on. Copy over what you have in \",[\"oldNotes\"],\", then add this change.\"]": [
+    "Ha dina anteckningar i ",
+    [
+      "notes"
+    ],
+    " från och med nu. Kopiera över det du har i ",
+    [
+      "oldNotes"
+    ],
+    " och lägg sedan till den här ändringen."
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread\"],\"other\":[[\"count\"],\" threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " tråd"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " trådar"
+        ]
+      }
+    ]
+  ],
+  "[\"Moved under \",[\"name\"]]": [
+    "Flyttad under ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Set up Dot Moon for me. Read \",[\"url\"],\" and do “Set it all up”.\"]": [
+    "Ordna Dot Moon åt mig. Läs ",
+    [
+      "url"
+    ],
+    " och gör ”Set it all up”."
+  ]
+}

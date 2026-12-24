@@ -1,24 +1,23 @@
 {
-  "en": {
-    "title": "Dot Moon",
-    "tagline": "Drag threads onto agents with faces, see all their work on one board, and watch the moon wane as your context fills up.",
-    "description": "Every agent gets a face, a job and its own threads. Drop a thread on one, press Hand over, and it carries on from there. The board shows who is doing what and turns orange when something is waiting for you. The moon is the context meter, and your limits, CPU, memory and disk sit on the same card. Based on Captains by SoulSniper-V2.",
-    "screenshots": [
-      { "src": "hero.webp", "alt": "Dragging a thread onto an agent, then handing the work over so it starts running" },
-      { "src": "board.webp", "alt": "The board: a chief on top, five captains under it, and the threads each one is working on" },
-      { "src": "meter.webp", "alt": "The moon going from full to a thin crescent as the context goes from 12% to 91%" },
-      { "src": "light.webp", "alt": "Dot Moon in light mode" }
-    ]
-  },
-  "ja": {
-    "title": "Dot Moon（日本語）",
-    "tagline": "AI の担当に顔が付き、全員の仕事が1枚の板に並び、コンテキストを使うほど月が欠けていきます。",
-    "description": "スレッドを担当の顔に重ねて「任せる」を押すと、担当が読んで続きを始めます。仕事の板を開けば、誰が何をしているかが分かり、あなたの返事を待っている仕事はオレンジになります。月はコンテキストのメーターで、プランの使用量と、CPU・メモリ・ディスクも同じ箱に出ます。SoulSniper-V2 さんの Captains を元にしています。",
-    "screenshots": [
-      { "src": "hero.webp", "alt": "仕事を担当の顔に重ねて渡し、そのまま任せると動き出す様子" },
-      { "src": "board.webp", "alt": "仕事の板。まとめ役の下に5人の担当が並び、その下にそれぞれの仕事がつながる" },
-      { "src": "meter.webp", "alt": "コンテキストが12%から91%に増え、満月が細い月になる様子" },
-      { "src": "light.webp", "alt": "Dot Moon の明るい画面" }
-    ]
-  }
+  "$schema": "https://t3extensions.com/schema/frontend.json",
+  "name": "dot-moon",
+  "title": "Dot Moon",
+  "tagline": "A cockpit for your agents: your limits, a board you can drag, and a moon that wanes as your context fills up.",
+  "description": "Open the Cockpit and one page shows what is left of your limits, what is running and what is waiting for you. The board has five columns, and moving a card really starts, pauses or finishes the work. Every agent you keep gets a face, a job and its own threads. Drop a thread on one, press Hand over, and it carries on from there. The small moon in the thread is the context meter. Dot Moon speaks 11 languages. Based on Captains by SoulSniper-V2.",
+  "highlights": [
+    "Limits, running work, waiting work and your computer's free room on one page",
+    "A board where moving a card starts, pauses or finishes the work",
+    "Agents with a face, a job and their own threads. Drop work on one to hand it over",
+    "The moon is the context meter: full at 0%, almost gone at 92%",
+    "11 languages, following the one you picked in T3 Code"
+  ],
+  "author": { "name": "404-nan", "handle": "@404-nan", "url": "https://github.com/404-nan" },
+  "repo": "https://github.com/404-nan/t3-dot-moon",
+  "tags": ["agents", "kanban", "usage-limits", "dashboard", "sidebar", "theme", "drag-and-drop"],
+  "screenshots": [
+    { "src": "hero.webp", "alt": "Dragging a thread onto an agent, then handing the work over so it starts running" },
+    { "src": "board.webp", "alt": "The board: a chief on top, five moons under it, and the threads each one is working on" },
+    { "src": "meter.webp", "alt": "The moon going from full to a thin crescent as the context goes from 12% to 91%" },
+    { "src": "light.webp", "alt": "Dot Moon in light mode" }
+  ]
 }

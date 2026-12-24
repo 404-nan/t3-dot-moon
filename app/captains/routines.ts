@@ -3,11 +3,15 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/model
 import {
   type EnvironmentId,
   type ScheduledTask,
+  type ScheduledTaskUpsertInput,
   type ScheduledTaskUpsertSchedule,
   scheduledTaskThreadMode,
+  type ThreadId,
 } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
+import { msg, mSource } from "gt-react";
 
+import type { MessageResolver } from "../../i18n/messages";
 import { environmentAtomList, environmentIdsKey } from "../../state/environmentAtomList";
 import { serverEnvironment } from "../../state/server";
 
@@ -23,14 +27,17 @@ export interface RoutineDraft {
   readonly prompt: string;
 }
 
-export const DEFAULT_ROUTINE: RoutineDraft = {
+export const defaultRoutine = (m: MessageResolver = mSource): RoutineDraft => ({
   cadence: "weekdays",
   everyHours: 4,
   timeOfDay: "09:00",
   weekday: 1,
-  prompt:
-    "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.",
-};
+  prompt: m(
+    msg(
+      "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.",
+    ),
+  ),
+});
 
 export function routineSchedule(
   draft: RoutineDraft,
@@ -78,6 +85,39 @@ export const routinesOf = (routines: ReadonlyArray<Routine>, thread: Environment
   );
 
 export const isLive = (task: ScheduledTask) => task.enabled && task.blockedByPolicy === undefined;
+
+/** A card on the board: a one-time task that waits for someone to start it, not for a time. */
+export const isCard = (task: ScheduledTask) =>
+  !task.enabled &&
+  task.schedule.type === "once" &&
+  // A start that failed still counts as a run, and its card has to stay.
+  (task.lastRunAt === null || task.lastRunStatus === "failed");
+
+export interface CardDraft extends Pick<
+  ScheduledTaskUpsertInput,
+  "prompt" | "projectId" | "modelSelection" | "runtimeMode" | "workspaceStrategy"
+> {
+  readonly environmentId: EnvironmentId;
+  /** The thread the work goes to. Null starts a new one. */
+  readonly threadId: ThreadId | null;
+}
+
+const MAX_CARD_TITLE = 120;
+
+/** The task that holds a card. It stays off, so its time passes without a run. */
+export function cardTask({ environmentId: _, ...draft }: CardDraft): ScheduledTaskUpsertInput {
+  const [title = ""] = draft.prompt.trim().split("\n", 1);
+  return {
+    ...draft,
+    title: title.slice(0, MAX_CARD_TITLE).trim(),
+    enabled: false,
+    schedule: { type: "once", runAt: new Date().toISOString() },
+    threadMode: draft.threadId === null ? "new_thread" : "continue",
+    ...(draft.threadId === null ? { unbindThread: true } : {}),
+    sendMode: "queue",
+    interactionMode: "default",
+  };
+}
 
 export function nextRun(routines: ReadonlyArray<Routine>): string | null {
   return (

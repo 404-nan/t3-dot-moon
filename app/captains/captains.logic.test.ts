@@ -5,6 +5,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   arrangeSidebar,
+  BOARD_COLUMNS,
+  boardMove,
+  boardPlace,
+  canBeUnread,
   captainBrief,
   captainGroup,
   doingNow,
@@ -22,9 +26,11 @@ import {
   workTree,
   WORKING_KEY,
 } from "./captains.logic";
-import { DEFAULT_ROUTINE, plannedRuns, routineSchedule } from "./routines";
+import skill from "./SKILL.md?raw";
+import skillBrief from "./brief.md?raw";
+import { defaultRoutine, isCard, plannedRuns, routineSchedule } from "./routines";
 import { SPRITES } from "./sprites";
-import { STARTERS } from "./starters";
+import { startersIn } from "./starters";
 
 const NOW = "2026-12-20T12:00:00.000Z";
 const LATER = "2026-12-20T13:00:00.000Z";
@@ -155,6 +161,19 @@ describe("captains", () => {
     expect(brief).toContain("send the result to thread cap-7 ");
   });
 
+  it("asks the captain to write in the user's language", () => {
+    const input = {
+      threadId: ThreadId.make("cap"),
+      traits,
+      job: "Edit videos",
+      machine: "Mac",
+      project: null,
+      routine: null,
+    };
+    expect(captainBrief(input, "ja")).toContain("sections and cards, in Japanese.");
+    expect(captainBrief(input, "en")).not.toContain("Write to them, and name");
+  });
+
   it("asks a captain to take over threads, and names the machine only when it is another", () => {
     const mac = EnvironmentId.make("mac");
     const note = handoffNote({ environmentId: mac }, [
@@ -163,6 +182,33 @@ describe("captains", () => {
     ]);
     expect(note).toContain('- "Fix \\"login\\"" (thread t-1)\n');
     expect(note).toContain('- "Ship" (thread t-2, environmentId vps)\n');
+  });
+
+  it("gives agents the same texts in the skill", () => {
+    const mac = EnvironmentId.make("mac");
+    const threadId = ThreadId.make("THREAD_ID");
+    const blank = { ...traits, name: "NAME", role: "ROLE" };
+    const brief = captainBrief(
+      {
+        threadId,
+        traits: blank,
+        job: "JOB",
+        machine: "MACHINE",
+        project: null,
+        routine: null,
+      },
+      "ja",
+    );
+    const group = JSON.stringify(captainGroup(threadId, blank));
+    expect(skillBrief).toBe(
+      `${brief.replace(group, "GROUP").replace("Japanese", "LANGUAGE")}\n`,
+    );
+    expect(skill).toContain(
+      handoffNote({ environmentId: mac }, [
+        { environmentId: mac, id: ThreadId.make("<id>"), title: "Fix the login" },
+      ]),
+    );
+    expect(skill).toContain(SPRITES.map(({ icon }) => `\`${icon}\``).join(", "));
   });
 
   it("tells a captain it moved, and where its notes go", () => {
@@ -203,7 +249,7 @@ describe("captains", () => {
   });
 
   it("starts captains with a face that exists and a name and subtitle that fit", () => {
-    for (const starter of STARTERS) {
+    for (const starter of startersIn()) {
       expect(SPRITES.map(({ icon }) => icon)).toContain(starter.look.name);
       const group = captainGroup(ThreadId.make("cap"), { ...starter, section: null });
       expect(parseCaptainGroupName(group.name)).toMatchObject({
@@ -351,7 +397,7 @@ describe("routines", () => {
     const runs = plannedRuns(
       [
         routine({
-          schedule: routineSchedule(DEFAULT_ROUTINE),
+          schedule: routineSchedule(defaultRoutine()),
           nextRunAt: "2026-12-21T09:00:00.000Z",
         }),
       ],
@@ -361,13 +407,23 @@ describe("routines", () => {
   });
 
   it("counts a task that repeats within a day once a day", () => {
-    const schedule = routineSchedule({ ...DEFAULT_ROUTINE, cadence: "hourly", everyHours: 4 });
+    const schedule = routineSchedule({ ...defaultRoutine(), cadence: "hourly", everyHours: 4 });
     expect(plannedRuns([routine({ schedule })], week)).toHaveLength(7);
   });
 
   it("leaves out paused tasks", () => {
-    const schedule = routineSchedule(DEFAULT_ROUTINE);
+    const schedule = routineSchedule(defaultRoutine());
     expect(plannedRuns([routine({ schedule, enabled: false })], week)).toEqual([]);
+  });
+
+  it("tells a card on the board from a task that has a time", () => {
+    const card = { enabled: false, schedule: { type: "once", runAt: NOW }, lastRunAt: null };
+    const looks = (extra = {}) => isCard(routine({ ...card, ...extra } as never).task);
+    expect(looks()).toBe(true);
+    expect(looks({ enabled: true })).toBe(false);
+    expect(looks({ lastRunAt: NOW, lastRunStatus: "succeeded" })).toBe(false);
+    expect(looks({ lastRunAt: NOW, lastRunStatus: "failed" })).toBe(true);
+    expect(looks({ schedule: routineSchedule(defaultRoutine()) })).toBe(false);
   });
 });
 
@@ -427,6 +483,54 @@ it("sorts work by where it stands, with the captain whose job it is", () => {
   expect(names(board.unread)).toEqual([["reply", undefined]]);
   expect(names(board.stopped)).toEqual([["quiet", "cap"]]);
   expect(names(board.done)).toEqual([["done", "cap"]]);
+});
+
+it("knows what a drop on the board does, and what no column takes", () => {
+  const shown: Record<string, "attention" | "working" | "unread"> = {
+    cap: "working",
+    ask: "attention",
+    busy: "working",
+    reply: "unread",
+  };
+  const board = workBoard(
+    [
+      captain("cap"),
+      thread("ask", crew),
+      thread("busy"),
+      thread("reply"),
+      thread("quiet", crew),
+      thread("over", { settledOverride: "settled" }),
+    ],
+    NOW,
+    (entry) => shown[entry.id] ?? "idle",
+  );
+  const takes = (id: string) => {
+    const place = boardPlace(board, threadKeyOf(thread(id)));
+    return place && BOARD_COLUMNS.map((column) => boardMove(place, column));
+  };
+  expect(BOARD_COLUMNS).toEqual(["next", "working", "yours", "paused", "done"]);
+  expect(BOARD_COLUMNS.map((column) => boardMove("card", column))).toEqual([
+    null,
+    "run",
+    null,
+    null,
+    null,
+  ]);
+  expect(takes("busy")).toEqual([null, null, null, "stop", null]);
+  expect(takes("ask")).toEqual([null, null, null, null, "settle"]);
+  expect(takes("reply")).toEqual([null, "continue", null, "read", "settle"]);
+  expect(takes("quiet")).toEqual([null, "continue", "unread", null, "settle"]);
+  expect(takes("over")).toEqual([null, "continue", null, "reopen", null]);
+  expect(takes("cap")).toBeNull();
+  expect(takes("nobody")).toBeNull();
+});
+
+it("lets only an ended turn go back to unread", () => {
+  const item = (extra: Record<string, unknown>) => ({ thread: thread("t", extra), captain: null });
+  const ended = { latestRun: { runId: "r", status: "completed", completedAt: NOW } };
+  expect(canBeUnread(item(ended))).toBe(true);
+  expect(canBeUnread(item({}))).toBe(false);
+  expect(canBeUnread({ thread: thread("t", ended), captain: {} as never })).toBe(false);
 });
 
 it("hangs work under its captain and marks the branches that wait for the user", () => {

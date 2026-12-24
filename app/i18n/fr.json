@@ -1,0 +1,496 @@
+{
+  "Move to section": "Déplacer vers une section",
+  "New section…": "Nouvelle section…",
+  "Back to Chats": "Remettre dans Chats",
+  "Give to moon": "Confier à une lune",
+  "Make this a moon…": "En faire une lune…",
+  "Stay here while working": "Laisser ici pendant le travail",
+  "Run now": "Exécuter maintenant",
+  "Pause": "Mettre en pause",
+  "Resume": "Reprendre",
+  "Edit…": "Modifier…",
+  "Delete": "Supprimer",
+  "Sign in to a provider, and what is left of its limits shows up here.": "Connectez-vous à un fournisseur et ce qu’il reste de vos limites s’affichera ici.",
+  "Not connected right now.": "Pas de connexion pour le moment.",
+  "Nothing needs you. Take a break.": "Rien ne vous attend. Faites une pause.",
+  "Cards you add and work that runs on a schedule show up here.": "Les cartes que vous ajoutez et le travail planifié s’affichent ici.",
+  "Nothing is running. Ask for something above.": "Rien n’est en cours. Demandez quelque chose ci-dessus.",
+  "A moon is an agent you keep. Make one with the + in the sidebar.": "Une lune est un agent que vous gardez. Créez-en une avec le + de la barre latérale.",
+  "Full": "Complet",
+  "Compact": "Compact",
+  "One line": "Une ligne",
+  "Recent": "Récents",
+  "Move earlier": "Déplacer avant",
+  "Move later": "Déplacer après",
+  "Tiny": "Minuscule",
+  "List": "Liste",
+  "Inbox": "Boîte de réception",
+  "Active work": "Travail actif",
+  "Customize sidebar": "Personnaliser la barre latérale",
+  "Threads in sections": "Fils dans les sections",
+  "Choose what each row shows": "Choisissez ce qu’affiche chaque ligne",
+  "Sort sections by": "Trier les sections par",
+  "Move working threads to Working": "Déplacer les fils actifs vers « En cours »",
+  "Keep moons' threads open": "Garder ouverts les fils des lunes",
+  "Animate moons": "Animer les lunes",
+  "Section icons and colors": "Icônes et couleurs des sections",
+  "Your turn": "À vous",
+  "Current work": "Travail en cours",
+  "At a glance": "Aperçu",
+  "Board": "Tableau",
+  "Map": "Carte",
+  "Cockpit breadcrumb": "Fil d’Ariane du cockpit",
+  "View": "Vue",
+  "Cockpit": "Cockpit",
+  "List beside chats": "Liste à côté des chats",
+  "Start a thread, and it shows up here.": "Démarrez un fil et il s’affichera ici.",
+  "Every weekday": "Du lundi au vendredi",
+  "Every day": "Tous les jours",
+  "Every week": "Toutes les semaines",
+  "Every few hours": "À quelques heures d’intervalle",
+  "Hourly": "Toutes les heures",
+  "No routine": "Aucune routine",
+  "Day": "Jour",
+  "Hours between runs": "Heures entre deux exécutions",
+  "Time": "Heure",
+  "What to do on each run": "Que faire à chaque exécution",
+  "paused": "en pause",
+  "Routines run in this moon's thread, so it remembers what it did last time.": "Les routines s’exécutent dans le fil de cette lune : elle se souvient donc de ce qu’elle a fait la dernière fois.",
+  "Delete routine": "Supprimer la routine",
+  "Nothing scheduled yet.": "Rien de planifié pour l’instant.",
+  "New routine": "Nouvelle routine",
+  "Done": "Terminé",
+  "Add routine": "Ajouter une routine",
+  "Up next": "À suivre",
+  "Drop a card here to start it.": "Déposez une carte ici pour la démarrer.",
+  "Questions and new replies show up here.": "Les questions et les nouvelles réponses s’affichent ici.",
+  "Dot Moon, unofficial. Not affiliated with T3 Tools, Inc.": "Dot Moon, non officiel. Sans lien avec T3 Tools, Inc.",
+  "Routine": "Routine",
+  "Its chat and routines move too, and it gets a message about it. Threads it already started stay where they are.": "Son chat et ses routines suivent, et la lune en est avertie par un message. Les fils déjà démarrés restent où ils sont.",
+  "Show in": "Afficher dans",
+  "marketing": "marketing",
+  "Subtitle": "Sous-titre",
+  "Campaigns and launches": "Campagnes et lancements",
+  "Job": "Mission",
+  "Job (optional)": "Mission (facultatif)",
+  "The one thing this moon owns, and what good looks like.": "La seule chose dont cette lune est responsable, et à quoi ressemble un bon résultat.",
+  "Machine": "Machine",
+  "No machine connected": "Aucune machine connectée",
+  "Pick the project it looks after.": "Choisissez le projet dont elle s’occupe.",
+  "Drop running work here to stop it.": "Déposez ici un travail en cours pour l’arrêter.",
+  "Drop work here once you are happy with it.": "Déposez ici le travail une fois qu’il vous convient.",
+  "Start": "Démarrer",
+  "Make moon": "En faire une lune",
+  "Create moon": "Créer la lune",
+  "New section": "Nouvelle section",
+  "Edit section": "Modifier la section",
+  "Section": "Section",
+  "Section name": "Nom de la section",
+  "Growth": "Croissance",
+  "Icon": "Icône",
+  "No icon": "Aucune icône",
+  "Create section": "Créer la section",
+  "No project, own folder": "Aucun, dossier à part",
+  "A permanent agent with one job. It starts its own threads and manages them for you.": "Un agent permanent avec une seule mission. Il démarre ses propres fils et les gère pour vous.",
+  "With a job, the thread is told how to run a crew, schedules and the sidebar.": "Avec une mission, le fil apprend à diriger une équipe et à utiliser les planifications et la barre latérale.",
+  "No signed-in agent on this machine.": "Aucun agent connecté sur cette machine.",
+  "To change the job itself, tell the moon in its chat.": "Pour changer la mission elle-même, dites-le à la lune dans son chat.",
+  "That section already exists.": "Cette section existe déjà.",
+  "None": "Aucune",
+  "Views": "Vues",
+  "Edit moon…": "Modifier la lune…",
+  "Routines…": "Routines…",
+  "New thread under this moon": "Nouveau fil sous cette lune",
+  "Turn into a normal thread": "Transformer en fil normal",
+  "Archive moon": "Archiver la lune",
+  "New thread here": "Nouveau fil ici",
+  "New moon here…": "Nouvelle lune ici…",
+  "Edit name, icon and color…": "Modifier le nom, l’icône et la couleur…",
+  "Show threads as": "Afficher les fils en",
+  "Same as sidebar": "Comme la barre latérale",
+  "Sort by": "Trier par",
+  "My order": "Mon ordre",
+  "Remove section": "Retirer la section",
+  "Move here": "Déplacer ici",
+  "Start a new section": "Créer une nouvelle section",
+  "Pin at the top": "Épingler en haut",
+  "Show as a row": "Afficher sur une ligne",
+  "Needs your answer": "Attend votre réponse",
+  "Nothing needs you right now.": "Rien ne vous attend pour le moment.",
+  "No threads are working.": "Aucun fil n’est en cours.",
+  "Moons": "Lunes",
+  "New moon or section": "Nouvelle lune ou section",
+  "New moon…": "Nouvelle lune…",
+  "Create your first moon": "Créez votre première lune",
+  "An agent that owns one job and runs its own threads": "Un agent responsable d’une mission, qui gère ses propres fils",
+  "Start a thread, or drag one here": "Démarrez un fil ou glissez-en un ici",
+  "Chats": "Chats",
+  "Chat options": "Options des chats",
+  "Every thread is in a section": "Tous les fils sont dans une section",
+  "What to do": "Que faire",
+  "What should get done?": "Que faut-il faire ?",
+  "Who does it": "Qui s’en charge",
+  "New thread in": "Nouveau fil dans",
+  "Add a project first. Then you can write down work for it.": "Ajoutez d’abord un projet. Vous pourrez ensuite noter du travail à y faire.",
+  "Start now": "Démarrer maintenant",
+  "Limits left": "Limites restantes",
+  "Waiting for you": "En attente de vous",
+  "Working now": "Au travail",
+  "Coming up": "À venir",
+  "Room on your machine": "Marge sur votre machine",
+  "Hidden tiles": "Tuiles masquées",
+  "Nothing scheduled.": "Rien de planifié.",
+  "Later and paused": "Plus tard et en pause",
+  "Nothing scheduled. Give a moon a routine, or ask any agent to do something every day.": "Rien de planifié. Donnez une routine à une lune, ou demandez à un agent de faire quelque chose chaque jour.",
+  "Manage all schedules": "Gérer toutes les planifications",
+  "New reply": "Nouvelle réponse",
+  "Moon": "Lune",
+  "Ready. Open it to give it something to do.": "Prête. Ouvrez-la pour lui confier quelque chose.",
+  "Character": "Personnage",
+  "Color": "Couleur",
+  "Top, as a big tile": "En haut, en grande tuile",
+  "Top, as a row": "En haut, sur une ligne",
+  "Edit moon": "Modifier la lune",
+  "Make this thread a moon": "Faire de ce fil une lune",
+  "New moon": "Nouvelle lune",
+  "Start from": "Modèle",
+  "Mark as done": "Marquer comme terminé",
+  "Reopen": "Rouvrir",
+  "Mark as read": "Marquer comme lu",
+  "Mark as unread": "Marquer comme non lu",
+  "Could not mark it as done": "Impossible de le marquer comme terminé",
+  "Could not reopen it": "Impossible de le rouvrir",
+  "Edit": "Modifier",
+  "Open": "Ouvrir",
+  "Columns": "Colonnes",
+  "Write down work": "Noter un travail",
+  "Show more": "Afficher plus",
+  "Planned": "Planifié",
+  "Work": "Travail",
+  "Open the cockpit": "Ouvrir le cockpit",
+  "Other": "Autres",
+  "Reading a file": "Lit un fichier",
+  "Finding the right tool": "Cherche le bon outil",
+  "Starting a thread": "Démarre un fil",
+  "Checking on threads": "Vérifie des fils",
+  "Checking on a thread": "Vérifie un fil",
+  "Messaging a thread": "Écrit à un fil",
+  "Waiting for a thread": "Attend un fil",
+  "Looking through files": "Parcourt les fichiers",
+  "Searching the web": "Cherche sur le Web",
+  "Working with a subagent": "Travaille avec un sous-agent",
+  "CAPTAIN.md in this folder": "le CAPTAIN.md de ce dossier",
+  "your old folder": "ton ancien dossier",
+  "Your scheduled tasks came with you. Threads you already started stay where they are.": "Tes tâches planifiées te suivent. Les fils que tu as déjà démarrés restent où ils sont.",
+  "Add this change to your notes.": "Ajoute ce changement à tes notes.",
+  "Your job is the same. Reply with one short line and wait for me.": "Ta mission ne change pas. Réponds par une courte ligne et attends mon message.",
+  "I put this work in your crew. Take it over from here:": "J’ai mis ce travail dans ton équipe. Reprends-le à partir d’ici :",
+  "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "Lis d’abord chaque fil avec `t3_thread_read`. S’il travaille encore, laisse-le finir. Guide-le ensuite avec `t3_thread_send` jusqu’à ce que le travail soit fait, vérifie toi-même le résultat, puis clos le fil.",
+  "Tell me in one or two lines where it stands and what you will do next.": "Dis-moi en une ou deux lignes où ça en est et ce que tu vas faire ensuite.",
+  "Regular check-in. Read your notes, check on your threads and your job, move things forward, and tell me only what changed or needs me.": "Point régulier. Lis tes notes, vérifie tes fils et ta mission, fais avancer les choses, et dis-moi seulement ce qui a changé ou ce qui a besoin de moi.",
+  "Drop on a column": "Déposer sur une colonne",
+  "Drop on a section or moon": "Déposer sur une section ou une lune",
+  "Saturn": "Saturne",
+  "Star": "Étoile",
+  "Asteroid": "Astéroïde",
+  "Eclipse": "Éclipse",
+  "Comet": "Comète",
+  "Half moon": "Demi-lune",
+  "Full moon": "Pleine lune",
+  "Evening star": "Étoile du soir",
+  "Satellite": "Satellite",
+  "Cloud": "Nuage",
+  "Cat moon": "Lune chat",
+  "Rocket": "Fusée",
+  "Crescent": "Croissant de lune",
+  "Companion moon": "Lune compagne",
+  "Spacesuit": "Combinaison spatiale",
+  "UFO": "OVNI",
+  "Sun": "Soleil",
+  "Jupiter": "Jupiter",
+  "Chief of staff": "Coordination",
+  "chief": "coordination",
+  "Runs the other moons": "Dirige les autres lunes",
+  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "Sois mon unique point de contact pour toutes les autres lunes. Sache de quoi chacune est responsable et sur quoi elle travaille. Quand je demande quelque chose, confie-le à la lune dont c’est la mission, suis-le jusqu’au bout et apporte-moi le résultat. Si aucune lune n’en est responsable, fais-le toi-même ou propose une nouvelle lune. Ne me soumets que les décisions qui ont besoin de moi.",
+  "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "Point du matin. Passe toutes les lunes en revue. Dis-moi en quelques lignes ce qui est fait, ce qui est en cours et ce qui attend ma réponse.",
+  "Bug fixer": "Correction de bugs",
+  "bugs": "bugs",
+  "Fixes what breaks": "Répare ce qui casse",
+  "Own the bugs in this project. When I report one, reproduce it first, then fix it in its own thread with a test that fails without the fix. Keep a list of open bugs in your notes, worst first.": "Occupe-toi des bugs de ce projet. Quand j’en signale un, reproduis-le d’abord, puis corrige-le dans son propre fil avec un test qui échoue sans la correction. Tiens dans tes notes une liste des bugs ouverts, les pires en premier.",
+  "Reviewer": "Relecture",
+  "review": "relecture",
+  "Reads every PR": "Lit chaque PR",
+  "Review the open pull requests in this project. Look for real bugs, missing tests and risky changes, not style. Tell me which are good to merge and what is wrong with the rest. Do not merge or comment on GitHub unless I ask.": "Relis les pull requests ouvertes de ce projet. Cherche les vrais bugs, les tests manquants et les changements risqués, pas les questions de style. Dis-moi lesquelles peuvent être fusionnées et ce qui ne va pas dans les autres. Ne fusionne rien et ne commente pas sur GitHub sans que je le demande.",
+  "Look for pull requests that are new or changed since your last run and review them. If there are none, say so in one line.": "Cherche les pull requests nouvelles ou modifiées depuis ta dernière exécution et relis-les. S’il n’y en a pas, dis-le en une ligne.",
+  "Changelog": "Nouveautés",
+  "changelog": "nouveautés",
+  "Writes what changed": "Écrit ce qui a changé",
+  "Keep track of what ships in this project and write it up for the people who use it: short, plain, what they can do now that they could not before. Show me drafts. Do not publish anything unless I ask.": "Suis ce qui sort dans ce projet et raconte-le aux personnes qui l’utilisent : court, simple, ce qu’elles peuvent faire maintenant et ne pouvaient pas faire avant. Montre-moi des brouillons. Ne publie rien sans que je le demande.",
+  "Draft this week's changelog from what was merged since the last one.": "Rédige un brouillon des nouveautés de la semaine à partir de ce qui a été fusionné depuis les dernières.",
+  "The question is already closed. Write to the thread instead.": "La question est déjà fermée. Écrivez plutôt dans le fil.",
+  "Check the connection to that machine and try again.": "Vérifiez la connexion à cette machine et réessayez.",
+  "Could not update the sidebar": "Impossible de mettre à jour la barre latérale",
+  "Could not move the moon": "Impossible de déplacer la lune",
+  "Could not save the routine": "Impossible d’enregistrer la routine",
+  "Could not update the routine": "Impossible de mettre à jour la routine",
+  "Could not save the card": "Impossible d’enregistrer la carte",
+  "Could not start the card": "Impossible de démarrer la carte",
+  "The work started, but the card is still there": "Le travail a démarré, mais la carte est toujours là",
+  "Could not create the moon": "Impossible de créer la lune",
+  "Could not make a big tile": "Impossible de créer la grande tuile",
+  "The moon may settle when idle": "Une lune inactive peut être close automatiquement",
+  "Could not rename the moon": "Impossible de renommer la lune",
+  "Could not change the project": "Impossible de changer de projet",
+  "The moon moved, but could not be told": "La lune a été déplacée, mais n’a pas pu être prévenue",
+  "Could not send the job": "Impossible d’envoyer la mission",
+  "Could not hand the work over": "Impossible de confier le travail",
+  "Continue.": "Continue.",
+  "Could not get the thread going again": "Impossible de relancer le fil",
+  "Could not stop the thread": "Impossible d’arrêter le fil",
+  "Should it take over the work too?": "Lui confier aussi le travail ?",
+  "Hand over": "Confier",
+  "Could not delete the card": "Impossible de supprimer la carte",
+  "Could not run the routine": "Impossible d’exécuter la routine",
+  "Set it all up for me": "Tout préparer pour moi",
+  "Session": "Session",
+  "Weekly": "Semaine",
+  "Monthly": "Mois",
+  "[[\"count\"],\" cores\"]": [
+    [
+      "count"
+    ],
+    " cœurs"
+  ],
+  "[[\"size\"],\" free\"]": [
+    [
+      "size"
+    ],
+    " libres"
+  ],
+  "[\"Show \",[\"view\"]]": [
+    "Afficher ",
+    [
+      "view"
+    ]
+  ],
+  "[\"Every \",[\"count\"],\" h\"]": [
+    "Toutes les ",
+    [
+      "count"
+    ],
+    " h"
+  ],
+  "[\"You can also just tell \",[\"name\"],\" when to run, in its chat.\"]": [
+    "Vous pouvez aussi dire à ",
+    [
+      "name"
+    ],
+    ", dans son chat, quand s’exécuter."
+  ],
+  "[\"This turns on Thread groups (Settings → Labs) on \",[\"machine\"],\", which keeps a moon's threads under it.\"]": [
+    "Cela active les Groupes de fils (Paramètres → Labs) sur ",
+    [
+      "machine"
+    ],
+    ", ce qui garde les fils d’une lune sous elle."
+  ],
+  "[\"Archive \",[\"name\"],\"? Its open threads stay in a section named \",[\"name\"],\".\"]": [
+    "Archiver ",
+    [
+      "name"
+    ],
+    " ? Ses fils ouverts restent dans une section nommée ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "[\"Archive \",[\"name\"],\"?\"]": [
+    "Archiver ",
+    [
+      "name"
+    ],
+    " ?"
+  ],
+  "[[\"count\",\"plural\",{\"one\":[\"Settle \",[\"count\"],\" quiet thread\"],\"other\":[\"Settle \",[\"count\"],\" quiet threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Clore ",
+          [
+            "count"
+          ],
+          " fil inactif"
+        ],
+        "other": [
+          "Clore ",
+          [
+            "count"
+          ],
+          " fils inactifs"
+        ]
+      }
+    ]
+  ],
+  "[\"Move to \",[\"name\"]]": [
+    "Déplacer vers ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Give to \",[\"name\"]]": [
+    "Confier à ",
+    [
+      "name"
+    ]
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread running\"],\"other\":[[\"count\"],\" threads running\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " fil en cours"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " fils en cours"
+        ]
+      }
+    ]
+  ],
+  "[\"Threads under \",[\"name\"],\": \",[\"count\"]]": [
+    "Fils sous ",
+    [
+      "name"
+    ],
+    " : ",
+    [
+      "count"
+    ]
+  ],
+  "[\"New thread in \",[\"name\"]]": [
+    "Nouveau fil dans ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Options for \",[\"name\"]]": [
+    "Options de ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Move or hide \",[\"tile\"]]": [
+    "Déplacer ou masquer ",
+    [
+      "tile"
+    ]
+  ],
+  "[\"Next run \",[\"time\"]]": [
+    "Prochaine exécution ",
+    [
+      "time"
+    ]
+  ],
+  "[[\"count\"],\" more\"]": [
+    [
+      "count"
+    ],
+    " de plus"
+  ],
+  "[\"Running \",[\"command\"]]": [
+    "Exécute ",
+    [
+      "command"
+    ]
+  ],
+  "[\"Editing \",[\"name\"]]": [
+    "Modifie ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Using \",[\"tool\"]]": [
+    "Utilise ",
+    [
+      "tool"
+    ]
+  ],
+  "[\"I took you out of the project \",[\"from\"],\". You have a folder of your own now, and it is your working folder from here on.\"]": [
+    "Tu ne fais plus partie du projet ",
+    [
+      "from"
+    ],
+    ". Tu as maintenant ton propre dossier, et c’est désormais ton dossier de travail."
+  ],
+  "[\"I moved you to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "Tu passes au projet ",
+    [
+      "to"
+    ],
+    ". Son dossier est désormais ton dossier de travail."
+  ],
+  "[\"I moved you from the project \",[\"from\"],\" to the project \",[\"to\"],\". Its folder is your working folder from here on.\"]": [
+    "Tu passes du projet ",
+    [
+      "from"
+    ],
+    " au projet ",
+    [
+      "to"
+    ],
+    ". Son dossier est désormais ton dossier de travail."
+  ],
+  "[\"Keep your notes in \",[\"notes\"],\" from now on. Copy over what you have in \",[\"oldNotes\"],\", then add this change.\"]": [
+    "Garde désormais tes notes dans ",
+    [
+      "notes"
+    ],
+    ". Recopie ce que tu as dans ",
+    [
+      "oldNotes"
+    ],
+    ", puis ajoute ce changement."
+  ],
+  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" thread\"],\"other\":[[\"count\"],\" threads\"]}]]": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " fil"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " fils"
+        ]
+      }
+    ]
+  ],
+  "[\"Moved under \",[\"name\"]]": [
+    "Déplacé sous ",
+    [
+      "name"
+    ]
+  ],
+  "[\"Set up Dot Moon for me. Read \",[\"url\"],\" and do “Set it all up”.\"]": [
+    "Prépare Dot Moon pour moi. Lis ",
+    [
+      "url"
+    ],
+    " et fais « Set it all up »."
+  ]
+}

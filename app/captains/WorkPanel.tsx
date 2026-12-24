@@ -1,18 +1,18 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useNavigate } from "@tanstack/react-router";
-import { getLocale } from "gt-react";
-import { Maximize2Icon, Minimize2Icon, NetworkIcon, XIcon } from "lucide-react";
-import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
+import { getLocale, msg, T, useGT, useMessages } from "gt-react";
+import { ChevronDownIcon, Maximize2Icon, XIcon } from "lucide-react";
+import { type PointerEvent, type ReactNode, useState } from "react";
 import { create } from "zustand";
 
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { cn } from "~/lib/utils";
-import { registerCommands } from "../../shortcuts/dispatcher";
-import { useQuietThreadShells } from "../../state/entities";
+import { useProjects, useQuietThreadShells } from "../../state/entities";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
-import { useLastVisited } from "./CaptainSidebar";
+import { useLastVisited, useOnMap } from "./CaptainSidebar";
 import {
   activityOf,
   type Captain,
@@ -24,22 +24,47 @@ import {
 } from "./captains.logic";
 import { PixelAvatar } from "./PixelAvatar";
 import { startSidebarDrag } from "./sidebarDrag";
-import { WorkTree } from "./WorkTree";
-import { dayStart, plannedRuns, postsToThread, routinesOf, useRoutines } from "./routines";
+import {
+  dayStart,
+  isCard,
+  plannedRuns,
+  postsToThread,
+  type Routine,
+  routinesOf,
+  useRoutines,
+} from "./routines";
 
-/** `side` sits beside the chat, `wide` covers the window with the tree. */
-type Mode = "closed" | "side" | "wide";
 const STORAGE_KEY = "t3code:captains:work-panel:v1";
-/** Narrower than this, the panel would squeeze the chat, so it opens over it instead. */
+/** Narrower than this, the list would squeeze the chat. The map page shows the same work. */
 const ROOM = "(min-width: 1360px)";
-const hasRoom = () => window.matchMedia(ROOM).matches;
 
-const useWorkPanel = create<{ mode: Mode }>(() => ({
-  mode: hasRoom() && localStorage.getItem(STORAGE_KEY) !== "closed" ? "side" : "closed",
+const usePanel = create<{ wanted: boolean }>(() => ({
+  wanted: localStorage.getItem(STORAGE_KEY) !== "closed",
 }));
-function setMode(mode: Mode) {
-  if (hasRoom()) localStorage.setItem(STORAGE_KEY, mode === "closed" ? "closed" : "side");
-  useWorkPanel.setState({ mode });
+
+const VIEW_KEY = "t3code:captains:overview:v1";
+const MAP_VIEWS = ["glance", "board", "map"] as const;
+export type MapView = (typeof MAP_VIEWS)[number];
+
+/** Which of its views the cockpit page shows. */
+export const useMapView = create<{ view: MapView }>(() => ({
+  view: MAP_VIEWS.find((view) => view === localStorage.getItem(VIEW_KEY)) ?? "glance",
+}));
+export function showView(view: MapView) {
+  localStorage.setItem(VIEW_KEY, view);
+  useMapView.setState({ view });
+}
+
+/** The work list beside the chat. `open` is null while the window has no room for it. */
+export function useWorkPanel() {
+  const wanted = usePanel((state) => state.wanted);
+  return {
+    open: useMediaQuery(ROOM) ? wanted : null,
+    setOpen: (open: boolean) => {
+      localStorage.setItem(STORAGE_KEY, open ? "side" : "closed");
+      usePanel.setState({ wanted: open });
+    },
+  };
 }
 
 const ICON_BUTTON =
@@ -47,75 +72,111 @@ const ICON_BUTTON =
 const TIME = "shrink-0 text-sidebar-muted-foreground text-xs tabular-nums";
 const DAYS = 7;
 
-const COLUMNS: ReadonlyArray<{ key: WorkColumn | "planned"; label: string; max: number }> = [
-  { key: "attention", label: "Your turn", max: 8 },
-  { key: "working", label: "Working", max: 8 },
-  { key: "unread", label: "New reply", max: 5 },
-  { key: "planned", label: "Up next", max: 5 },
-  { key: "stopped", label: "Paused", max: 4 },
-  { key: "done", label: "Done", max: 0 },
-];
+type ListKey = WorkColumn | "cards" | "planned";
+const LISTS: Record<ListKey, { readonly label: string; readonly max: number }> = {
+  attention: { label: msg("Your turn"), max: 8 },
+  working: { label: msg("Working"), max: 8 },
+  unread: { label: msg("New reply"), max: 5 },
+  cards: { label: msg("Up next"), max: 5 },
+  planned: { label: msg("Planned"), max: 5 },
+  stopped: { label: msg("Paused"), max: 4 },
+  done: { label: msg("Done"), max: 0 },
+};
+const ALL_LISTS = Object.keys(LISTS) as ListKey[];
 
-export function WorkPanelToggle(props: { readonly className: string }) {
-  const mode = useWorkPanel((state) => state.mode);
+export function WorkPanel() {
+  const { open } = useWorkPanel();
+  return useOnMap() || !open ? null : <OpenPanel />;
+}
+
+function OpenPanel() {
+  const gt = useGT();
+  const navigate = useNavigate();
+  const { setOpen } = useWorkPanel();
   return (
-    <button
-      type="button"
-      aria-label="Work"
-      title="Work"
-      aria-pressed={mode !== "closed"}
-      onClick={() => setMode(mode === "closed" ? "side" : "closed")}
-      className={props.className}
+    <aside
+      data-work-panel
+      aria-label={gt`Work`}
+      className="flex h-full w-76 shrink-0 flex-col border-sidebar-border border-l bg-sidebar text-sidebar-foreground"
     >
-      <NetworkIcon className="size-4" />
-    </button>
+      <header className="mt-[var(--workspace-controls-top)] flex h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 ps-4 pe-[calc(var(--workspace-controls-right)-0.25rem)] [-webkit-app-region:no-drag]">
+        <h2 className="flex-1 font-medium text-sm">
+          <T>Work</T>
+        </h2>
+        <button
+          type="button"
+          aria-label={gt`Open the cockpit`}
+          title={gt`Open the cockpit`}
+          onClick={() => void navigate({ to: "/map" })}
+          className={ICON_BUTTON}
+        >
+          <Maximize2Icon className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={gt`Close`}
+          title={gt`Close`}
+          onClick={() => setOpen(false)}
+          className={ICON_BUTTON}
+        >
+          <XIcon className="size-4" />
+        </button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-auto px-2 pb-4">
+        <WorkLists work={useWork()} draggable />
+      </div>
+    </aside>
   );
 }
 
-export function WorkPanel() {
-  const mode = useWorkPanel((state) => state.mode);
-  return mode === "closed" ? null : <OpenPanel wide={mode === "wide"} />;
-}
-
-function OpenPanel({ wide }: { readonly wide: boolean }) {
+export function useWork() {
+  const m = useMessages();
   const navigate = useNavigate();
   const lastVisited = useLastVisited();
   const minute = `${useNowMinute()}:00.000Z`;
   const now = Date.parse(minute);
   const threads = useQuietThreadShells();
-  const [more, setMore] = useState<ReadonlyArray<string>>([]);
-  const board = workBoard(threads, minute, (thread) => threadPresence(thread, lastVisited(thread)));
-  const routines = useRoutines([...new Set(threads.map((thread) => thread.environmentId))]);
-  // Each task once, at its next run. The calendar shows every run.
-  const planned = plannedRuns(routines, dayStart(now, DAYS)).filter(
-    (run, index, runs) => runs.findIndex(({ task }) => task.id === run.task.id) === index,
-  );
-
-  // Heard first: Escape would otherwise reach the chat behind the panel and stop its running turn.
-  useEffect(
-    () =>
-      registerCommands(
-        {},
-        {
-          capture: true,
-          when: () => wide || !hasRoom(),
-          onKeyDown: (event) => {
-            if (event.key !== "Escape" || event.isComposing) return false;
-            event.preventDefault();
-            setMode(hasRoom() ? "side" : "closed");
-          },
-        },
-      ),
-    [wide],
-  );
-
-  const open = (thread: EnvironmentThreadShell) => {
-    if (wide || !hasRoom()) setMode(hasRoom() ? "side" : "closed");
-    void navigate({
-      to: "/$environmentId/$threadId",
-      params: buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id)),
-    });
+  const projects = useProjects();
+  const routines = useRoutines([
+    ...new Set([...threads, ...projects].map(({ environmentId }) => environmentId)),
+  ]);
+  return {
+    now,
+    threads,
+    projects,
+    /** Work that waits for someone to start it, newest first. */
+    cards: routines
+      .filter(({ task }) => isCard(task))
+      .toSorted((a, b) => Date.parse(b.task.createdAt) - Date.parse(a.task.createdAt)),
+    board: workBoard(threads, minute, (thread) => threadPresence(thread, lastVisited(thread)), m),
+    // Each task once, at its next run. The calendar shows every run.
+    planned: plannedRuns(routines, dayStart(now, DAYS)).filter(
+      (run, index, runs) => runs.findIndex(({ task }) => task.id === run.task.id) === index,
+    ),
+    open: (thread: EnvironmentThreadShell) =>
+      void navigate({
+        to: "/$environmentId/$threadId",
+        params: buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id)),
+      }),
   };
+}
+
+/** The captain that a task posts to. */
+export const captainOf = (captains: ReadonlyArray<Captain>, routine: Routine): Captain | null =>
+  captains.find(({ thread }) => routinesOf([routine], thread).length > 0) ?? null;
+
+export function WorkLists(props: {
+  readonly work: ReturnType<typeof useWork>;
+  readonly lists?: ReadonlyArray<ListKey>;
+  /** Only beside the sidebar's captains, where one can take a thread. */
+  readonly draggable?: boolean;
+}) {
+  const { now, threads, board, cards, planned, open } = props.work;
+  const gt = useGT();
+  const m = useMessages();
+  const navigate = useNavigate();
+  const [more, setMore] = useState<ReadonlyArray<ListKey>>([]);
+
   const row = (input: {
     key: string;
     captain: Captain | null;
@@ -163,9 +224,9 @@ function OpenPanel({ wide }: { readonly wide: boolean }) {
       urgent: key === "attention",
       time: <RelativeTimeLabel timestamp={activityOf(thread)} />,
       onClick: () => open(thread),
-      // Only beside the sidebar, where a captain can take it. A captain can't join a crew.
+      // A captain can't join a crew.
       onPointerDown:
-        wide || !hasRoom() || board.captains.some(({ key }) => key === threadKeyOf(thread))
+        !props.draggable || board.captains.some(({ key }) => key === threadKeyOf(thread))
           ? undefined
           : (event) =>
               startSidebarDrag(event.nativeEvent, {
@@ -181,7 +242,7 @@ function OpenPanel({ wide }: { readonly wide: boolean }) {
       : undefined;
     return row({
       key: entry.task.id,
-      captain: board.captains.find((captain) => routinesOf([entry], captain.thread).length > 0) ?? null,
+      captain: captainOf(board.captains, entry),
       title: entry.task.title,
       time: new Intl.DateTimeFormat(getLocale(), {
         ...(dayStart(entry.at) === dayStart(now) ? {} : { weekday: "short" }),
@@ -198,83 +259,74 @@ function OpenPanel({ wide }: { readonly wide: boolean }) {
     });
   };
 
-  return (
-    <aside
-      data-work-panel={wide ? "wide" : "side"}
-      aria-label="Work"
-      className={cn(
-        "flex flex-col bg-sidebar text-sidebar-foreground",
-        // Above the window's own buttons, which sit at z-50.
-        "fixed inset-0 z-[60]",
-        !wide &&
-          "min-[1360px]:static min-[1360px]:z-auto min-[1360px]:h-full min-[1360px]:w-76 min-[1360px]:shrink-0 min-[1360px]:border-sidebar-border min-[1360px]:border-l",
-      )}
-    >
-      <header className="mt-[var(--workspace-controls-top)] flex h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 ps-4 pe-[calc(var(--workspace-controls-right)-0.25rem)] [-webkit-app-region:no-drag]">
-        <h2 className="flex-1 font-medium text-sm">Work</h2>
-        <button
-          type="button"
-          aria-label={wide ? "Back to the list" : "See the whole team"}
-          title={wide ? "Back to the list" : "See the whole team"}
-          onClick={() => setMode(wide ? "side" : "wide")}
-          className={cn(ICON_BUTTON, "max-md:hidden")}
-        >
-          {wide ? <Minimize2Icon className="size-4" /> : <Maximize2Icon className="size-4" />}
-        </button>
-        <button
-          type="button"
-          aria-label="Close"
-          title="Close"
-          onClick={() => setMode("closed")}
-          className={ICON_BUTTON}
-        >
-          <XIcon className="size-4" />
-        </button>
-      </header>
-      <div className={cn("min-h-0 flex-1 overflow-auto pb-4", wide ? "px-4" : "px-2")}>
-        {wide ? <WorkTree board={board} open={open} /> : null}
-        <div className={wide ? "mx-auto grid max-w-3xl grid-cols-2 gap-4 pt-8" : ""}>
-          {COLUMNS.filter(({ key }) => !wide || key === "planned" || key === "done").map(
-            ({ key, label, max }) => {
-              const rows = key === "planned" ? planned.map(run) : board[key].map(work(key));
-              if (rows.length === 0) return null;
-              const all = more.includes(key);
-              return (
-                <section key={key} data-work-column={key} aria-label={label} className="pb-4">
-                  <h3
-                    className={cn(
-                      "flex h-8 items-center gap-2 px-2 font-medium",
-                      key === "attention"
-                        ? "text-sm text-warning"
-                        : "text-sidebar-muted-foreground text-xs",
-                    )}
-                  >
-                    {label}
-                    <span className="tabular-nums">{rows.length}</span>
-                  </h3>
-                  <ul>
-                    {all ? rows : rows.slice(0, max)}
-                    {rows.length > max ? (
-                      <li>
-                        <button
-                          type="button"
-                          aria-expanded={all}
-                          onClick={() =>
-                            setMore(all ? more.filter((name) => name !== key) : [...more, key])
-                          }
-                          className="h-8 cursor-pointer rounded-md px-2 text-sidebar-muted-foreground text-xs outline-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {all ? "Show less" : max === 0 ? "Show" : `${rows.length - max} more`}
-                        </button>
-                      </li>
-                    ) : null}
-                  </ul>
-                </section>
-              );
-            },
+  const card = (entry: Routine) =>
+    row({
+      key: entry.task.id,
+      captain: captainOf(board.captains, entry),
+      title: entry.task.title,
+      time: null,
+      onClick: () => {
+        showView("board");
+        void navigate({ to: "/map" });
+      },
+    });
+
+  return (props.lists ?? ALL_LISTS).map((key) => {
+    const { label, max } = LISTS[key];
+    const rows =
+      key === "planned"
+        ? planned.map(run)
+        : key === "cards"
+          ? cards.map(card)
+          : board[key].map(work(key));
+    if (rows.length === 0) return null;
+    const all = more.includes(key);
+    const toggle = {
+      type: "button" as const,
+      "aria-expanded": all,
+      onClick: () => setMore(all ? more.filter((name) => name !== key) : [...more, key]),
+    };
+    const heading = (
+      <>
+        {m(label)}
+        <span className="tabular-nums">{rows.length}</span>
+      </>
+    );
+    return (
+      <section key={key} data-work-column={key} aria-label={m(label)} className="pb-4">
+        <h3
+          className={cn(
+            "flex h-8 items-center gap-2 px-2 font-medium",
+            key === "attention" ? "text-sm text-warning" : "text-sidebar-muted-foreground text-xs",
           )}
-        </div>
-      </div>
-    </aside>
-  );
+        >
+          {max === 0 ? (
+            <button
+              {...toggle}
+              className="-mx-2 flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 outline-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {heading}
+              <ChevronDownIcon className={cn("size-3 transition-transform", !all && "-rotate-90")} />
+            </button>
+          ) : (
+            heading
+          )}
+        </h3>
+        {/* These rows have a color of their own, so they need some room between them. */}
+        <ul className={key === "attention" ? "space-y-1" : undefined}>
+          {all ? rows : rows.slice(0, max)}
+          {max > 0 && rows.length > max ? (
+            <li>
+              <button
+                {...toggle}
+                className="h-8 cursor-pointer rounded-md px-2 text-sidebar-muted-foreground text-xs outline-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {all ? gt`Show less` : gt`${{ count: rows.length - max }} more`}
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      </section>
+    );
+  });
 }
