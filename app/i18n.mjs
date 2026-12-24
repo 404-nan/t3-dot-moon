@@ -23,6 +23,10 @@ const theirs = JSON.parse(
 const english = read(join(checkout, FOLDER, "en.json"));
 const ours = Object.entries(english).filter(([hash]) => !(hash in theirs));
 
+/** A build for yourself (OWN) keeps T3 Code's name, so our own notice is not in it. */
+const unused = (table, used) =>
+  process.env.OWN ? [] : Object.keys(table).filter((key) => !used.has(key));
+
 const problems = [];
 for (const file of readdirSync(join(checkout, FOLDER))) {
   if (file === "en.json") continue;
@@ -30,7 +34,7 @@ for (const file of readdirSync(join(checkout, FOLDER))) {
   const used = new Set(ours.map(([, text]) => keyOf(text)));
   problems.push(
     ...[...used].filter((key) => !(key in table)).map((key) => `${file} needs ${key}`),
-    ...Object.keys(table).filter((key) => !used.has(key)).map((key) => `${file} has unused ${key}`),
+    ...unused(table, used).map((key) => `${file} has unused ${key}`),
   );
   const path = join(checkout, FOLDER, file);
   const added = ours.map(([hash, text]) => [hash, table[keyOf(text)]]);
