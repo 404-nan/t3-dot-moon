@@ -58,11 +58,13 @@ main() {
   1. メニューの 表示 → カスタムフロントエンドを使用… を開く（Linux は Alt キーでメニューが出ます）
   2. この場所を貼る$copied
      $dir
-  3. 信頼して使用 を押す
+  3. 信頼して使用 を押す（どのカスタム画面でも出る確認です）
+  4. 検索のすぐ下の コックピット を開く
 
 言葉を変える時は 設定 → 一般 → 言語
-元に戻す時は 表示 → 同梱のフロントエンドに戻す
-新しくする時は、同じ1行をもう一度"
+新しくする時は、同じ1行をもう一度
+元に戻す時は、設定 → 外観 で T3 Code を選び、設定を開いたまま
+表示 → 同梱のフロントエンドに戻す"
   else
     copy "$dir" && copied=" (it's on your clipboard)"
     say "Done. Now, in T3 Code:
@@ -70,11 +72,13 @@ main() {
   1. Open View → Use Custom Frontend… (on Linux, tap Alt to see the menu)
   2. Paste this path$copied
      $dir
-  3. Choose Trust and Use
+  3. Choose Trust and Use (T3 Code asks this for every custom front end)
+  4. Open Cockpit, right under the search
 
 To change the language, go to Settings → General → Language.
-View → Restore Bundled Frontend takes you back.
-To update, run the same line again."
+To update, run the same line again.
+To go back, pick T3 Code in Settings → Appearance. Then, with Settings
+still open, choose View → Restore Bundled Frontend."
   fi
 }
 

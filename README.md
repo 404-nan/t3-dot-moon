@@ -1,14 +1,16 @@
 # Dot Moon
 
-An unofficial cockpit for the [T3 Code](https://github.com/pingdotgg/t3code) desktop app.
+See every agent you run in [T3 Code](https://github.com/pingdotgg/t3code) on one page, and which ones are waiting for you.
 
 ![Dragging a thread onto an agent that stands on the moon](media/hero.webp)
 
-One page shows what's waiting for you, every agent and subagent that's running, what comes next and what's left of your limits. Drag a thread onto an agent to hand it over. The moon wanes as your context fills up.
+- **What needs you comes first.** Under it is every agent that's running, subagents and the cloud included, then what comes next.
+- **Agents you keep have a face.** Drag a thread onto one to hand it over.
+- **The moon is your context meter.** It wanes as the context fills up.
 
-It loads into the app you already have, and one menu item takes you back.
+It loads into the desktop app you already have, and you can switch back at any time.
 
-[日本語](README.ja.md) | Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
+[日本語](README.ja.md) | Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
 
 ## Install
 
@@ -24,13 +26,14 @@ Windows (PowerShell)
 irm https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/install.ps1 | iex
 ```
 
-Then, in T3 Code:
+Or [have an agent read it first and run it](#other-ways-to-install). Then, in T3 Code:
 
 1. Open **View → Use Custom Frontend…** (no menu bar? Tap Alt, or press Ctrl+K and type "custom frontend")
 2. Paste the path it printed. It's usually on your clipboard already.
-3. Choose **Trust and Use**.
+3. Choose **Trust and Use**. T3 Code shows this warning for every custom front end.
+4. Open **Cockpit**, right under the search.
 
-**View → Restore Bundled Frontend** takes you back. To update, run the same line again. See also [what to know first](#before-you-install) and [other ways to install](#other-ways-to-install).
+To update, run the same line again. See also [what to know first](#before-you-install) and [how to go back](#go-back-or-remove-it).
 
 ## What you get
 
@@ -38,27 +41,31 @@ Then, in T3 Code:
 
 ![The cockpit: the limits at the top, what waits for you, the running work with its agents under it, and what comes next. The moons stand on a big moon below](media/cockpit.webp)
 
-Open **Cockpit**, right under the search. At the top is what's left of your limits, and how much CPU, memory and disk is free. Point at a limit to see when it resets.
+At the top is what's left of your limits, and how much CPU, memory and disk is free. Point at a limit to see when it resets.
 
 The agents you keep stand on the big moon. The ground under one lights up while it works, and turns orange when it needs your answer or has a new reply. Click a face to go there.
 
-Write what should get done at the bottom, and pick who does it. **Start now** starts it. **Add** keeps it as a card for later.
+Write what should get done at the bottom, and pick who does it. **Add** (Enter) keeps it as a card for later. **Start now** (Ctrl+Enter, or ⌘+Enter on a Mac) starts it.
 
 Drag a list by its title to move it. The button at the top right hides any part, and brings it back.
 
 ### Every agent that's running
 
-**Working now** lists everything under what started it: subagents and the ones they started, swarms, the agents of a workflow, agents in the cloud, a goal, the next round of a loop, a pull request it's watching, and the commands it waits for. Each agent shows its title, which AI it is and how long it has been going.
+**Working now** lists everything under what started it: subagents and the ones they started, up to a whole swarm, the agents of a workflow, agents in the cloud, a goal, the next round of a loop, a pull request it's watching, and the commands it waits for. Each agent shows its title, which AI it is and how long it has been going.
 
-A filled dot is running and a ring waits its turn. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. What doesn't fit shares one row of dots. Click it to see them all. The cards on the board and the map show the same agents.
+A filled dot is running, a ring waits its turn, and a round arrow is a goal or a loop. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. What doesn't fit shares one row of dots. Click it to see them all. The cards on the board and the map show the same agents.
 
 An agent in the cloud has no thread in T3 Code, so an agent here has to wait for it. [The skill](#let-an-agent-set-it-up) teaches yours to do that with Claude Code, Codex, Cursor, Devin and Jules. Click the row to open its session.
 
 T3 Code reports background work, the cloud included, only after the agent that started it has stopped to wait. It doesn't report loops that run on a fixed interval, so those don't show.
 
+### Open what they're building
+
+When a thread has a page running, its address shows under the limits. Click it, and the page opens beside that thread. In the desktop app, **Annotate preview** above the page is T3 Code's own way to point at something and say what to change.
+
 ### Hand work over by dragging it
 
-Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drag a thread onto a moon, from the sidebar, the cockpit or the **Work** panel beside a chat, and it moves under that moon. Press **Hand over**, and the moon reads it and carries on. Until you press it, nothing runs.
+Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drag a thread onto a moon, from the sidebar, the cockpit or the **Work** panel beside a chat (in a window at least 1,360 pixels wide), and it moves under that moon. A note then asks whether the moon should take over the work too. Press **Hand over** in it, and the moon reads the thread and carries on. The note leaves after ten seconds, and nothing runs until you press it.
 
 You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Moons can give each other work, and run on a schedule.
 
@@ -71,6 +78,8 @@ You can start from a chief of staff, a bug fixer, a reviewer or a changelog writ
 | **Working** | The agent starts, or carries on where it stopped |
 | **Paused** | The agent stops |
 | **Done** | The thread is settled |
+
+While you hold a card, each column that can take it says what will happen, and the others fade. Work that's running can only be paused, and a question goes on when you answer it in its thread.
 
 Cards you wrote wait in **Up next**. Questions and new replies come to **Your turn** by themselves. A moon reads the replies in its own threads, so those don't.
 
@@ -100,7 +109,7 @@ The ground behind the message box is the moon too. Night moves over it from the 
 
 ### Let an agent set it up
 
-Until you have your first moon, the cockpit shows a button, **Set it all up for me**. It writes the request, and **Start now** sends it. The agent looks at your threads, makes moons that fit your work, and writes cards for what's unfinished.
+Add a project to T3 Code first. Until you have your first moon, the cockpit shows a button, **Set it all up for me**. It writes the request, and **Start now** sends it. The agent looks at your threads, makes moons that fit your work, and writes cards for what's unfinished.
 
 To have your agents know Dot Moon from then on, add the skill. It needs Node 22.20 or newer.
 
@@ -112,12 +121,29 @@ Then ask in any thread: "What needs me?", "Keep an agent for reviews", "Do these
 
 ## Before you install
 
-- **It can do what T3 Code can do.** A custom front end can read your threads and run commands, this one too. The code is in [`app`](app), and [GitHub builds every release from it](.github/workflows/release.yml).
+- **It can do what T3 Code can do.** A custom front end can read your threads and run commands, this one too. The code is in [`app`](app), and [GitHub builds every release from it](.github/workflows/release.yml). To check that, run `gh attestation verify dot-moon.tgz -R 404-nan/t3-dot-moon` on the file from [the release](https://github.com/404-nan/t3-dot-moon/releases/latest).
 - **Nothing is compiled on your computer.** The line downloads a finished build, and writes to `~/dot-moon` and T3 Code's themes folder.
-- **It is made for T3 Code 0.1.17.** The app updates by itself. This front end doesn't, until you run the install line again. If something breaks after an update, restore the bundled front end first. If that fixes it, [open an issue here](https://github.com/404-nan/t3-dot-moon/issues), not with T3 Code.
+- **It is made for T3 Code 0.1.17.** The app updates by itself. This front end doesn't, until you run the install line again. If something breaks after an update, [go back to the bundled front end](#go-back-or-remove-it) first. If that fixes it, [open an issue here](https://github.com/404-nan/t3-dot-moon/issues), not with T3 Code.
 - **Moons and the cockpit are only in the desktop app.** In a browser, on a phone too, you get the theme. The native mobile app can't show it. I checked the phone size in Chrome, not on a real iPhone.
 - **Your theme stays yours.** Dot Moon puts its theme on once per device, and only over T3 Code's own look. If you picked another one, Dot Moon is in **Settings → Appearance**.
 - The pictures show a demo project with sample numbers.
+
+## Go back, or remove it
+
+1. In **Settings → Appearance**, pick **T3 Code**.
+2. With Settings still open, choose **View → Restore Bundled Frontend**. From the cockpit you'd land on "Page not found", because the bundled one has no such page.
+
+Your threads stay, moons too: they are ordinary threads. To delete the files as well, on macOS and Linux:
+
+```sh
+rm -rf ~/dot-moon ~/.t3/userdata/themes/dot-moon.*
+```
+
+In PowerShell:
+
+```powershell
+Remove-Item -Recurse -Force "$HOME\dot-moon", "$HOME\.t3\userdata\themes\dot-moon.*"
+```
 
 ## Other ways to install
 

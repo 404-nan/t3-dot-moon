@@ -49,10 +49,12 @@ Done. Now, in T3 Code:
   1. Tap Alt, then open View > Use Custom Frontend...
   2. Paste this path$copied
      $dir
-  3. Choose Trust and Use
+  3. Choose Trust and Use (T3 Code asks this for every custom front end)
+  4. Open Cockpit, right under the search
 
 To change the language, go to Settings > General > Language.
-View > Restore Bundled Frontend takes you back.
 To update, run the same line again.
+To go back, pick T3 Code in Settings > Appearance. Then, with Settings
+still open, choose View > Restore Bundled Frontend.
 "@
 }
