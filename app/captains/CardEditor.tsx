@@ -3,7 +3,6 @@ import { scheduledTaskWorktreeBaseRef } from "@t3tools/client-runtime/scheduled-
 import { clampManagedRuntimeMode } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { T, useGT } from "gt-react";
-import { FolderIcon } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
 
 import { useEnvironmentSettings } from "../../hooks/useSettings";
@@ -12,6 +11,7 @@ import { providerInstanceEntriesFor } from "../../providerInstances";
 import { useManagedPolicy } from "../../state/managedPolicy";
 import { usePaginatedBranches } from "../../state/queries";
 import { providersIgnoringCheckedAtAtom } from "../../state/server";
+import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import {
   Select,
@@ -73,9 +73,13 @@ export function CardEditor(props: {
   readonly onClose?: () => void;
 }) {
   const { work, card } = props;
+  const at = card ? destinationOf(work, card) : null;
   const captains = work.board.captains.map(toCaptain);
-  const projects = work.projects.map(toProject);
-  const [picked, setPicked] = useState(card ? destinationOf(work, card)?.id : undefined);
+  // A card keeps its project after that project is archived.
+  const projects = work.projects
+    .filter((project) => project.archivedAt == null || project === at?.project)
+    .map(toProject);
+  const [picked, setPicked] = useState(at?.id);
   const options = [...captains, ...projects];
   const to = options.find(({ id }) => id === picked) ?? options[0];
   if (to === undefined)
@@ -224,15 +228,16 @@ function Editor(props: {
 }
 
 function Name({ of }: { readonly of: Destination }) {
+  const gt = useGT();
   return (
     <span className="flex min-w-0 items-center gap-2">
       {of.captain ? (
         <PixelAvatar look={of.captain.look} className="size-5 shrink-0" />
       ) : (
-        <FolderIcon className="size-4 shrink-0 opacity-70" />
+        <ProjectFavicon project={of.project} className="size-4" />
       )}
       <span className="min-w-0 truncate" dir="auto">
-        {of.name}
+        {of.project?.isScratch ? gt`No project` : of.name}
       </span>
     </span>
   );

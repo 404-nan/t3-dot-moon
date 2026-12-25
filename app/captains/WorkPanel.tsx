@@ -252,6 +252,11 @@ export function useWorkRows({ now, threads, projects, board, open }: Work) {
   };
 }
 
+/** The name of a project. The one T3 Code keeps for work without a project has an English name, so
+ * it gets none, as in T3 Code's own list. */
+export const projectName = (project: EnvironmentProject | undefined) =>
+  project?.isScratch ? undefined : project?.title;
+
 /** Whose work a row is: a captain's face, or the icon of the project. */
 export function RowIcon(props: { readonly row: WorkRow; readonly className: string }) {
   const { captain, project } = props.row;

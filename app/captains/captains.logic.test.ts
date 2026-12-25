@@ -543,24 +543,27 @@ it("lets only an ended turn go back to unread", () => {
 
 it("hangs work under its captain and marks the branches that wait for the user", () => {
   const shown: Record<string, "attention" | "working"> = { ask: "attention", busy: "working" };
-  const tree = workTree(
-    workBoard(
-      [
-        captain("lead"),
-        captain("cap"),
-        thread("quiet", crew),
-        thread("ask", crew),
-        thread("busy"),
-        thread("errand", { group: captain("lead").group }),
-      ],
-      NOW,
-      (entry) => shown[entry.id] ?? "idle",
-    ),
-  );
-  expect(tree.root?.thread.id).toBe("lead");
-  expect(tree.branches.map((b) => [b.captain?.thread.id, b.crew.map((t) => t.id), b.waits])).toEqual([
+  const draw = (...threads: ReadonlyArray<ReturnType<typeof thread>>) => {
+    const tree = workTree(workBoard(threads, NOW, (entry) => shown[entry.id] ?? "idle"));
+    return {
+      root: tree.root?.thread.id,
+      branches: tree.branches.map((b) => [b.captain.thread.id, b.crew.map((t) => t.id), b.waits]),
+      other: tree.other.map((t) => t.id),
+    };
+  };
+  const lead = captain("lead");
+  const work = [thread("quiet", crew), thread("ask", crew), thread("busy")];
+  expect(draw(lead, captain("cap"), ...work)).toEqual({
+    root: "lead",
+    branches: [["cap", ["ask", "quiet"], true]],
+    other: ["busy"],
+  });
+  // What the lead keeps to itself hangs between the others.
+  const errand = thread("errand", { group: lead.group });
+  expect(draw(lead, captain("cap"), captain("mate"), errand, ...work).branches).toEqual([
     ["cap", ["ask", "quiet"], true],
-    [undefined, ["busy", "errand"], false],
+    ["lead", ["errand"], false],
+    ["mate", [], false],
   ]);
-  expect(workTree(workBoard([], NOW, () => "idle"))).toMatchObject({ root: null, branches: [] });
+  expect(draw(thread("busy"))).toEqual({ root: undefined, branches: [], other: ["busy"] });
 });

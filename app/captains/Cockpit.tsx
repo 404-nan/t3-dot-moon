@@ -63,7 +63,14 @@ import { CardEditor } from "./CardEditor";
 import { CrewLines, type Flow, useFamilies, useFlows } from "./Crew";
 import { type CrewTask, familyKeyOf, fitCrews, pagesOf, tabOn, tasksOf } from "./crew.logic";
 import { HorizonStage, TEAM_HEIGHT } from "./HorizonTeam";
-import { RowIcon, showView, useWorkRows, type Work, type WorkRow } from "./WorkPanel";
+import {
+  projectName,
+  RowIcon,
+  showView,
+  useWorkRows,
+  type Work,
+  type WorkRow,
+} from "./WorkPanel";
 
 type Tone = "error" | "warning" | null;
 
@@ -190,7 +197,7 @@ function Status(props: {
         "relative grid min-h-14 shrink-0 gap-x-8 py-2",
         // Whoever stands beside the menu keeps away from it. More rows stand closer together.
         props.wide
-          ? "grid-cols-3 [&>section:nth-child(3)]:pe-10 [&>section:nth-child(n+4)]:min-h-8"
+          ? "grid-cols-3 [&>section:nth-child(3)]:pe-10 [&>section:nth-child(n+4)]:min-h-8 [&>section:nth-child(n+4)]:pt-1.5"
           : "[&>section:first-child]:pe-10 [&>section]:min-h-0 [&>section]:py-1.5",
       )}
     >
@@ -239,12 +246,15 @@ function Pages({ work }: { readonly work: Work }) {
       aria-label={name}
       className="col-span-full hidden min-w-0 flex-wrap items-center gap-x-1 pe-10 has-[button]:flex"
     >
-      <h2 data-quiet className="me-1 text-muted-foreground text-xs">
+      <h2 data-quiet className="me-3 text-muted-foreground text-xs">
         {name}
       </h2>
-      {environments.map(({ environmentId }) => (
-        <PagesOn key={environmentId} work={work} environmentId={environmentId} />
-      ))}
+      {/* On a line of their own, the icons line up with the words above them. */}
+      <div className="-ms-2 flex min-w-0 flex-wrap gap-x-1">
+        {environments.map(({ environmentId }) => (
+          <PagesOn key={environmentId} work={work} environmentId={environmentId} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -317,12 +327,17 @@ function Group(props: {
   readonly name: string;
   /** Says that the numbers are what is left, where the name does not. */
   readonly word?: string | false;
+  /** Takes the room of two, so whoever comes next does not wait below its last line. */
+  readonly tall?: boolean;
   readonly children: ReactNode;
 }) {
   return (
     <section
       aria-label={props.name}
-      className="flex min-h-10 min-w-0 flex-wrap content-center items-baseline gap-x-4 gap-y-0.5"
+      className={cn(
+        "flex min-h-10 min-w-0 flex-wrap content-start items-baseline gap-x-4 gap-y-0.5 pt-2.5",
+        props.tall && "row-span-2",
+      )}
     >
       <h2 data-quiet className="flex min-w-0 items-baseline gap-1.5">
         <span className="truncate font-medium text-sm">{props.name}</span>
@@ -367,39 +382,43 @@ function Share(props: {
   );
 }
 
-/** Servers send these names in English. Any other name shows as it comes. */
+/** Servers send these names in English, some of them behind the name of a group of models. */
 const WINDOWS: Readonly<Record<string, string | Msg>> = {
-  Session: msg({ context: "usage limit window" })`Session`,
-  Weekly: msg({ context: "usage limit window" })`Weekly`,
-  Monthly: msg({ context: "usage limit window" })`Monthly`,
+  session: msg({ context: "usage limit window" })`Session`,
+  weekly: msg({ context: "usage limit window" })`Weekly`,
+  monthly: msg({ context: "usage limit window" })`Monthly`,
 };
 
 function Limits({ now }: { readonly now: number }) {
   const gt = useGT();
   const m = useMessages();
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
-  return collectLimitPools(collectLimitAccounts(presentations), now).map((pool) => (
-    <Group
-      key={pool.driver}
-      name={providerClients.get(pool.driver)?.label ?? String(pool.driver)}
-      word={gt({ context: "after the name of an AI provider, before what is left" })`limits left`}
-    >
-      {displayLimitWindows(pool).map((window) => {
-        const left = window.remainingPercent;
-        const next = nextPoolReset(window, now);
-        return (
-          <Share
-            key={window.id}
-            left={left}
-            tone={left <= 10 ? "error" : left <= 20 ? "warning" : null}
-            label={m(WINDOWS[window.label] ?? window.label)}
-            note={next && formatResetsIn(next.member.window, now, m, "refill")}
-            full={next && formatResetsIn(next.member.window, now, m)}
-          />
-        );
-      })}
-    </Group>
-  ));
+  return collectLimitPools(collectLimitAccounts(presentations), now).map((pool) => {
+    const windows = displayLimitWindows(pool);
+    return (
+      <Group
+        key={pool.driver}
+        name={providerClients.get(pool.driver)?.label ?? String(pool.driver)}
+        word={gt({ context: "after the name of an AI provider, before what is left" })`limits left`}
+        tall={windows.length > 3}
+      >
+        {windows.map((window) => {
+          const left = window.remainingPercent;
+          const next = nextPoolReset(window, now);
+          return (
+            <Share
+              key={window.id}
+              left={left}
+              tone={left <= 10 ? "error" : left <= 20 ? "warning" : null}
+              label={window.label.replace(/\w+$/u, (word) => m(WINDOWS[word.toLowerCase()] ?? word))}
+              note={next && formatResetsIn(next.member.window, now, m, "refill")}
+              full={next && formatResetsIn(next.member.window, now, m)}
+            />
+          );
+        })}
+      </Group>
+    );
+  });
 }
 
 function Machines() {
@@ -650,6 +669,7 @@ function List(props: {
             aria-label={gt`Move or hide ${{ tile: title }}`}
             render={
               <Button
+                data-quiet
                 size="icon-xs"
                 variant="ghost-muted"
                 className="opacity-0 focus-visible:opacity-100 group-hover/list:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
@@ -753,7 +773,7 @@ function WorkLine({ row, children }: { readonly row: Row; readonly children: Rea
   );
 }
 
-const whoseOf = ({ captain, project }: WorkRow) => captain?.thread.title ?? project?.title;
+const whoseOf = ({ captain, project }: WorkRow) => captain?.thread.title ?? projectName(project);
 
 /** What a thread does now, or what it said last. When it said nothing yet: whose it is. */
 function LastLine(props: {

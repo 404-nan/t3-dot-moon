@@ -572,9 +572,10 @@ export function boardPlace(board: ReturnType<typeof workBoard>, key: string): Wo
   );
 }
 
-/** One line of work under the first captain. The branch without a captain holds everything else. */
+/** One line of work: a captain, and the threads it has. */
 export interface WorkBranch {
-  readonly captain: Captain | null;
+  /** For the threads that the first captain keeps to itself, the first captain. */
+  readonly captain: Captain;
   /** What waits for the user first, then what runs, then replies, then what stands still. */
   readonly crew: ReadonlyArray<Thread>;
   /** The user has to act somewhere on this branch. */
@@ -584,7 +585,10 @@ export interface WorkBranch {
 /** Who works for whom. The captain at the top of the sidebar leads the others. */
 export function workTree(board: ReturnType<typeof workBoard>): {
   readonly root: Captain | null;
+  /** The first captain's own work hangs right below it, in the middle of the others. */
   readonly branches: ReadonlyArray<WorkBranch>;
+  /** The threads that no captain has. */
+  readonly other: ReadonlyArray<Thread>;
   readonly presence: ReadonlyMap<string, CaptainPresence>;
 } {
   const presence = new Map<string, CaptainPresence>();
@@ -594,24 +598,22 @@ export function workTree(board: ReturnType<typeof workBoard>): {
   const items = [...board.attention, ...board.working, ...board.unread, ...board.stopped].filter(
     ({ thread }) => !leads.has(threadKeyOf(thread)),
   );
+  const crewOf = (captain: Captain | null) =>
+    items.filter((item) => item.captain === captain).map((item) => item.thread);
+  const waits = (thread: Thread) => presence.get(threadKeyOf(thread)) === "attention";
   const [root = null, ...rest] = board.captains;
-  const branch = (captain: Captain | null): WorkBranch => {
-    const crew = items
-      .filter((item) => (item.captain === root ? null : item.captain) === captain)
-      .map((item) => item.thread);
-    const all = captain ? [captain.thread, ...crew] : crew;
-    return {
-      captain,
-      crew,
-      waits: all.some((thread) => presence.get(threadKeyOf(thread)) === "attention"),
-    };
-  };
-  const other = branch(null);
-  return {
-    root,
-    branches: [...rest.map(branch), ...(other.crew.length > 0 ? [other] : [])],
-    presence,
-  };
+  const branches = rest.map((captain): WorkBranch => {
+    const crew = crewOf(captain);
+    return { captain, crew, waits: [captain.thread, ...crew].some(waits) };
+  });
+  const own = root ? crewOf(root) : [];
+  if (root && own.length > 0)
+    branches.splice(Math.floor(rest.length / 2), 0, {
+      captain: root,
+      crew: own,
+      waits: own.some(waits),
+    });
+  return { root, branches, other: crewOf(null), presence };
 }
 
 /** Where a captain keeps its notes: in its own folder, or out of the way of a repository. */

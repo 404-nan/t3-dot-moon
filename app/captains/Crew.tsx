@@ -149,6 +149,7 @@ export function CrewLines(props: {
         <div key={task.key} role="listitem" data-crew-row={task.state}>
           <button
             type="button"
+            data-quiet
             title={titleOf(task)}
             onClick={() =>
               task.url
@@ -160,7 +161,6 @@ export function CrewLines(props: {
           >
             <Rail depths={depths} index={index} tasks={[task]} at={at} />
             <span
-              data-quiet
               dir="auto"
               className={cn(
                 "min-w-0 flex-1 truncate",
@@ -172,7 +172,6 @@ export function CrewLines(props: {
             </span>
             <TaskIcon task={task} />
             <span
-              data-quiet
               className={cn(
                 "shrink-0 text-xs tabular-nums empty:hidden",
                 task.state === "attention"
@@ -188,6 +187,7 @@ export function CrewLines(props: {
       {props.lines >= tasks.length ? null : (
         <button
           type="button"
+          data-quiet
           aria-expanded={opened}
           onClick={props.onToggle}
           style={{ paddingInlineStart: at.left + Math.max(at.title, 10 * dots.length + 3.5) }}
@@ -196,7 +196,7 @@ export function CrewLines(props: {
           {opened ? null : (
             <Rail depths={depths} index={shown.length} tasks={dots} at={at} />
           )}
-          <span data-quiet className="truncate">
+          <span className="truncate">
             {opened ? gt`Show less` : gt`${{ count: rest.length }} more`}
           </span>
         </button>

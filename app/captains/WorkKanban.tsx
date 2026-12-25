@@ -32,7 +32,7 @@ import type { Routine } from "./routines";
 import { type Held, startSidebarDrag, useBoardHandler, useSidebarDrag } from "./sidebarDrag";
 import { useCaptainActions } from "./useCaptainActions";
 import { FlowCard, WorkCard } from "./WorkCard";
-import { captainOf, type Work, WorkLists } from "./WorkPanel";
+import { captainOf, projectName, type Work, WorkLists } from "./WorkPanel";
 
 /**
  * One thing on the board. A place of null is what nobody moves: a captain's own thread, a thread
@@ -286,7 +286,8 @@ export function WorkKanban({ work }: { readonly work: Work }) {
             <span className={cn("min-w-0 flex-1 truncate", asks && "font-medium text-warning")}>
               {asks
                 ? gt`Needs your answer`
-                : ((captain?.key === one.key ? null : captain?.thread.title) ?? project?.title)}
+                : ((captain?.key === one.key ? null : captain?.thread.title) ??
+                  projectName(project))}
             </span>
             {column === "working" ? <PresenceBadge presence="working" /> : null}
             {item ? (

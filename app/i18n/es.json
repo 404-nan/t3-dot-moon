@@ -379,6 +379,12 @@
       "count"
     ]
   ],
+  "[[\"name\"],\"'s work\"]": [
+    "Trabajo de ",
+    [
+      "name"
+    ]
+  ],
   "[\"New thread in \",[\"name\"]]": [
     "Nuevo hilo en ",
     [
