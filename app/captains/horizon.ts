@@ -128,6 +128,8 @@ export class Horizon {
   private readonly sum: Float32Array;
   private readonly amberSum: Float32Array;
   private glows: Glow[] = [];
+  /** The dots that the lights change. The others in their reach never show, however bright. */
+  private litDots: number[] = [];
 
   constructor(shape: HorizonShape, dot: number, terrain: Terrain, colors: HorizonColors) {
     this.shape = shape;
@@ -244,6 +246,7 @@ export class Horizon {
       this.glows.push({ light, ...this.shine(light), power: now ? 1 : 0, target: 1 });
     }
     if (now) this.glows = this.glows.filter(({ target }) => target > 0);
+    this.findLitDots();
   }
 
   private shine({ angle, amber, gap, aimed }: HorizonLight) {
@@ -315,7 +318,7 @@ export class Horizon {
     context.putImageData(this.image, 0, 0);
   }
 
-  /** Paints only the dots near the lights. */
+  /** Paints only the dots that change with the lights, and sends only their rows to the screen. */
   step(context: CanvasRenderingContext2D, seconds: number) {
     if (this.glows.length === 0) return;
     for (const glow of this.glows) {
@@ -323,15 +326,19 @@ export class Horizon {
       if (glow.target === 0 && glow.power < 0.01) glow.power = 0;
     }
     this.gather(seconds);
-    for (const { dots } of this.glows) for (const index of dots) this.paintDot(index);
+    for (const index of this.litDots) this.paintDot(index);
     for (const { dots } of this.glows) {
       for (const index of dots) {
         this.sum[index] = 0;
         this.amberSum[index] = 0;
       }
     }
+    const top = (this.litDots[0]! / this.columns) | 0;
+    const bottom = ((this.litDots.at(-1)! / this.columns) | 0) + 1;
+    context.putImageData(this.image, 0, 0, 0, top, this.columns, bottom - top);
+    const count = this.glows.length;
     this.glows = this.glows.filter(({ power, target }) => power > 0 || target > 0);
-    context.putImageData(this.image, 0, 0);
+    if (this.glows.length < count) this.findLitDots();
   }
 
   private gather(seconds: number) {
@@ -345,6 +352,31 @@ export class Horizon {
         if (light.amber) this.amberSum[index]! += arrives;
       }
     }
+  }
+
+  private findLitDots() {
+    for (const { dots, reach } of this.glows) {
+      for (let n = 0; n < dots.length; n++) this.sum[dots[n]!]! += reach[n]!;
+    }
+    this.litDots = [];
+    for (let index = 0; index < this.sum.length; index++) {
+      if (this.sum[index]! > 0 && this.canShow(index)) this.litDots.push(index);
+    }
+    this.sum.fill(0);
+  }
+
+  /** Whether `paintDot` can ever show this dot. Here `sum` is the most light that can arrive. */
+  private canShow(index: number) {
+    const column = index % this.columns;
+    const row = (index / this.columns) | 0;
+    const threshold = DITHER[(row & 7) * 8 + (column & 7)]!;
+    const most = this.sum[index]!;
+    if (this.colors.paper) return Math.max(this.shade[index]!, most * 1.3) > threshold;
+    return (this.base[index]! + most - 0.022) * 1.55 > threshold || this.hasStar(column, row);
+  }
+
+  private hasStar(column: number, row: number) {
+    return noise(column * 7 + 3, row * 13 + 5) > 0.9989;
   }
 
   private paintDot(index: number) {
@@ -370,7 +402,7 @@ export class Horizon {
     if (value * 1.55 > threshold) {
       alpha = 0.46 + 0.54 * smooth(0.25, 1.05, value);
     } else if (light < 0.02 && hush === 1 && this.height[index]! < 0) {
-      if (noise(column * 7 + 3, row * 13 + 5) > 0.9989) alpha = 0.25 + 0.7 * noise(row, column) ** 3;
+      if (this.hasStar(column, row)) alpha = 0.25 + 0.7 * noise(row, column) ** 3;
     }
     const share = light > 0 ? Math.min(1, warm / light) : 0;
     this.put(index, ink, amber, share, alpha, smooth(1.05, 2.1, value) * (1 - 0.22 * share));
