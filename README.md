@@ -109,6 +109,8 @@ This moon isn't an agent. It's the real one, drawn from NASA's maps, full at 0% 
 | --- | --- |
 | ![A thread in T3 Code as it comes](media/before.webp) | ![The same thread with Dot Moon](media/after.webp) |
 
+Replies, and the messages an agent sends while it works, are 16px instead of 14px, with more room between the lines.
+
 The ground behind the message box is the moon too. Night moves over it from the right as the context fills. The light behind it rises while the agent works, and turns orange when the agent waits for you. The stars stay beside the text, and the ground fades out toward the edges. There is a light one too.
 
 ![The cockpit in light mode](media/light.webp)

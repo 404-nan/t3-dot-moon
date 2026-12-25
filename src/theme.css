@@ -35,14 +35,14 @@
 :is([data-workspace-area="conversation"]:has(~* [data-home-board]>:nth-child(3)),[data-chat-composer-overlay].inset-0:has([data-home-board]>:nth-child(3))){--h:clamp(0px,50% - 262px,470px);--clear:radial-gradient(ellipse 520px 300px at 50% calc(100% - 210px),transparent 74%,#000)}
 @media (max-width:639px){[data-chat-composer-overlay]{--line:26px}}
 
-/* AI の返事: 字を大きく、行と段落を離し、太字だけを白くする。日本語は言葉の途中で折り返さない */
-[data-message-role="assistant"] div.chat-markdown{font-size:16px;line-height:1.85;color:rgb(var(--ink)/.86)}
-[data-message-role="assistant"] div.chat-markdown :is(p,ul,ol){margin-block:1.1em}
-[data-message-role="assistant"] div.chat-markdown li{margin-block:.5em}
-[data-message-role="assistant"] div.chat-markdown li>:is(p,ul,ol){margin-block:.4em}
-[data-message-role="assistant"] div.chat-markdown :is(strong,h1,h2,h3,h4){color:rgb(var(--ink))}
-:root:lang(ja) [data-message-role="assistant"] div.chat-markdown{word-break:auto-phrase!important;line-break:strict}
-[data-message-role="assistant"] div.chat-markdown>:first-child{margin-top:0}[data-message-role="assistant"] div.chat-markdown>:last-child{margin-bottom:0}
+/* AI の返事と、途中で送った知らせ: 字を大きく、行と段落を離し、太字だけを白くする。日本語は言葉の途中で折り返さない */
+:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown{font-size:16px;line-height:1.85;color:rgb(var(--ink)/.86)}
+:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown :is(p,ul,ol){margin-block:1.1em}
+:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown li{margin-block:.5em}
+:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown li>:is(p,ul,ol){margin-block:.4em}
+:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown :is(strong,h1,h2,h3,h4){color:rgb(var(--ink))}
+:root:lang(ja) :is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown{word-break:auto-phrase!important;line-break:strict}
+:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown>:first-child{margin-top:0}:is([data-message-role="assistant"],[data-timeline-row-kind="sent-message"]) div.chat-markdown>:last-child{margin-bottom:0}
 
 /* 会話の横の目盛り: 線をやめて点に。いま見えている所が白い */
 [data-minimap-strip]{width:4px!important;height:4px!important;scale:1!important;transition:scale .15s!important}
