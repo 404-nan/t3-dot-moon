@@ -20,6 +20,8 @@ export interface HorizonLight {
   readonly amber: boolean;
   /** How far away the next one stands. Lights that stand close together are smaller. */
   readonly gap: number;
+  /** Somebody holds a chat over it, and its light is turned up. */
+  readonly aimed: boolean;
 }
 
 export interface HorizonColors {
@@ -95,6 +97,8 @@ const SUN: Rgb = [0.86, 0.5, -0.1];
 const LAMP = 5;
 /** A light has its full size when the next one stands this far away. */
 const ROOMY = 140;
+/** How much wider and stronger the light gets under a chat that somebody holds. */
+const AIMED = 1.45;
 /** Below this, a light adds nothing anyone can see. */
 const FAINT = 0.012;
 
@@ -226,7 +230,11 @@ export class Horizon {
   /** New lights come up slowly, and those that are gone go down. With `now` they jump there. */
   setLights(lights: ReadonlyArray<HorizonLight>, now = false) {
     const same = (a: HorizonLight, b: HorizonLight) =>
-      a.key === b.key && a.angle === b.angle && a.amber === b.amber && a.gap === b.gap;
+      a.key === b.key &&
+      a.angle === b.angle &&
+      a.amber === b.amber &&
+      a.gap === b.gap &&
+      a.aimed === b.aimed;
     for (const glow of this.glows) {
       glow.target = lights.some((light) => same(light, glow.light)) ? 1 : 0;
       if (now) glow.power = glow.target;
@@ -238,22 +246,24 @@ export class Horizon {
     if (now) this.glows = this.glows.filter(({ target }) => target > 0);
   }
 
-  private shine({ angle, amber, gap }: HorizonLight) {
+  private shine({ angle, amber, gap, aimed }: HorizonLight) {
     const { dot, columns, rows, normals, height } = this;
     const { radius } = this.shape;
     const centerX = this.shape.width / 2;
     const centerY = this.shape.top + radius;
-    const size = Math.min(1, gap / ROOMY);
+    const more = aimed ? AIMED : 1;
+    const size = Math.min(1, gap / ROOMY) * more;
     const lampX = Math.sin(angle) * (radius + LAMP * size);
     const lampY = Math.cos(angle) * (radius + LAMP * size);
     const foot = standAt(this.shape, angle);
-    const power = amber ? 0.85 : 1;
+    const power = (amber ? 0.85 : 1) * more;
+    const span = Math.max(1, size);
     const dots: number[] = [];
     const reach: number[] = [];
-    const top = Math.max(0, Math.floor((foot.y - 190) / dot));
-    const bottom = Math.min(rows, Math.ceil((foot.y + 300) / dot));
-    const left = Math.max(0, Math.floor((foot.x - 340) / dot));
-    const right = Math.min(columns, Math.ceil((foot.x + 340) / dot));
+    const top = Math.max(0, Math.floor((foot.y - 190 * span) / dot));
+    const bottom = Math.min(rows, Math.ceil((foot.y + 300 * span) / dot));
+    const left = Math.max(0, Math.floor((foot.x - 340 * span) / dot));
+    const right = Math.min(columns, Math.ceil((foot.x + 340 * span) / dot));
     for (let row = top; row < bottom; row++) {
       const dy = centerY - (row + 0.5) * dot;
       for (let column = left; column < right; column++) {

@@ -170,7 +170,7 @@ export function useWork() {
 export const captainOf = (captains: ReadonlyArray<Captain>, routine: Routine): Captain | null =>
   captains.find(({ thread }) => routinesOf([routine], thread).length > 0) ?? null;
 
-/** One line about a piece of work, and what a click on it opens. */
+/** One line about a piece of work, what a click on it opens and what a drag of it holds. */
 export interface WorkRow {
   readonly key: string;
   readonly captain: Captain | null;
@@ -178,6 +178,7 @@ export interface WorkRow {
   readonly title: string;
   readonly time: ReactNode;
   readonly onClick: () => void;
+  readonly onPointerDown?: ((event: PointerEvent) => void) | undefined;
 }
 
 export function useWorkRows({ now, threads, projects, board, open }: ReturnType<typeof useWork>) {
@@ -185,14 +186,25 @@ export function useWorkRows({ now, threads, projects, board, open }: ReturnType<
   const projectOf = (environmentId: EnvironmentId, projectId: ProjectId) =>
     projects.find((one) => one.environmentId === environmentId && one.id === projectId);
   return {
-    ofThread: ({ thread, captain }: WorkItem): WorkRow => ({
-      key: threadKeyOf(thread),
-      captain,
-      project: projectOf(thread.environmentId, thread.projectId),
-      title: thread.title,
-      time: <RelativeTimeLabel timestamp={activityOf(thread)} />,
-      onClick: () => open(thread),
-    }),
+    ofThread: ({ thread, captain }: WorkItem): WorkRow => {
+      const key = threadKeyOf(thread);
+      return {
+        key,
+        captain,
+        project: projectOf(thread.environmentId, thread.projectId),
+        title: thread.title,
+        time: <RelativeTimeLabel timestamp={activityOf(thread)} />,
+        onClick: () => open(thread),
+        onPointerDown: (event) => {
+          // A captain can't join a crew, and a finger scrolls.
+          if (captain?.key === key || event.pointerType === "touch") return;
+          startSidebarDrag(event.nativeEvent, {
+            item: () => ({ kind: "threads", threads: [thread] }),
+            keys: () => [key],
+          });
+        },
+      };
+    },
     ofRun: (entry: ReturnType<typeof useWork>["planned"][number]): WorkRow => {
       const thread = postsToThread(entry.task)
         ? threads.find(
@@ -261,17 +273,12 @@ export function WorkLists(props: {
   const { ofThread, ofRun, ofCard } = useWorkRows(props.work);
   const [more, setMore] = useState<ReadonlyArray<ListKey>>([]);
 
-  const row = (
-    input: WorkRow & {
-      readonly urgent?: boolean;
-      readonly onPointerDown?: ((event: PointerEvent) => void) | undefined;
-    },
-  ) => (
-    <li key={input.key}>
+  const row = (input: WorkRow & { readonly urgent?: boolean }) => (
+    <li key={input.key} data-work-row={input.key}>
       <button
         type="button"
         onClick={input.onClick}
-        onPointerDown={input.onPointerDown}
+        onPointerDown={props.draggable ? input.onPointerDown : undefined}
         title={input.title}
         className={cn(
           "flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-11",
@@ -286,23 +293,6 @@ export function WorkLists(props: {
       </button>
     </li>
   );
-  const threadRow = (item: WorkItem, urgent: boolean) => {
-    const { thread } = item;
-    const key = threadKeyOf(thread);
-    return row({
-      ...ofThread(item),
-      urgent,
-      // A captain can't join a crew.
-      onPointerDown:
-        !props.draggable || board.captains.some((captain) => captain.key === key)
-          ? undefined
-          : (event) =>
-              startSidebarDrag(event.nativeEvent, {
-                item: () => ({ kind: "threads", threads: [thread] }),
-                keys: () => [key],
-              }),
-    });
-  };
 
   return (props.lists ?? ALL_LISTS).map((key) => {
     const { label, max } = LISTS[key];
@@ -311,7 +301,7 @@ export function WorkLists(props: {
         ? planned.map((entry) => row(ofRun(entry)))
         : key === "cards"
           ? cards.map((entry) => row(ofCard(entry)))
-          : board[key].map((item) => threadRow(item, key === "attention"));
+          : board[key].map((item) => row({ ...ofThread(item), urgent: key === "attention" }));
     if (rows.length === 0) return null;
     const all = more.includes(key);
     const toggle = {

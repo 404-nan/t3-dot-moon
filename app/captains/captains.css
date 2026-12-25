@@ -9,7 +9,7 @@
 }
 
 /* While something is dragged, the rows under it show no hover actions and open no cards. */
-[data-sidebar-drag] :is([data-thread-item], [data-drop-captain] button) {
+[data-sidebar-drag] :is([data-thread-item], [data-drop-captain] button, [data-cockpit-tile] li) {
   pointer-events: none;
 }
 

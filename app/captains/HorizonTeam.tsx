@@ -19,6 +19,7 @@ import {
   type Terrain,
 } from "./horizon";
 import { PixelAvatar } from "./PixelAvatar";
+import { crewZone, DROP, useSidebarDrag } from "./sidebarDrag";
 import { useSidebarOptions } from "./sidebarOptions";
 import { showView, type useWork } from "./WorkPanel";
 
@@ -35,7 +36,10 @@ const COLORS: Readonly<Record<"light" | "dark", HorizonColors>> = {
   light: { ink: [25, 25, 23], amber: [240, 164, 41], paper: true },
 };
 
-/** A page above the edge of a moon. The moons of the team stand there, lit when they work. */
+/**
+ * A page above the edge of a moon. The moons of the team stand there, lit when they work, and take
+ * the threads that are dropped on them.
+ */
 export function HorizonStage(props: {
   readonly work: Work;
   readonly team: boolean;
@@ -56,7 +60,11 @@ export function HorizonStage(props: {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div ref={stage} className="relative isolate h-full min-h-136 overflow-hidden">
+      <div
+        ref={stage}
+        {...{ [DROP.crewArea]: "" }}
+        className="relative isolate h-full min-h-136 overflow-hidden"
+      >
         {shape ? (
           <>
             <Scene {...props} stage={stage} shape={shape} />
@@ -91,6 +99,7 @@ function Scene(props: {
   const gt = useGT();
   const motion = useSidebarOptions().options.motion;
   const calm = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const aimed = useSidebarDrag(({ target }) => (target?.kind === "crew" ? target.key : null));
   const everyone = props.team ? work.board.captains : [];
   const { gap, angles } = placesOn(shape, everyone.length);
   const hidden = everyone.length > angles.length ? everyone.length - angles.length + 1 : 0;
@@ -103,7 +112,17 @@ function Scene(props: {
     .filter((standing) => kept.includes(standing))
     .map((standing, index) => ({ ...standing, angle: angles[index]! }));
   const lights = shown.flatMap(({ state, captain, angle }): HorizonLight[] =>
-    state === "idle" ? [] : [{ key: captain.key, angle, amber: state !== "working", gap }],
+    state === "idle" && captain.key !== aimed
+      ? []
+      : [
+          {
+            key: captain.key,
+            angle,
+            amber: state === "attention" || state === "unread",
+            gap,
+            aimed: captain.key === aimed,
+          },
+        ],
   );
   const spot = (angle: number) => {
     const { x, y } = standAt(shape, angle);
@@ -125,7 +144,13 @@ function Scene(props: {
             className="absolute -translate-x-1/2 -translate-y-full"
             style={spot(standing.angle)}
           >
-            <Moon work={work} standing={standing} motion={motion} crowded={gap < WORDY} />
+            <Moon
+              work={work}
+              standing={standing}
+              motion={motion}
+              crowded={gap < WORDY}
+              aimed={standing.captain.key === aimed}
+            />
           </li>
         ))}
         {hidden === 0 ? null : (
@@ -153,14 +178,16 @@ function Moon(props: {
   readonly standing: Standing;
   readonly motion: boolean;
   readonly crowded: boolean;
+  readonly aimed: boolean;
 }) {
-  const { work, standing, motion, crowded } = props;
+  const { work, standing, motion, crowded, aimed } = props;
   const { state, captain, threads } = standing;
   const waits = state === "attention" || state === "unread";
   const mood = moodOf(state, activityOf(captain.thread), work.now);
   return (
     <button
       type="button"
+      {...crewZone(captain)}
       onClick={() => work.open((waits && threads[0]) || captain.thread)}
       className="group flex w-full cursor-pointer flex-col items-center rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
@@ -179,7 +206,12 @@ function Moon(props: {
           <Words standing={standing} />
         </span>
       )}
-      <span className="mt-[7px] transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none">
+      <span
+        className={cn(
+          "mt-[7px] transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none",
+          aimed && "-translate-y-1",
+        )}
+      >
         <PixelAvatar look={captain.look} mood={motion ? mood : undefined} className="size-14" />
       </span>
     </button>

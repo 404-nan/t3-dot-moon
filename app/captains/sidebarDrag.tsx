@@ -42,6 +42,7 @@ export const DROP = {
   sectionHeading: "data-drop-heading",
   crew: "data-drop-crew",
   crewGroup: "data-drop-crew-group",
+  crewArea: "data-drop-crew-area",
   chats: "data-drop-chats",
   newSection: "data-drop-new",
   tiles: "data-drop-tiles",
@@ -50,6 +51,12 @@ export const DROP = {
   threadRows: "data-drop-rows",
   column: "data-drop-column",
 } as const;
+
+/** What a place needs to take threads into the crew of this captain. */
+export const crewZone = (captain: Captain) => ({
+  [DROP.crew]: captain.key,
+  [DROP.crewGroup]: captain.thread.group?.id,
+});
 
 export const useSidebarDrag = create<{
   readonly item: Held | null;
@@ -64,6 +71,10 @@ const under = (point: Point, attribute: string): HTMLElement | null => {
   }
   return null;
 };
+
+/** Between the moons a drag stays one of theirs, but not where a chat would take it as context. */
+const nearCrew = (point: Point) =>
+  under(point, DROP.crewArea) !== null && under(point, "data-thread-context-drop") === null;
 
 /** The first of `elements` whose middle is past the pointer, read by `attribute`. */
 function rowAfter(
@@ -206,10 +217,13 @@ function markDragged(keys: ReadonlyArray<string>) {
   for (const row of document.querySelectorAll("[data-drag-source]"))
     row.removeAttribute("data-drag-source");
   document.documentElement.toggleAttribute("data-sidebar-drag", keys.length > 0);
-  for (const key of keys)
-    document
-      .querySelector(`[data-thread-item="${CSS.escape(key)}"]`)
-      ?.setAttribute("data-drag-source", "");
+  for (const key of keys) {
+    const name = CSS.escape(key);
+    for (const row of document.querySelectorAll(
+      `[data-thread-item="${name}"], [data-work-row="${name}"]`,
+    ))
+      row.setAttribute("data-drag-source", "");
+  }
 }
 
 function begin(keys: ReadonlyArray<string>) {
@@ -265,8 +279,8 @@ export function useDropHandler(handler: DropHandler) {
 }
 
 /**
- * Takes over a drag that began in Chats while it is over a captain or a section. False hands it
- * back to the chat list.
+ * Takes over a drag that began in Chats while it is over a section or among the moons. False hands
+ * it back to the chat list.
  */
 export function moveChatDrag(
   threads: ReadonlyArray<Thread>,
@@ -275,7 +289,8 @@ export function moveChatDrag(
 ): boolean {
   const item: Dragged = { kind: "threads", threads };
   const target = threads.length > 0 ? targetAt(item, point) : null;
-  if (target === null || target.kind === "chats") {
+  const ours = target ? target.kind !== "chats" : threads.length > 0 && nearCrew(point);
+  if (!ours) {
     endSidebarDrag();
     return false;
   }
@@ -307,12 +322,14 @@ export function startSidebarDrag(
 ) {
   if (!event.isPrimary || event.button !== 0) return;
   let item: Held | null = null;
-  const outside = (point: Point) => {
+  const outside = (held: Held, point: Point) => {
     const bounds = viewport()?.getBoundingClientRect();
     return (
       bounds !== undefined &&
       (point.x < bounds.left || point.x > bounds.right) &&
-      under(point, DROP.column) === null
+      under(point, DROP.column) === null &&
+      targetAt(held, point)?.kind !== "crew" &&
+      !nearCrew(point)
     );
   };
   new SidebarPointerSensor({
@@ -327,7 +344,7 @@ export function startSidebarDrag(
       },
       onMove: (point) => {
         if (item === null) return true;
-        const context = outside(point) ? options.context?.() : undefined;
+        const context = outside(item, point) ? options.context?.() : undefined;
         if (context) {
           useSidebarDrag.setState({ item: null, target: null });
           moveThreadContextDrag(point, { title: context.title, count: context.refs.length });
@@ -339,7 +356,7 @@ export function startSidebarDrag(
       },
       onDrop: (point) => {
         if (item === null) return true;
-        const context = outside(point) ? options.context?.() : undefined;
+        const context = outside(item, point) ? options.context?.() : undefined;
         if (context) dropThreadContext(point, context.refs);
         else {
           const target = aim(item, point);

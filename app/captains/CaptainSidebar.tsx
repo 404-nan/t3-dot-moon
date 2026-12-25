@@ -74,6 +74,7 @@ import { PixelAvatar } from "./PixelAvatar";
 import { nextRun, routinesOf, useRoutines } from "./routines";
 import { RoutinesDialog } from "./RoutinesDialog";
 import {
+  crewZone,
   DROP,
   type Dragged,
   type DropTarget,
@@ -627,10 +628,6 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
         keys: () => [captain.key],
         context: () => ({ refs: [refOf(captain.thread)], title: captain.thread.title }),
       }),
-  });
-  const crewZone = (captain: Captain) => ({
-    [DROP.crew]: captain.key,
-    [DROP.crewGroup]: captain.thread.group?.id,
   });
   const takesCrew = (captain: Captain) => target?.kind === "crew" && target.key === captain.key;
   const lineBefore = (kind: "tiles" | "top", key: string | null) =>
