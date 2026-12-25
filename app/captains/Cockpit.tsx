@@ -163,8 +163,10 @@ function Status(props: {
     <div
       className={cn(
         "relative grid min-h-14 shrink-0 gap-x-8 py-2",
-        // The last group in a row keeps away from the menu.
-        props.wide ? "grid-cols-3 [&>:nth-child(3n)]:pe-10" : "pe-10 [&>section]:min-h-8",
+        // Whoever stands beside the menu keeps away from it. More rows stand closer together.
+        props.wide
+          ? "grid-cols-3 [&>:nth-child(3)]:pe-10 [&>section:nth-child(n+4)]:min-h-8"
+          : "pe-10 [&>section]:min-h-8",
       )}
     >
       {props.shown.map((key) =>
