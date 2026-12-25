@@ -11,9 +11,13 @@ const THEMES = [
   { sky: [11, 11, 12], ink: [238, 236, 229], amber: [255, 176, 66], paper: false },
   { sky: [245, 244, 240], ink: [25, 25, 23], amber: [240, 164, 41], paper: true },
 ];
-// コックピットと違う所。入力欄の後ろなので、地面は浅く、光は端で消え、星は空の絵の方にある
+// コックピットと違う所。入力欄の後ろなので、地面は浅く、光は端で消え、星は空の絵の方にある。
+// 地平線は、真ん中から1314離れると絵の下の端に着く。そこが平らに切れて見えないよう、手前から薄く、暗くする
+const THICK = "(1 - smooth(600, 1310, Math.abs(dx)))";
+const BRIGHT = "(1 - smooth(1000, 1310, Math.abs(dx)))";
 const EDITS = [
-  ["smooth(-300, -20, above)", "smooth(-150, -16, above)"],
+  ["smooth(-300, -20, above)", `smooth(-150 * ${THICK}, -16 * ${THICK}, above) * ${BRIGHT}`],
+  ["Math.exp((-above * above) / 2.2)", `Math.exp((-above * above) / 2.2) * ${BRIGHT}`],
   ["light *= power;", "light *= power * (above > 0 ? 1 - smooth(8.8, 44, above) : smooth(-190, -40, above));"],
   ["noise(column * 7 + 3, row * 13 + 5) > 0.9989", "false"],
 ];

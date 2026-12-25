@@ -8,8 +8,8 @@
    --dot=絵の1点の大きさ（画面の点とずれないよう build.py が倍率ごとに決める） --h=地平線の高さ（下から） --line=同じ物を外箱の上から --mid=入力欄が真ん中からずれた分 */
 [data-workspace-area="conversation"],[data-chat-composer-overlay]{--sheet:var(--theme-background-image,linear-gradient(#0000,#0000));--mid:calc((var(--chat-lane-inset-start,0px) - var(--chat-lane-inset-end,0px))/2);--h:140px}
 [data-workspace-area="conversation"]{isolation:isolate;background:rgb(var(--sky))!important;
- --clear:linear-gradient(to right,#000 calc(50% + var(--mid) - 440px),transparent calc(50% + var(--mid) - 376px),transparent calc(50% + var(--mid) + 376px),#000 calc(50% + var(--mid) + 440px))}
-[data-workspace-area="conversation"]::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:rgb(var(--ink));opacity:.8;inset:auto 0 calc(var(--h) - 12px);height:900px;
+ --clear:linear-gradient(to right,#000 calc(38% + var(--mid) - 376px),transparent calc(50% + var(--mid) - 376px),transparent calc(50% + var(--mid) + 376px),#000 calc(62% + var(--mid) + 376px))}
+[data-workspace-area="conversation"]::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:rgb(var(--ink)) content-box;opacity:.8;inset:auto 0 calc(var(--h) - 12px);width:100%;min-height:900px;aspect-ratio:1904/900;padding:2px 0;/* 端まで塗ると、画面の倍率しだいで箱の上の端が横線になって出る */
  -webkit-mask:var(--sheet) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);mask:var(--sheet) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);
  -webkit-mask-composite:source-in;mask-composite:intersect}
 /* 文章は、空の色の円盤の向こうへ沈む。縁の手前で消し、地平線の粒と字を重ねない */

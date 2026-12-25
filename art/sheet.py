@@ -19,7 +19,7 @@ i=rng.choice(d.size,23000,replace=False,p=d.ravel()/d.sum()); mp=np.c_[i%W0+rng.
 sk=draw(mp,np.full(len(mp),.42),(W0,HS),2,.2+.5*dv)
 r=np.interp(mag,[0,1,2,3,4,5,6.5],[2.5,2.1,1.65,1.2,.85,.6,.42]); al=np.interp(mag,[0,3,4.5,6.5],[1,.95,.7,.3])
 sk=np.maximum(sk,draw(np.c_[x,y],r,(W0,HS),2,al))
-sk*=np.clip((HS*2-np.arange(HS*2))/160,0,1)[:,None]      # 月に近い下の端は、だんだん消す
+e=np.arange(HS*2); sk*=(np.clip(e/320,0,1)*np.clip((HS*2-e)/160,0,1))[:,None]      # 上と下の端は、だんだん消す
 sheet[H0*2:H0*2+S*k,:S*k,3]=(M*255).round(); sheet[(H0+HM)*2:,:,3]=(sk*255).round()
 Image.fromarray(sheet).save('../src/moon.webp',lossless=True,quality=100,method=6)
 print(sheet.shape,os.path.getsize('../src/moon.webp'))
