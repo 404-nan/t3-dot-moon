@@ -93,7 +93,9 @@ You can start from a chief of staff, a bug fixer, a reviewer or a changelog writ
 | --- | --- |
 | ![The moon going from full to a thin crescent as the context goes from 12% to 91%](media/meter.webp) | ![Picking a reasoning level from five dots of growing size](media/effort.webp) |
 
-This moon isn't an agent. It's the real one, drawn from NASA's maps, and it is full at 0% and almost gone at 92%. The big moon behind the thread goes dark with it. Your plan's limits, CPU, memory and disk are on the same card.
+This moon isn't an agent. It's the real one, drawn from NASA's maps, and it is full at 0% and almost gone at 92%. The ground behind the message box is the moon too, and night moves over it from the right as the context fills. Your plan's limits, CPU, memory and disk are on the same card.
+
+The light behind that ground tells you whose turn it is. It rises while the agent works, and it is orange when the agent waits for your answer.
 
 **No meters?** Open the thread details (top right), right-click the card, and pick what to show.
 
@@ -155,7 +157,7 @@ $d="$HOME\.t3\userdata\themes"; mkdir -Force $d | Out-Null
 "json","webp" | % { iwr "https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/dist/dot-moon.$_" -OutFile "$d\dot-moon.$_" }
 ```
 
-Then pick **Dot Moon** in **Settings → Appearance**. If it isn't there, reopen T3 Code. **Add theme** with just the `.json` works too, without the big moon and the stars.
+Then pick **Dot Moon** in **Settings → Appearance**. If it isn't there, reopen T3 Code. **Add theme** with just the `.json` works too, without the moon and the stars.
 
 </details>
 
@@ -174,19 +176,19 @@ app/build.sh 0.1.17
 python3 build.py && cp dist/dot-moon.* ~/.t3/userdata/themes/
 ```
 
-**The moon and the sky.** The scripts in `art/` draw them. They need numpy, scipy and pillow, and these files in `art/`:
+**The ground, the moon and the sky.** The scripts in `art/` draw them. They need Node 22.13 or later, numpy, scipy and pillow, and these files in `art/`:
 
 - [`c_w_5760_h_2880_fit_clip.jpg`](https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_8k.tif?w=5760&h=2880&fit=clip) (moon color)
 - [`h_w_5760_h_2880_fit_clip.jpg`](https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif?w=5760&h=2880&fit=clip) (moon height)
 - [`mw4k.jpg`](https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k_print.jpg) (Milky Way)
 - [`bsc5.gz`](http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz) (stars)
 
-Run `python3 sheet.py` there, then copy `sheet.webp` to `src/moon.webp`.
+Run `python3 sheet.py` there. It writes `src/moon.webp`, and it draws the ground with the cockpit's own code (`app/captains/horizon.ts`), so the two always match. `python3 ground.py` cuts that ground out of NASA's maps again. You only need it to stand somewhere else on the moon.
 
 Two things I learned:
 
 - Leave the font alone. Noto Sans JP at 14px made kanji blurry on Windows at 100% scale.
-- The big moon follows the context in 10 steps, not 100. More steps made every streamed character slower to draw.
+- Night moves over the ground in 10 steps, not 100. More steps made every streamed character slower to draw.
 
 </details>
 

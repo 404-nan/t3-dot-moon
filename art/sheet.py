@@ -1,14 +1,11 @@
-# 1枚の絵にまとめる（全部2倍の細かさ。幅1904）: 上から 月の地平線 470 / メーター用の満月 208 / 本物の空 900
-from t4 import tone
-from t2 import *
-import sky,os
+# src/moon.webp を作る（幅3808）: 上から 地平線（horizon.mjs）・メーター用の満月・本物の空。点は全部2倍の細かさ
+import os,subprocess
+from moon import *
+import sky
 W0,H0,HM,HS=1904,470,208,900
-cache='horizon.npy'
-if os.path.exists(cache): A=np.load(cache)
-else:
-    g,ok,z=scene(W0,H0,1200,952,8,-12,20,0,(-.55,.80,.20),3.0,keep=.9); q=tone(g,ok)
-    P=stipple(np.where(ok,q+.0012,0),62000,14); v=q[np.clip(P[:,1].astype(int),0,H0-1),np.clip(P[:,0].astype(int),0,W0-1)]
-    A=draw(P,.42+.62*v**.5,(W0,H0),2,.36+.64*v**.45); np.save(cache,A)
+sheet=np.full(((H0+HM+HS)*2,W0*2,4),255,'u1'); sheet[...,3]=0
+ground=Image.open('../app/captains/ground.png').convert('RGBA').tobytes()
+sheet[:H0*2]=np.frombuffer(subprocess.run(['node','horizon.mjs',str(W0*2),str(H0*2)],input=ground,stdout=subprocess.PIPE,check=True).stdout,'u1').reshape(H0*2,W0*2,4)
 # メーター用: 104px を4倍で描く。等倍の画面でも点に見えるよう、点は大きめ・少なめ
 S=104; k=4; xs=(np.arange(S*k)+.5)/k-S/2; X,Y=np.meshgrid(xs,-xs)
 ok2,a,nl,fl,z2=shade(X,Y,S/2-1.2,np.deg2rad(4),np.deg2rad(-3),0,(-.25,.25,1),1.2)
@@ -23,6 +20,6 @@ sk=draw(mp,np.full(len(mp),.42),(W0,HS),2,.2+.5*dv)
 r=np.interp(mag,[0,1,2,3,4,5,6.5],[2.5,2.1,1.65,1.2,.85,.6,.42]); al=np.interp(mag,[0,3,4.5,6.5],[1,.95,.7,.3])
 sk=np.maximum(sk,draw(np.c_[x,y],r,(W0,HS),2,al))
 sk*=np.clip((HS*2-np.arange(HS*2))/160,0,1)[:,None]      # 月に近い下の端は、だんだん消す
-sheet=np.zeros(((H0+HM+HS)*2,W0*2),np.float32); sheet[:H0*2]=A; sheet[H0*2:H0*2+S*k,:S*k]=M; sheet[(H0+HM)*2:]=sk
-u=(sheet*255).round().astype('u1'); im=np.dstack([np.full_like(u,255)]*3+[u]); Image.fromarray(im,'RGBA').save('sheet.webp',lossless=True,quality=60,method=3)
-print(sheet.shape,os.path.getsize('sheet.webp'))
+sheet[H0*2:H0*2+S*k,:S*k,3]=(M*255).round(); sheet[(H0+HM)*2:,:,3]=(sk*255).round()
+Image.fromarray(sheet).save('../src/moon.webp',lossless=True,quality=100,method=6)
+print(sheet.shape,os.path.getsize('../src/moon.webp'))

@@ -141,7 +141,7 @@ No tool can read what is left. The top of the cockpit shows it, so ask the user 
 
 Call `t3_theme_read` with `themeId: "dot-moon"` first. It returns the guide, which theme is on, and Dot Moon's JSON.
 
-Every update of Dot Moon writes the theme `dot-moon` anew, so never publish under that id. Take that JSON and change it under a new id such as `dot-moon-rose`, and use another new id for each later change. The big moon and the stars come from a picture next to the theme: in the themes folder, copy `dot-moon.webp` to `<new id>.webp` first, then publish with `t3_theme_set`.
+Every update of Dot Moon writes the theme `dot-moon` anew, so never publish under that id. Take that JSON and change it under a new id such as `dot-moon-rose`, and use another new id for each later change. The moon and the stars come from a picture next to the theme: in the themes folder, copy `dot-moon.webp` to `<new id>.webp` first, then publish with `t3_theme_set`.
 
 ## Where to press
 
