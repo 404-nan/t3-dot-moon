@@ -9,6 +9,7 @@ import {
 import { arrayMove, rectSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import type { EnvironmentId, HostPressureLevel } from "@t3tools/contracts";
 import {
   collectLimitAccounts,
@@ -165,8 +166,8 @@ function Status(props: {
         "relative grid min-h-14 shrink-0 gap-x-8 py-2",
         // Whoever stands beside the menu keeps away from it. More rows stand closer together.
         props.wide
-          ? "grid-cols-3 [&>:nth-child(3)]:pe-10 [&>section:nth-child(n+4)]:min-h-8"
-          : "pe-10 [&>section]:min-h-8",
+          ? "grid-cols-3 [&>section:nth-child(3)]:pe-10 [&>section:nth-child(n+4)]:min-h-8"
+          : "[&>section:first-child]:pe-10 [&>section]:min-h-0 [&>section]:py-1.5",
       )}
     >
       {props.shown.map((key) =>
@@ -295,12 +296,15 @@ function Limits({ now }: { readonly now: number }) {
 
 function Machines() {
   const { environments } = useEnvironments();
-  return environments.map(({ environmentId, label }) => (
+  // A machine that is turned off in the settings stays "available".
+  const wanted = environments.filter(({ connection }) => connection.phase !== "available");
+  return wanted.map(({ environmentId, label, connection }) => (
     <Machine
       key={environmentId}
       environmentId={environmentId}
       name={label}
-      alone={environments.length === 1}
+      phase={connection.phase}
+      alone={wanted.length === 1}
     />
   ));
 }
@@ -311,16 +315,22 @@ const toneOf = (level: HostPressureLevel | undefined): Tone =>
 function Machine(props: {
   readonly environmentId: EnvironmentId;
   readonly name: string;
+  readonly phase: EnvironmentConnectionPhase;
   /** Nobody has to tell a machine from itself, so its name stays away. */
   readonly alone: boolean;
 }) {
-  const { environmentId, name, alone } = props;
+  const { environmentId, name, phase, alone } = props;
   const gt = useGT();
   const result = useAtomValue(serverEnvironment.liveHostResources({ environmentId, input: {} }));
   const pressure = useAtomValue(environmentHostPressureAtom, (all) => all.get(environmentId));
-  const load = result._tag === "Success" ? result.value : null;
+  const connected = phase === "connected";
+  // The query keeps its last answer while the machine is away, and briefly after it is back.
+  const sample = result._tag === "Success" ? result.value : null;
+  const [stale, setStale] = useState<typeof sample>(null);
+  if (!connected && sample !== null && sample !== stale) setStale(sample);
+  const load = connected && sample !== stale ? sample : null;
   const storage = load && summarizeHostStorage(load);
-  if (load === null && result._tag !== "Initial")
+  if (connected ? result._tag === "Failure" : phase !== "connecting")
     return (
       <Group name={name}>
         <p data-quiet className="text-muted-foreground text-xs">
