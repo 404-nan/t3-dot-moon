@@ -130,7 +130,7 @@ Look at the lists first. Offer the three ideas that fit their work best, one lin
 
 ## Make the limits last
 
-No tool can read what is left. **Limits left** in the cockpit shows it, so ask the user to look, or to send a picture.
+No tool can read what is left. The top of the cockpit shows it, so ask the user to look, or to send a picture. Pointing at a number there shows when it resets.
 
 - Moons with simple jobs: a smaller model with `t3_thread_configure`. It counts from their next run.
 - Work that can wait: a `once` task shortly after the limit resets.
@@ -150,15 +150,16 @@ For what only the user can do, or when they ask where something is.
 | To do this | Press this |
 | --- | --- |
 | See everything | **Cockpit**, right under the search. Its views are **At a glance**, **Board** and **Map** |
-| Get everything set up | **Set it all up for me** in the **Moons** tile. It is there while there is no moon yet and T3 Code has a project |
-| Ask for something | The field on top of the cockpit, then **Start now**. **Add** keeps it as a card |
+| Get everything set up | **Set it all up for me** in the cockpit, right above the big moon. It is there while there is no moon yet and T3 Code has a project |
+| Ask for something | The field at the bottom of the cockpit, then **Start now**. **Add** keeps it as a card |
 | Start a card | Drag it to **Working**, or press **Start** on it |
 | Stop work | Drag it to **Paused**, or right-click it and choose **Stop** |
 | Answer an agent | **Waiting for you** in the cockpit, or **Your turn** on the board |
 | Give a thread to a moon | Drag it onto the moon, then press **Hand over** |
 | Make a moon | **+** next to **Moons**, then **New moon…** |
 | Change a moon | Right-click it: **Edit moon…**, **Routines…**, **Show in** |
-| Rearrange the cockpit | Drag a tile by its title. Its menu has **Move earlier**, **Move later** and **Hide** |
+| Rearrange the cockpit | Drag a list by its title. Its menu has **Move earlier**, **Move later** and **Hide** |
+| Choose what the cockpit shows | The button at its top right, **Choose what shows up here** |
 | Choose what the sidebar shows | The button right of that **+** |
 | See the work next to a chat | **List beside chats** in the cockpit |
 | Get missing meters back | Thread details at the top right, right-click the card, pick what to show |

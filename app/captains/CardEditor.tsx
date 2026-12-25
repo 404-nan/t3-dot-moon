@@ -128,65 +128,97 @@ function Editor(props: {
     void save(event.metaKey || event.ctrlKey);
   };
 
-  // In one row with the field, the buttons are as tall as the field.
-  const size = onClose ? "compact" : "default";
-  return (
-    <div
+  const bar = onClose === undefined;
+  const field = (
+    <Textarea
+      unstyled={bar}
+      autoFocus={!bar || !!props.text}
+      aria-label={gt`What to do`}
+      placeholder={gt`What should get done?`}
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      onKeyDown={onKeyDown}
+      rows={bar ? 1 : 3}
       className={cn(
-        CARD,
-        "flex flex-col gap-2 border-foreground/30 p-2",
-        !onClose && "md:flex-row md:items-end",
+        "flex [&_textarea]:resize-none",
+        bar ? "max-h-32 text-base sm:text-sm" : "max-h-60",
       )}
-    >
-      <Textarea
-        autoFocus={onClose !== undefined || !!props.text}
-        aria-label={gt`What to do`}
-        placeholder={gt`What should get done?`}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={onKeyDown}
-        rows={onClose ? 3 : 1}
-        className={cn("max-h-60", !onClose && "md:flex-1")}
-      />
-      <Select value={to.id} onValueChange={(next) => next && props.onPick(next)}>
-        <SelectTrigger
-          aria-label={gt`Who does it`}
-          className={cn("w-full min-w-0", !onClose && "md:w-52")}
-        >
-          <SelectValue>
-            <Name of={to} />
-          </SelectValue>
-        </SelectTrigger>
-        <SelectPopup>
-          {[
-            { label: gt`Moons`, all: props.captains },
-            { label: gt`New thread in`, all: props.projects },
-          ].map(({ label, all }) =>
-            all.length === 0 ? null : (
-              <SelectGroup key={label}>
-                <SelectGroupLabel>{label}</SelectGroupLabel>
-                {all.map((one) => (
-                  <SelectItem key={one.id} value={one.id}>
-                    <Name of={one} />
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ),
-          )}
-        </SelectPopup>
-      </Select>
+    />
+  );
+  const who = (
+    <Select value={to.id} onValueChange={(next) => next && props.onPick(next)}>
+      <SelectTrigger
+        variant={bar ? "ghost" : "default"}
+        aria-label={gt`Who does it`}
+        className={cn("min-w-0", bar ? "max-w-60 rounded-full" : "w-full")}
+      >
+        <SelectValue>
+          <Name of={to} />
+        </SelectValue>
+      </SelectTrigger>
+      <SelectPopup>
+        {[
+          { label: gt`Moons`, all: props.captains },
+          { label: gt`New thread in`, all: props.projects },
+        ].map(({ label, all }) =>
+          all.length === 0 ? null : (
+            <SelectGroup key={label}>
+              <SelectGroupLabel>{label}</SelectGroupLabel>
+              {all.map((one) => (
+                <SelectItem key={one.id} value={one.id}>
+                  <Name of={one} />
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          ),
+        )}
+      </SelectPopup>
+    </Select>
+  );
+
+  if (bar)
+    return (
+      <div className="flex flex-col gap-2 rounded-[1.25rem] border border-foreground/10 bg-card p-2 pt-2.5 text-card-foreground has-[textarea:focus-visible]:border-foreground/30">
+        {field}
+        <div className="flex items-center gap-1.5">
+          {who}
+          <Button
+            variant="ghost-muted"
+            className="ms-auto rounded-full"
+            disabled={!ready}
+            onClick={() => void save(false)}
+          >
+            <T>Add</T>
+          </Button>
+          <Button
+            className="rounded-full before:rounded-full"
+            disabled={!ready}
+            onClick={() => void save(true)}
+          >
+            <T>Start now</T>
+          </Button>
+        </div>
+      </div>
+    );
+  return (
+    <div className={cn(CARD, "flex flex-col gap-2 border-foreground/30 p-2")}>
+      {field}
+      {who}
       <div className="flex items-center gap-1.5">
-        <Button size={size} disabled={!ready} onClick={() => void save(false)}>
+        <Button size="compact" disabled={!ready} onClick={() => void save(false)}>
           {card ? gt`Save` : gt`Add`}
         </Button>
-        <Button size={size} variant="outline" disabled={!ready} onClick={() => void save(true)}>
+        <Button
+          size="compact"
+          variant="outline"
+          disabled={!ready}
+          onClick={() => void save(true)}
+        >
           <T>Start now</T>
         </Button>
-        {onClose ? (
-          <Button size="compact" variant="ghost" className="ms-auto" onClick={onClose}>
-            <T>Close</T>
-          </Button>
-        ) : null}
+        <Button size="compact" variant="ghost" className="ms-auto" onClick={onClose}>
+          <T>Close</T>
+        </Button>
       </div>
     </div>
   );

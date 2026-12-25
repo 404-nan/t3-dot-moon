@@ -54,7 +54,7 @@ export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
 }
 
 /** What a captain last said and last did. Thread rows carry neither, so this loads the thread. */
-export function useLatest(thread: Thread): { words: string | null; doing: string | null } {
+export function useLatest(thread: Thread) {
   const m = useMessages();
   const items = useThreadVisibleTurnItems(scopeThreadRef(thread.environmentId, thread.id));
   const said = items.findLast(
@@ -62,6 +62,7 @@ export function useLatest(thread: Thread): { words: string | null; doing: string
   );
   const last = items.at(-1);
   return {
+    loaded: items.length > 0,
     words: said?.item.type === "assistant_message" ? previewText(said.item.text) || null : null,
     doing: last ? doingNow(last.item, m) : null,
   };

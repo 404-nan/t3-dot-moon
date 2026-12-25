@@ -1,5 +1,9 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import type {
+  EnvironmentProject,
+  EnvironmentThreadShell,
+} from "@t3tools/client-runtime/state/models";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { getLocale, msg, T, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, Maximize2Icon, XIcon } from "lucide-react";
@@ -12,6 +16,7 @@ import { cn } from "~/lib/utils";
 import { useProjects, useQuietThreadShells } from "../../state/entities";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
+import { ProjectFavicon } from "../ProjectFavicon";
 import { useLastVisited, useOnMap } from "./CaptainSidebar";
 import {
   activityOf,
@@ -165,27 +170,103 @@ export function useWork() {
 export const captainOf = (captains: ReadonlyArray<Captain>, routine: Routine): Captain | null =>
   captains.find(({ thread }) => routinesOf([routine], thread).length > 0) ?? null;
 
+/** One line about a piece of work, and what a click on it opens. */
+export interface WorkRow {
+  readonly key: string;
+  readonly captain: Captain | null;
+  readonly project: EnvironmentProject | undefined;
+  readonly title: string;
+  readonly time: ReactNode;
+  readonly onClick: () => void;
+}
+
+export function useWorkRows({ now, threads, projects, board, open }: ReturnType<typeof useWork>) {
+  const navigate = useNavigate();
+  const projectOf = (environmentId: EnvironmentId, projectId: ProjectId) =>
+    projects.find((one) => one.environmentId === environmentId && one.id === projectId);
+  return {
+    ofThread: ({ thread, captain }: WorkItem): WorkRow => ({
+      key: threadKeyOf(thread),
+      captain,
+      project: projectOf(thread.environmentId, thread.projectId),
+      title: thread.title,
+      time: <RelativeTimeLabel timestamp={activityOf(thread)} />,
+      onClick: () => open(thread),
+    }),
+    ofRun: (entry: ReturnType<typeof useWork>["planned"][number]): WorkRow => {
+      const thread = postsToThread(entry.task)
+        ? threads.find(
+            (t) => t.environmentId === entry.environmentId && t.id === entry.task.threadId,
+          )
+        : undefined;
+      return {
+        key: entry.task.id,
+        captain: captainOf(board.captains, entry),
+        project: projectOf(entry.environmentId, entry.task.projectId),
+        title: entry.task.title,
+        time: new Intl.DateTimeFormat(getLocale(), {
+          ...(dayStart(entry.at) === dayStart(now) ? {} : { weekday: "short" }),
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(entry.at),
+        onClick: () =>
+          thread
+            ? open(thread)
+            : void navigate({
+                to: "/settings/scheduled-tasks",
+                search: { environmentId: entry.environmentId, taskId: entry.task.id },
+              }),
+      };
+    },
+    ofCard: (entry: Routine): WorkRow => ({
+      key: entry.task.id,
+      captain: captainOf(board.captains, entry),
+      project: projectOf(entry.environmentId, entry.task.projectId),
+      title: entry.task.title,
+      time: null,
+      onClick: () => {
+        showView("board");
+        void navigate({ to: "/map" });
+      },
+    }),
+  };
+}
+
+/** Whose work a row is: a captain's face, or the icon of the project. */
+export function RowIcon(props: { readonly row: WorkRow; readonly className: string }) {
+  const { captain, project } = props.row;
+  return (
+    <span
+      aria-hidden
+      className={cn("flex shrink-0 items-center justify-center", props.className)}
+    >
+      {captain ? (
+        <PixelAvatar look={captain.look} className="size-full" />
+      ) : project ? (
+        <ProjectFavicon project={project} className="size-3/4" />
+      ) : null}
+    </span>
+  );
+}
+
 export function WorkLists(props: {
   readonly work: ReturnType<typeof useWork>;
   readonly lists?: ReadonlyArray<ListKey>;
   /** Only beside the sidebar's captains, where one can take a thread. */
   readonly draggable?: boolean;
 }) {
-  const { now, threads, board, cards, planned, open } = props.work;
+  const { board, cards, planned } = props.work;
   const gt = useGT();
   const m = useMessages();
-  const navigate = useNavigate();
+  const { ofThread, ofRun, ofCard } = useWorkRows(props.work);
   const [more, setMore] = useState<ReadonlyArray<ListKey>>([]);
 
-  const row = (input: {
-    key: string;
-    captain: Captain | null;
-    title: string;
-    time: ReactNode;
-    urgent?: boolean;
-    onClick: () => void;
-    onPointerDown?: ((event: PointerEvent) => void) | undefined;
-  }) => (
+  const row = (
+    input: WorkRow & {
+      readonly urgent?: boolean;
+      readonly onPointerDown?: ((event: PointerEvent) => void) | undefined;
+    },
+  ) => (
     <li key={input.key}>
       <button
         type="button"
@@ -197,18 +278,7 @@ export function WorkLists(props: {
           input.urgent && "bg-warning/10",
         )}
       >
-        {input.captain ? (
-          <PixelAvatar look={input.captain.look} className="size-5 shrink-0" />
-        ) : (
-          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">
-            <span
-              className={cn(
-                "size-1.5 rounded-full",
-                input.urgent ? "bg-warning" : "bg-sidebar-muted-foreground",
-              )}
-            />
-          </span>
-        )}
+        <RowIcon row={input} className="size-5" />
         <span className="min-w-0 flex-1 truncate" dir="auto">
           {input.title}
         </span>
@@ -216,69 +286,32 @@ export function WorkLists(props: {
       </button>
     </li>
   );
-  const work = (key: WorkColumn) => ({ thread, captain }: WorkItem) =>
-    row({
-      key: threadKeyOf(thread),
-      captain,
-      title: thread.title,
-      urgent: key === "attention",
-      time: <RelativeTimeLabel timestamp={activityOf(thread)} />,
-      onClick: () => open(thread),
+  const threadRow = (item: WorkItem, urgent: boolean) => {
+    const { thread } = item;
+    const key = threadKeyOf(thread);
+    return row({
+      ...ofThread(item),
+      urgent,
       // A captain can't join a crew.
       onPointerDown:
-        !props.draggable || board.captains.some(({ key }) => key === threadKeyOf(thread))
+        !props.draggable || board.captains.some((captain) => captain.key === key)
           ? undefined
           : (event) =>
               startSidebarDrag(event.nativeEvent, {
                 item: () => ({ kind: "threads", threads: [thread] }),
-                keys: () => [threadKeyOf(thread)],
+                keys: () => [key],
               }),
     });
-  const run = (entry: (typeof planned)[number]) => {
-    const thread = postsToThread(entry.task)
-      ? threads.find(
-          (t) => t.environmentId === entry.environmentId && t.id === entry.task.threadId,
-        )
-      : undefined;
-    return row({
-      key: entry.task.id,
-      captain: captainOf(board.captains, entry),
-      title: entry.task.title,
-      time: new Intl.DateTimeFormat(getLocale(), {
-        ...(dayStart(entry.at) === dayStart(now) ? {} : { weekday: "short" }),
-        hour: "numeric",
-        minute: "2-digit",
-      }).format(entry.at),
-      onClick: () =>
-        thread
-          ? open(thread)
-          : void navigate({
-              to: "/settings/scheduled-tasks",
-              search: { environmentId: entry.environmentId, taskId: entry.task.id },
-            }),
-    });
   };
-
-  const card = (entry: Routine) =>
-    row({
-      key: entry.task.id,
-      captain: captainOf(board.captains, entry),
-      title: entry.task.title,
-      time: null,
-      onClick: () => {
-        showView("board");
-        void navigate({ to: "/map" });
-      },
-    });
 
   return (props.lists ?? ALL_LISTS).map((key) => {
     const { label, max } = LISTS[key];
     const rows =
       key === "planned"
-        ? planned.map(run)
+        ? planned.map((entry) => row(ofRun(entry)))
         : key === "cards"
-          ? cards.map(card)
-          : board[key].map(work(key));
+          ? cards.map((entry) => row(ofCard(entry)))
+          : board[key].map((item) => threadRow(item, key === "attention"));
     if (rows.length === 0) return null;
     const all = more.includes(key);
     const toggle = {
