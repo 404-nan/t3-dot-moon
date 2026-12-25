@@ -11,7 +11,9 @@ at=lambda n:f'[style*="max({n}%"]'
 css=css.replace('__DOTO__',b64).replace('__METER__',meter).replace('__LATE__',','.join(at(n) for n in range(51,101)))
 ctx='[data-thread-details-block-id="context"]'
 css+='\n/* 使った割合を数字で受け取る。背景は10段階（100行にすると、字が1つ増えるたびの計算が3倍重くなる） */\n'+''.join(f'[data-slot="tooltip-trigger"]:has(>span>{at(n)}){{--used:{n}}}\n' for n in range(1,101))
-css+=''.join(f'[data-workspace-area="conversation"]:has(~[data-workspace-area="details"] {ctx} :is({",".join(at(n) for n in range(max(d,1),d+10+(d==90)))}))::before{{--used:{d+5}}}\n' for d in range(0,100,10))
+css+=''.join(f'[data-workspace-area="conversation"]:has(~[data-workspace-area="details"] {ctx} :is({",".join(at(n) for n in range(max(d,1),d+10+(d==90)))}))~[data-chat-composer-overlay]::after{{--used:{d+5}}}\n' for d in range(0,100,10))
+# 絵の1点を、画面の点のちょうど何個分かに合わせる（合わないと、点の並びに縞が出る）
+css+=':root{--dot:2px}\n'+''.join(f'@media (min-resolution:{z-.01:.3f}dppx) and (max-resolution:{z+.01:.3f}dppx){{:root{{--dot:{int(2*z+.5)/z:.4f}px}}}}\n' for z in (.67,.75,.8,.9,1.1,1.2,1.25,1.3333,1.4,1.65,1.75,1.875,2.2,2.25,2.625,2.75))
 css=re.sub(r'\n +',' ',css)
 def mix(a,b,p):
     A,B=(bytes.fromhex(x[1:]) for x in (a,b)); return '#'+''.join(f'{round(x+(y-x)*p):02x}' for x,y in zip(A,B))

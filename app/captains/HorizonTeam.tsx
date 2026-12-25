@@ -101,7 +101,7 @@ function Scene(props: {
     .filter((standing) => kept.includes(standing))
     .map((standing, index) => ({ ...standing, angle: angles[index]! }));
   const lights = shown.flatMap(({ state, captain, angle }): HorizonLight[] =>
-    state === "idle" ? [] : [{ key: captain.key, angle, amber: state !== "working" }],
+    state === "idle" ? [] : [{ key: captain.key, angle, amber: state !== "working", gap }],
   );
   const spot = (angle: number) => {
     const { x, y } = standAt(shape, angle);

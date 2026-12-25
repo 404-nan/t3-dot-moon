@@ -4,23 +4,36 @@
 @font-face{font-family:Doto;font-weight:900;src:url(data:font/woff2;base64,__DOTO__) format("woff2")}
 @property --used{syntax:"<integer>";inherits:true;initial-value:0}
 
-/* ===== 背景: 地平線の月と、本物の空 =====  --h=月の高さ --ax=月の一番高い所の x --mx=絵の置き場 */
-[data-workspace-area="conversation"]{isolation:isolate;background:rgb(var(--sky))!important;--h:470px;--ax:calc(100% - 280px);--mx:right -672px;--column:linear-gradient(#000,#000);--clear:var(--column)}
-[data-workspace-area="conversation"]::before,[data-workspace-area="conversation"]::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:rgb(var(--ink))}
-[data-workspace-area="conversation"]::before{opacity:.86;inset:auto 0 0;height:var(--h);transition:--used 1.6s cubic-bezier(.2,.7,.2,1);
- --edge:calc(1200px - 436px*(100 - var(--used))/100);--lit:radial-gradient(circle at var(--ax) 1208px,rgb(0 0 0/.1) calc(var(--edge) - 70px),#000 calc(var(--edge) + 34px));
- -webkit-mask:var(--theme-background-image,linear-gradient(#0000,#0000)) var(--mx) top 0/1904px auto no-repeat,var(--lit),var(--column);
- mask:var(--theme-background-image,linear-gradient(#0000,#0000)) var(--mx) top 0/1904px auto no-repeat,var(--lit),var(--column);
+/* ===== 背景: 本物の空と、入力欄の向こうの地平線 =====
+   --dot=絵の1点の大きさ（画面の点とずれないよう build.py が倍率ごとに決める） --h=地平線の高さ（下から） --line=同じ物を外箱の上から --mid=入力欄が真ん中からずれた分 */
+[data-workspace-area="conversation"],[data-chat-composer-overlay]{--sheet:var(--theme-background-image,linear-gradient(#0000,#0000));--mid:calc((var(--chat-lane-inset-start,0px) - var(--chat-lane-inset-end,0px))/2);--h:140px}
+[data-workspace-area="conversation"]{isolation:isolate;background:rgb(var(--sky))!important;
+ --clear:linear-gradient(to right,#000 calc(50% + var(--mid) - 440px),transparent calc(50% + var(--mid) - 376px),transparent calc(50% + var(--mid) + 376px),#000 calc(50% + var(--mid) + 440px))}
+[data-workspace-area="conversation"]::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:rgb(var(--ink));opacity:.8;inset:auto 0 calc(var(--h) - 12px);height:900px;
+ -webkit-mask:var(--sheet) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);mask:var(--sheet) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);
  -webkit-mask-composite:source-in;mask-composite:intersect}
-[data-workspace-area="conversation"]::after{opacity:.8;inset:auto 0 calc(var(--h) - 12px);height:900px;
- -webkit-mask:var(--theme-background-image,linear-gradient(#0000,#0000)) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);mask:var(--theme-background-image,linear-gradient(#0000,#0000)) 50% 100%/max(1904px,100%) auto no-repeat,var(--clear);
- -webkit-mask-composite:source-in;mask-composite:intersect}
-/* 新しい会話: 月は真ん中から昇り、入力欄の下に一覧がある分だけ低くなる */
-[data-workspace-area="conversation"]:not(:has([data-timeline-row-kind])){--h:clamp(0px,50% - 88px,470px);--ax:50%;--mx:left calc(50% - 0px);--clear:radial-gradient(ellipse 440px 130px at 50% calc(100% - 185px),transparent 45%,#000)}
-[data-workspace-area="conversation"]:has(~* [data-home-board]){--h:clamp(0px,50% - 190px,470px);--clear:radial-gradient(ellipse 500px 260px at 50% calc(100% - 180px),transparent 62%,#000)}
-[data-workspace-area="conversation"]:has(~* [data-home-board]>:nth-child(3)){--h:clamp(0px,50% - 262px,470px);--clear:radial-gradient(ellipse 500px 300px at 50% calc(100% - 210px),transparent 62%,#000)}
-/* 会話がある時は、文章の列の後ろだけ暗くして読みやすくする */
-[data-workspace-area="conversation"]:has([data-timeline-row-kind]){--column:linear-gradient(to right,#000 calc(50% - 480px),rgb(0 0 0/.035) calc(50% - 372px),rgb(0 0 0/.035) calc(50% + 372px),#000 calc(50% + 480px));--clear:linear-gradient(to right,#000 calc(50% - 440px),transparent calc(50% - 376px),transparent calc(50% + 376px),#000 calc(50% + 440px))}
+/* 文章は、空の色の円盤の向こうへ沈む。縁の手前で消し、地平線の粒と字を重ねない */
+[data-chat-composer-overlay]{--line:56px;--ground:-144;--white:1038;--amber:690}
+.dark [data-chat-composer-overlay]{--ground:1224;--white:1734;--amber:1386}
+[data-chat-composer-overlay].bottom-0{padding-top:calc(var(--line) + 16px);background:radial-gradient(circle calc(1200*var(--dot) + 40px) at calc(50% + var(--mid)) calc(var(--line) + 1200*var(--dot)),rgb(var(--sky)) calc(100% - 38px),rgb(var(--sky)/.82) calc(100% - 26px),rgb(var(--sky)/.34) calc(100% - 12px),transparent)}
+[data-chat-composer-overlay]::after,[data-chat-composer-overlay]>.chat-composer-lane::before,[data-chat-composer-overlay]>.chat-composer-lane::after{content:"";position:absolute;pointer-events:none;image-rendering:pixelated;background:var(--sheet) no-repeat;background-size:calc(3808*var(--dot)) auto}
+/* 地面: コンテキストを使うほど、右から夜になる */
+[data-chat-composer-overlay]::after{z-index:-1;inset:calc(var(--line) - 4*var(--dot)) 0 0;background-position:calc(50% + var(--mid) + var(--ground)*var(--dot)) 0;transition:--used 1.6s cubic-bezier(.2,.7,.2,1);
+ clip-path:inset(0 calc(50% - var(--mid) - 680*var(--dot)) 0 calc(50% + var(--mid) - 680*var(--dot)));
+ --night:calc(112% - var(--used)*1.2%);-webkit-mask:linear-gradient(100deg,#000 calc(var(--night) - 12%),rgb(0 0 0/.16) var(--night));mask:linear-gradient(100deg,#000 calc(var(--night) - 12%),rgb(0 0 0/.16) var(--night))}
+/* 光: 作業中（--work）は白、あなたの番（--turn）は琥珀で、琥珀が勝つ。
+   作業中の印は1つでは足りない: 字を打つと「止める」が「送る」に変わり、上へ巻くと「作業中」の行が画面から外れる */
+[data-chat-composer-overlay]:has(button[class*="bg-destructive/90"].rounded-full,button[type="submit"][aria-busy="true"],button[type="submit"]>:is(.lucide-corner-up-right,.lucide-list-plus)),[data-workspace-area="conversation"]:has([data-timeline-row-kind="working"])~[data-chat-composer-overlay]{--work:1}
+[data-chat-composer-overlay]:has([data-pending-user-input-toggle]),[data-workspace-area="conversation"]:has(.bg-card[data-v2-item-type$="_request"])~[data-chat-composer-overlay]{--turn:1}
+[data-chat-composer-overlay]>.chat-composer-lane::before,[data-chat-composer-overlay]>.chat-composer-lane::after{--on:calc(var(--work,0)*(1 - var(--turn,0)));opacity:var(--on);transition:opacity 1.2s calc(.4s*(1 - var(--on)));inset:calc(var(--line) - 95*var(--dot)) 0 0;background-position:calc(50% + var(--mid) + var(--white)*var(--dot)) calc(-208*var(--dot));
+ clip-path:inset(0 calc(50% - var(--mid) - 170*var(--dot)) max(0px,100% - 245*var(--dot)) calc(50% + var(--mid) - 170*var(--dot)))}
+[data-chat-composer-overlay]>.chat-composer-lane::after{--on:var(--turn,0);background-position-x:calc(50% + var(--mid) + var(--amber)*var(--dot))}
+/* 新しい会話: 地平線は入力欄の下。一覧がある分だけ低くなる */
+[data-chat-composer-overlay].inset-0{--line:calc(100% - var(--h))}
+:is([data-workspace-area="conversation"]:has(~.inset-0[data-chat-composer-overlay]),[data-chat-composer-overlay].inset-0){--h:clamp(0px,50% - 88px,470px);--clear:radial-gradient(ellipse 440px 130px at 50% calc(100% - 185px),transparent 45%,#000)}
+:is([data-workspace-area="conversation"]:has(~* [data-home-board]),[data-chat-composer-overlay].inset-0:has([data-home-board])){--h:clamp(0px,50% - 190px,470px);--clear:radial-gradient(ellipse 520px 260px at 50% calc(100% - 180px),transparent 74%,#000)}
+:is([data-workspace-area="conversation"]:has(~* [data-home-board]>:nth-child(3)),[data-chat-composer-overlay].inset-0:has([data-home-board]>:nth-child(3))){--h:clamp(0px,50% - 262px,470px);--clear:radial-gradient(ellipse 520px 300px at 50% calc(100% - 210px),transparent 74%,#000)}
+@media (max-width:639px){[data-chat-composer-overlay]{--line:26px}}
 
 /* AI の返事: 字を大きく、行と段落を離し、太字だけを白くする。日本語は言葉の途中で折り返さない */
 [data-message-role="assistant"] div.chat-markdown{font-size:16px;line-height:1.85;color:rgb(var(--ink)/.86)}
@@ -89,7 +102,7 @@ svg.lucide-circle-dashed>:nth-child(2){opacity:.86}svg.lucide-circle-dashed>:nth
 
 /* ===== 入力欄 ===== */
 [data-slot="composer-context-strip"]{background:none!important;backdrop-filter:none!important}
-[data-slot="composer-host"]{background:rgb(var(--panel)/.94)!important;border-color:rgb(var(--ink)/.13)!important;box-shadow:0 16px 44px rgb(0 0 0/var(--lift))!important}
+[data-slot="composer-host"]{background:rgb(var(--panel))!important;border-color:rgb(var(--ink)/.13)!important;box-shadow:0 16px 44px rgb(0 0 0/var(--lift))!important}
 [data-slot="composer-host"]:focus-within{border-color:rgb(var(--ink)/.34)!important}
 button[class*="bg-destructive/90"].rounded-full{background:rgb(var(--ink)/.1)!important;color:rgb(var(--ink))!important;box-shadow:inset 0 0 0 1px rgb(var(--ink)/.22)!important}
 [data-user-message-bubble]{border:1px solid rgb(var(--ink)/.07)}
@@ -125,4 +138,4 @@ div:has(>[data-model-picker-content]){flex-direction:column!important;height:aut
 
 ::selection{background:rgb(var(--ink));color:rgb(var(--sky))}
 ::-webkit-scrollbar-thumb{background:rgb(var(--ink)/.17);border-radius:8px}
-@media (prefers-reduced-motion:reduce){svg.lucide-circle-dashed{animation:none}[data-workspace-area="conversation"]::before,[data-thread-details-card] *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){svg.lucide-circle-dashed{animation:none}[data-chat-composer-overlay]::after,[data-chat-composer-overlay]>.chat-composer-lane::before,[data-chat-composer-overlay]>.chat-composer-lane::after,[data-thread-details-card] *{transition:none!important}}

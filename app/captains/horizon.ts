@@ -18,6 +18,8 @@ export interface HorizonLight {
   /** How far around the moon it stands, in radians. The highest point is 0. */
   readonly angle: number;
   readonly amber: boolean;
+  /** How far away the next one stands. Lights that stand close together are smaller. */
+  readonly gap: number;
 }
 
 export interface HorizonColors {
@@ -88,6 +90,8 @@ const RELIEF = 2.2;
 const SUN: Rgb = [0.86, 0.5, -0.1];
 /** The lamp hangs this far above the ground. */
 const LAMP = 5;
+/** A light has its full size when the next one stands this far away. */
+const ROOMY = 140;
 /** Below this, a light adds nothing anyone can see. */
 const FAINT = 0.012;
 
@@ -217,7 +221,7 @@ export class Horizon {
   /** New lights come up slowly, and those that are gone go down. With `now` they jump there. */
   setLights(lights: ReadonlyArray<HorizonLight>, now = false) {
     const same = (a: HorizonLight, b: HorizonLight) =>
-      a.key === b.key && a.angle === b.angle && a.amber === b.amber;
+      a.key === b.key && a.angle === b.angle && a.amber === b.amber && a.gap === b.gap;
     for (const glow of this.glows) {
       glow.target = lights.some((light) => same(light, glow.light)) ? 1 : 0;
       if (now) glow.power = glow.target;
@@ -229,13 +233,14 @@ export class Horizon {
     if (now) this.glows = this.glows.filter(({ target }) => target > 0);
   }
 
-  private shine({ angle, amber }: HorizonLight) {
+  private shine({ angle, amber, gap }: HorizonLight) {
     const { dot, columns, rows, normals, height } = this;
     const { radius } = this.shape;
     const centerX = this.shape.width / 2;
     const centerY = this.shape.top + radius;
-    const lampX = Math.sin(angle) * (radius + LAMP);
-    const lampY = Math.cos(angle) * (radius + LAMP);
+    const size = Math.min(1, gap / ROOMY);
+    const lampX = Math.sin(angle) * (radius + LAMP * size);
+    const lampY = Math.cos(angle) * (radius + LAMP * size);
     const foot = standAt(this.shape, angle);
     const power = amber ? 0.85 : 1;
     const dots: number[] = [];
@@ -249,7 +254,7 @@ export class Horizon {
       for (let column = left; column < right; column++) {
         const dx = (column + 0.5) * dot - centerX;
         const distance = Math.hypot(dx, dy);
-        const above = distance - radius;
+        const above = (distance - radius) / size;
         const index = row * columns + column;
         let light = 0;
         if (above < 0) {
@@ -263,10 +268,10 @@ export class Horizon {
               normals[index * 3 + 2]! * toZ) /
             away;
           if (facing > 0) {
-            light = (1.5 * facing * (0.35 + 1.1 * height[index]!)) / (1 + (away / 130) ** 2);
+            light = (1.5 * facing * (0.35 + 1.1 * height[index]!)) / (1 + (away / size / 130) ** 2);
           }
         }
-        const side = Math.abs(radius * (Math.atan2(dx, dy) - angle));
+        const side = Math.abs(radius * (Math.atan2(dx, dy) - angle)) / size;
         const far = Math.hypot(side * 0.8, above);
         // A ball of light on the ground, a haze around it, and a streak along the rim.
         const thick = 1.1 + 6 * Math.exp(-side / 38);
