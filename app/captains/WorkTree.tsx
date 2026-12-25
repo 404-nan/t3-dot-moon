@@ -15,7 +15,7 @@ import {
   type WorkBranch,
   workTree,
 } from "./captains.logic";
-import { useFlows } from "./Crew";
+import { Silent, useFlows } from "./Crew";
 import { tasksOf } from "./crew.logic";
 import { PixelAvatar } from "./PixelAvatar";
 import { CARD, CardEnd, FlowCard, WorkCard } from "./WorkCard";
@@ -207,6 +207,7 @@ function ThreadCard(props: {
   const { work, thread, captain, presence } = props;
   const gt = useGT();
   const attention = presence === "attention";
+  const silent = work.silent.get(threadKeyOf(thread));
   // Work that stands still is one line.
   const full = captain !== undefined || presence !== "idle";
   const time = <RelativeTimeLabel timestamp={activityOf(thread)} />;
@@ -257,7 +258,9 @@ function ThreadCard(props: {
         <CardEnd
           words={presence === "idle" ? null : <LastWords thread={thread} />}
           note={
-            attention
+            silent ? (
+              <Silent since={silent} now={work.now} />
+            ) : attention
               ? gt`Your turn`
               : captain
                 ? formatModelSlugName(thread.modelSelection.model)

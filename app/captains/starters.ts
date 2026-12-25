@@ -11,6 +11,8 @@ export interface Starter {
   readonly role: string;
   readonly look: CaptainLook;
   readonly job: string;
+  /** It only passes work on. Left out, it reads what its crew answers. */
+  readonly direct?: boolean;
   /** Its job is about one project, so the dialog asks for one. */
   readonly needsProject: boolean;
   readonly routine: RoutineDraft | null;
@@ -22,9 +24,10 @@ export const startersIn = (m: MessageResolver = mSource): ReadonlyArray<Starter>
     name: m(msg("chief")),
     role: m(msg("Runs the other moons")),
     look: { name: "compass", color: "indigo" },
+    direct: true,
     job: m(
       msg(
-        "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.",
+        "Be my one point of contact, and always be free to talk. When I ask for something, pass it on at once: to the moon whose job it is, or else to a new thread. When I ask for several things, pass them all on at the same time. Never do the work yourself.",
       ),
     ),
     needsProject: false,

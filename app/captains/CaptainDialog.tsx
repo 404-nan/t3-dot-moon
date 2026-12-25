@@ -38,6 +38,7 @@ import {
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import { cn } from "~/lib/utils";
 import { captainDefaultModel } from "./defaultModel";
@@ -151,6 +152,7 @@ export function CaptainDialog(props: {
   const [name, setName] = useState((captain?.thread ?? promoted)?.title ?? "");
   const [role, setRole] = useState(captain?.role ?? "");
   const [job, setJob] = useState("");
+  const [direct, setDirect] = useState(captain?.direct ?? false);
   const [look, setLook] = useState<CaptainLook>(() => captain?.look ?? randomLook());
   const [routine, setRoutine] = useState<RoutineDraft | null>(null);
   const labelOf = useScheduleLabel();
@@ -201,6 +203,7 @@ export function CaptainDialog(props: {
   const startFrom = (starter: Starter) => {
     setName(starter.name);
     setRole(starter.role);
+    setDirect(starter.direct ?? false);
     setLook(starter.look);
     setJob(starter.job);
     setRoutine(starter.routine);
@@ -222,6 +225,7 @@ export function CaptainDialog(props: {
     const traits = {
       name: cleanName,
       role: role.trim(),
+      direct,
       look,
       tile: place === PLACE_TILE,
       section: place.startsWith(IN_SECTION) ? place.slice(IN_SECTION.length) : null,
@@ -508,6 +512,25 @@ export function CaptainDialog(props: {
                   </SelectPopup>
                 </Select>
               </Field>
+              <div className="flex items-start gap-3">
+                <div className="grid min-w-0 flex-1 gap-1.5">
+                  <Label htmlFor="captain-direct">
+                    <T>Its threads answer me directly</T>
+                  </Label>
+                  <p id="captain-direct-hint" className="text-muted-foreground text-xs">
+                    <T>
+                      For a moon that only passes work on. It doesn't have to read the replies, so
+                      you can always talk to it.
+                    </T>
+                  </p>
+                </div>
+                <Switch
+                  id="captain-direct"
+                  aria-describedby="captain-direct-hint"
+                  checked={direct}
+                  onCheckedChange={setDirect}
+                />
+              </div>
               {captain ? (
                 <p className="text-muted-foreground text-xs">
                   <T>To change the job itself, tell the moon in its chat.</T>

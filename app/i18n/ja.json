@@ -72,6 +72,8 @@
   "Campaigns and launches": "宣伝と新機能の発表",
   "Job": "仕事",
   "Job (optional)": "仕事（任意）",
+  "Its threads answer me directly": "返事を直接受け取る",
+  "For a moon that only passes work on. It doesn't have to read the replies, so you can always talk to it.": "仕事を渡すだけの担当に使います。担当が返事を読まなくてよいので、いつでも話しかけられます。",
   "The one thing this moon owns, and what good looks like.": "この担当に任せる仕事と、どうなれば合格かを書きます。",
   "Machine": "マシン",
   "No machine connected": "接続されているマシンはありません",
@@ -115,6 +117,12 @@
   "Pin at the top": "上部にピン留め",
   "Show as a row": "1行で表示",
   "Needs your answer": "返事を待っています",
+  "[\"Silent for \",[\"time\"]]": [
+    "反応なし ",
+    [
+      "time"
+    ]
+  ],
   "Nothing needs you right now.": "いま、あなたの番の物はありません。",
   "No threads are working.": "動いているスレッドはありません。",
   "Moons": "担当",
@@ -187,6 +195,7 @@
   "Your scheduled tasks came with you. Threads you already started stay where they are.": "定期の予定も一緒に移っています。もう始めたスレッドは、今の場所に残ります。",
   "Add this change to your notes.": "この変更をメモに書き足してください。",
   "Your job is the same. Reply with one short line and wait for me.": "仕事の中身は同じです。1行で短く返事をして、次の連絡を待ってください。",
+  "I changed how you work with your crew. From now on this counts:": "下のスレッドとの仕事の仕方を変えました。これからは、次のとおりにしてください。",
   "I put this work in your crew. Take it over from here:": "この仕事をあなたに任せます。ここからの続きをお願いします。",
   "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "まず `t3_thread_read` で、それぞれのスレッドの中身を読んでください。まだ動いていれば、終わるのを待ちます。その後は `t3_thread_send` で指示を出して最後まで進め、結果を自分で確かめてから、対応済みにしてください。",
   "Tell me in one or two lines where it stands and what you will do next.": "今どこまで進んでいて、次に何をするかを、1〜2行で教えてください。",
@@ -214,7 +223,7 @@
   "Chief of staff": "まとめ役",
   "chief": "まとめ役",
   "Runs the other moons": "ほかの担当をまとめる",
-  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "ほかの担当への窓口を、まとめて引き受けてください。誰が何の担当で、いま何をしているかをつかんでおきます。私が頼んだ事は、その仕事の担当に渡し、終わるまで見届けて、結果を持ってきてください。担当がいない仕事は自分でやるか、新しい担当を提案してください。私に聞くのは、私にしか決められない事だけにしてください。",
+  "Be my one point of contact, and always be free to talk. When I ask for something, pass it on at once: to the moon whose job it is, or else to a new thread. When I ask for several things, pass them all on at the same time. Never do the work yourself.": "私の窓口になって、いつでも話せるようにしていてください。私が頼んだ事は、すぐに渡してください。その仕事の担当がいればその担当へ、いなければ新しいスレッドへ渡します。一度にいくつも頼んだら、全部同時に渡してください。自分では作業しないでください。",
   "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "朝の報告です。担当全員の様子を見て、終わった事、進んでいる事、私の返事を待っている事を、数行で教えてください。",
   "Bug fixer": "バグ直し",
   "bugs": "バグ直し",
@@ -245,6 +254,7 @@
   "Could not rename the moon": "担当の名前を変えられませんでした",
   "Could not change the project": "プロジェクトを変えられませんでした",
   "The moon moved, but could not be told": "移りましたが、担当に伝えられませんでした",
+  "The moon changed, but could not be told": "担当は変わりましたが、本人に伝えられませんでした",
   "Could not send the job": "仕事を伝えられませんでした",
   "Could not hand the work over": "仕事を任せられませんでした",
   "Continue.": "続けてください。",

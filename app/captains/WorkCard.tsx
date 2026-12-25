@@ -66,7 +66,7 @@ export function CardEnd(props: {
   /** Null on a card where nothing goes on. */
   readonly words: ReactNode;
   /** Gets a line of its own, and the time with it. */
-  readonly note: string | null;
+  readonly note: ReactNode;
   readonly urgent: boolean;
   readonly time: ReactNode;
 }) {

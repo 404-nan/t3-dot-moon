@@ -72,6 +72,8 @@
   "Campaigns and launches": "Campanhas e lançamentos",
   "Job": "Função",
   "Job (optional)": "Função (opcional)",
+  "Its threads answer me directly": "As threads dela me respondem direto",
+  "For a moon that only passes work on. It doesn't have to read the replies, so you can always talk to it.": "Para uma lua que só repassa o trabalho. Ela não precisa ler as respostas, então você sempre pode falar com ela.",
   "The one thing this moon owns, and what good looks like.": "A única coisa pela qual esta lua responde e como é um bom resultado.",
   "Machine": "Máquina",
   "No machine connected": "Nenhuma máquina conectada",
@@ -115,6 +117,12 @@
   "Pin at the top": "Fixar no topo",
   "Show as a row": "Mostrar como linha",
   "Needs your answer": "Precisa da sua resposta",
+  "[\"Silent for \",[\"time\"]]": [
+    "Sem sinal há ",
+    [
+      "time"
+    ]
+  ],
   "Nothing needs you right now.": "Nada precisa de você agora.",
   "No threads are working.": "Nenhuma thread está trabalhando.",
   "Moons": "Luas",
@@ -187,6 +195,7 @@
   "Your scheduled tasks came with you. Threads you already started stay where they are.": "Suas tarefas agendadas vieram com você. As threads que você já iniciou ficam onde estão.",
   "Add this change to your notes.": "Acrescente esta mudança às suas anotações.",
   "Your job is the same. Reply with one short line and wait for me.": "Sua função é a mesma. Responda com uma linha curta e espere por mim.",
+  "I changed how you work with your crew. From now on this counts:": "Mudei o jeito como você trabalha com a sua equipe. A partir de agora vale isto:",
   "I put this work in your crew. Take it over from here:": "Coloquei este trabalho na sua equipe. Continue a partir daqui:",
   "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "Primeiro leia cada thread com `t3_thread_read`. Se ela ainda estiver trabalhando, deixe terminar. Depois conduza-a com `t3_thread_send` até o trabalho ficar pronto, confira você mesmo o resultado e marque a thread como concluída.",
   "Tell me in one or two lines where it stands and what you will do next.": "Diga em uma ou duas linhas em que pé está e o que você vai fazer a seguir.",
@@ -214,7 +223,7 @@
   "Chief of staff": "Coordenação",
   "chief": "coordenação",
   "Runs the other moons": "Comanda as outras luas",
-  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "Seja meu único ponto de contato com todas as outras luas. Saiba pelo que cada uma responde e em que está trabalhando. Quando eu pedir algo, passe para a lua que cuida disso, acompanhe até ficar pronto e me traga o resultado. Se nenhuma lua cuidar disso, faça você mesmo ou sugira uma nova lua. Traga para mim só as decisões que precisam de mim.",
+  "Be my one point of contact, and always be free to talk. When I ask for something, pass it on at once: to the moon whose job it is, or else to a new thread. When I ask for several things, pass them all on at the same time. Never do the work yourself.": "Seja meu único ponto de contato e esteja sempre livre para conversar. Quando eu pedir algo, repasse na hora: para a lua que cuida disso ou, se não houver, para uma nova thread. Quando eu pedir várias coisas, repasse todas ao mesmo tempo. Nunca faça o trabalho você mesma.",
   "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "Resumo da manhã. Verifique todas as luas. Diga em poucas linhas o que foi feito, o que está em andamento e o que precisa da minha resposta.",
   "Bug fixer": "Correção de bugs",
   "bugs": "bugs",
@@ -245,6 +254,7 @@
   "Could not rename the moon": "Não foi possível renomear a lua",
   "Could not change the project": "Não foi possível trocar o projeto",
   "The moon moved, but could not be told": "A lua foi movida, mas não foi possível avisá-la",
+  "The moon changed, but could not be told": "A lua mudou, mas não foi possível avisá-la",
   "Could not send the job": "Não foi possível enviar a função",
   "Could not hand the work over": "Não foi possível passar o trabalho",
   "Continue.": "Continue.",

@@ -30,6 +30,7 @@ import {
   captainGroup,
   type CaptainLook,
   type CaptainTraits,
+  crewNote,
   handoffNote,
   projectNote,
   type Section,
@@ -315,7 +316,10 @@ export function useCaptainActions() {
       writeCaptain(thread, next),
       setPinned(thread, next.tile),
     ]);
-    return grouped && pinned;
+    if (!grouped || !pinned) return false;
+    if (next.direct !== captain.direct)
+      await say(thread, crewNote(next.direct, m), msg("The moon changed, but could not be told"));
+    return true;
   };
 
   /** Moves a captain and its routines to another project, or to a folder of its own. */

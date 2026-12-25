@@ -38,6 +38,8 @@ export interface CrewTask {
   /** Where an agent in the cloud shows its work. */
   readonly url?: string | undefined;
   readonly since: string | null;
+  /** Since when it has shown no sign of life, though it should be working. */
+  readonly silent?: string | undefined;
   readonly depth: number;
 }
 
@@ -125,9 +127,15 @@ const leadKeyOf = ({ environmentId, lineage, delegatedFrom, workflowRun }: Threa
 
 /**
  * Everything that runs under each row of the user's own: its agents, their agents, and what they
- * left running in the background. An agent whose row is out of reach leads a crew itself.
+ * left running in the background. An agent whose row is out of reach leads a crew itself. `silent`
+ * says since when a thread shows no sign of life, and the user has to look at those.
  */
-export function crewsOf(threads: ReadonlyArray<Thread>): ReadonlyMap<string, Crew> {
+export function crewsOf(
+  threads: ReadonlyArray<Thread>,
+  silent: ReadonlyMap<string, string> = new Map(),
+): ReadonlyMap<string, Crew> {
+  const stateNow = (thread: Thread) =>
+    silent.has(threadKeyOf(thread)) ? "attention" : stateOf(thread);
   const known = new Set(threads.map(threadKeyOf));
   const under = new Map<string, Thread[]>();
   const leads = new Map<string, Thread | null>();
@@ -151,7 +159,7 @@ export function crewsOf(threads: ReadonlyArray<Thread>): ReadonlyMap<string, Cre
     const ended: number[] = [];
     const add = (parentKey: string, parent: Thread | null, depth: number) => {
       const agents = (under.get(parentKey) ?? [])
-        .map((thread) => ({ thread, state: stateOf(thread) }))
+        .map((thread) => ({ thread, state: stateNow(thread) }))
         .toSorted(
           (a, b) =>
             ORDER.indexOf(a.state) - ORDER.indexOf(b.state) ||
@@ -163,7 +171,11 @@ export function crewsOf(threads: ReadonlyArray<Thread>): ReadonlyMap<string, Cre
         if (state) {
           const since = latestRun?.startedAt ?? null;
           began.push(Date.parse(since ?? thread.createdAt));
-          tasks.push({ key: own, title, kind: "agent", state, thread, since, depth });
+          const quiet = silent.get(own);
+          tasks.push({
+            ...{ key: own, title, kind: "agent", state, thread, since, depth },
+            ...(quiet && { silent: quiet }),
+          });
         } else if (latestRun?.completedAt) {
           ended.push(Date.parse(latestRun.completedAt));
         }
@@ -197,7 +209,7 @@ export function crewsOf(threads: ReadonlyArray<Thread>): ReadonlyMap<string, Cre
       }
     };
     add(key, lead, 1);
-    const orphan = lead === null || isOwnRow(lead) ? null : stateOf(lead);
+    const orphan = lead === null || isOwnRow(lead) ? null : stateNow(lead);
     if (tasks.length === 0 && orphan === null) continue;
     crews.set(key, {
       lead,

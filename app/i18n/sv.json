@@ -72,6 +72,8 @@
   "Campaigns and launches": "Kampanjer och lanseringar",
   "Job": "Uppdrag",
   "Job (optional)": "Uppdrag (valfritt)",
+  "Its threads answer me directly": "Dess trådar svarar mig direkt",
+  "For a moon that only passes work on. It doesn't have to read the replies, so you can always talk to it.": "För en måne som bara lämnar över arbete. Den behöver inte läsa svaren, så du kan alltid prata med den.",
   "The one thing this moon owns, and what good looks like.": "Det enda den här månen ansvarar för, och hur ett bra resultat ser ut.",
   "Machine": "Dator",
   "No machine connected": "Ingen dator ansluten",
@@ -115,6 +117,12 @@
   "Pin at the top": "Fäst högst upp",
   "Show as a row": "Visa som rad",
   "Needs your answer": "Väntar på ditt svar",
+  "[\"Silent for \",[\"time\"]]": [
+    "Tyst i ",
+    [
+      "time"
+    ]
+  ],
   "Nothing needs you right now.": "Inget väntar på dig just nu.",
   "No threads are working.": "Inga trådar arbetar.",
   "Moons": "Månar",
@@ -187,6 +195,7 @@
   "Your scheduled tasks came with you. Threads you already started stay where they are.": "Dina schemalagda uppgifter följde med dig. Trådar du redan har startat ligger kvar där de är.",
   "Add this change to your notes.": "Lägg till den här ändringen i dina anteckningar.",
   "Your job is the same. Reply with one short line and wait for me.": "Ditt uppdrag är detsamma. Svara med en kort rad och vänta på mig.",
+  "I changed how you work with your crew. From now on this counts:": "Jag har ändrat hur du arbetar med ditt team. Från och med nu gäller detta:",
   "I put this work in your crew. Take it over from here:": "Jag har lagt det här arbetet i ditt team. Ta över härifrån:",
   "Read each thread with `t3_thread_read` first. If it is still working, let it finish. Then steer it with `t3_thread_send` until the work is done, check the result yourself, and settle it.": "Läs varje tråd med `t3_thread_read` först. Om den fortfarande arbetar, låt den bli klar. Styr den sedan med `t3_thread_send` tills arbetet är färdigt, kontrollera resultatet själv och markera tråden som klar.",
   "Tell me in one or two lines where it stands and what you will do next.": "Berätta på en eller två rader hur det ligger till och vad du gör härnäst.",
@@ -214,7 +223,7 @@
   "Chief of staff": "Samordning",
   "chief": "samordning",
   "Runs the other moons": "Leder de andra månarna",
-  "Be my one point of contact for all the other moons. Know what each of them owns and what they are working on. When I ask for something, give it to the moon whose job it is, follow up until it is done, and bring me the result. If no moon owns it, do it yourself or suggest a new moon. Only bring me decisions that need me.": "Var min enda kontaktpunkt för alla andra månar. Håll reda på vad var och en ansvarar för och vad den arbetar med. När jag ber om något, ge det till månen vars uppdrag det är, följ upp tills det är klart och ge mig resultatet. Om ingen måne ansvarar för det, gör det själv eller föreslå en ny måne. Kom bara till mig med beslut som behöver mig.",
+  "Be my one point of contact, and always be free to talk. When I ask for something, pass it on at once: to the moon whose job it is, or else to a new thread. When I ask for several things, pass them all on at the same time. Never do the work yourself.": "Var min enda kontaktpunkt och alltid ledig för att prata. När jag ber om något, lämna det vidare direkt: till månen vars uppdrag det är, eller annars till en ny tråd. När jag ber om flera saker, lämna vidare alla samtidigt. Gör aldrig arbetet själv.",
   "Morning briefing. Check on every moon. Tell me in a few lines what got done, what is running, and what needs my answer.": "Morgongenomgång. Kolla alla månar. Berätta på några rader vad som blev klart, vad som pågår och vad som väntar på mitt svar.",
   "Bug fixer": "Felrättning",
   "bugs": "buggar",
@@ -245,6 +254,7 @@
   "Could not rename the moon": "Det gick inte att byta namn på månen",
   "Could not change the project": "Det gick inte att byta projekt",
   "The moon moved, but could not be told": "Månen har flyttats, men det gick inte att meddela den",
+  "The moon changed, but could not be told": "Månen ändrades, men kunde inte meddelas",
   "Could not send the job": "Det gick inte att skicka uppdraget",
   "Could not hand the work over": "Det gick inte att lämna över arbetet",
   "Continue.": "Fortsätt.",

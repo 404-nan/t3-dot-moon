@@ -403,6 +403,7 @@ describe("the board with its agents", () => {
       role: "Edits and sound",
       look: { name: "clapperboard", color: "purple" },
       section: null,
+      direct: false,
     });
     expect(
       places(
@@ -417,6 +418,24 @@ describe("the board with its agents", () => {
       ),
     ).toEqual({ reply: ["unread"], job: ["working", "cap", "led"] });
   });
+});
+
+it("puts an agent that went silent before the user, though it says that it works", () => {
+  const threads = [
+    thread("plan"),
+    thread("fine", { ...under("plan"), ...going(1) }),
+    thread("stuck", { ...under("plan"), ...going(3) }),
+  ];
+  const crews = crewsOf(threads, new Map([["mac:stuck", at(3)]]));
+  expect(crews.get("mac:plan")).toMatchObject({
+    asks: true,
+    tasks: [
+      { title: "stuck", state: "attention", silent: at(3) },
+      { title: "fine", state: "working" },
+    ],
+  });
+  const board = withCrews(workBoard(threads, at(30), () => "idle"), crews);
+  expect(board.attention.map((item) => item.thread.id)).toEqual(["plan"]);
 });
 
 describe("the pages that run", () => {

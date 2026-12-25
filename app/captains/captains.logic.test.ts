@@ -11,6 +11,7 @@ import {
   canBeUnread,
   captainBrief,
   captainGroup,
+  crewNote,
   doingNow,
   handoffNote,
   homeRows,
@@ -20,6 +21,7 @@ import {
   placeBefore,
   previewText,
   projectNote,
+  silentSince,
   sortThreads,
   threadKeyOf,
   workBoard,
@@ -28,6 +30,7 @@ import {
 } from "./captains.logic";
 import skill from "./SKILL.md?raw";
 import skillBrief from "./brief.md?raw";
+import skillChief from "./chief.md?raw";
 import { defaultRoutine, isCard, plannedRuns, routineSchedule } from "./routines";
 import { SPRITES } from "./sprites";
 import { startersIn } from "./starters";
@@ -61,6 +64,7 @@ const traits = {
   role: "Edits and sound",
   look: { name: "clapperboard", color: "purple" as const },
   section: null as string | null,
+  direct: false,
 };
 const captain = (id: string, section: string | null = null, extra = {}) =>
   thread(id, { group: captainGroup(ThreadId.make(id), { ...traits, section }), ...extra });
@@ -102,6 +106,7 @@ describe("captains", () => {
       title: "marketing",
       role: "",
       section: null,
+      direct: false,
     });
     expect(parseCaptainGroupName("marketing @ Growth")).toMatchObject({ section: "Growth" });
   });
@@ -117,6 +122,26 @@ describe("captains", () => {
     expect(() => Schema.decodeUnknownSync(ThreadGroup)(group)).not.toThrow();
     expect(group.id).toBe("captain-mcp-1");
     expect(parseCaptainGroupName(group.name).role).not.toBe("");
+  });
+
+  it.each([
+    { role: "Passes work on", section: "Growth", name: "chief: Passes work on → you @ Growth" },
+    { role: "", section: null, name: "chief: → you" },
+  ])("writes in $name that its crew answers the user", ({ role, section, name }) => {
+    const group = captainGroup(ThreadId.make("chief"), {
+      ...{ ...traits, name: "chief", role, section, direct: true },
+    });
+    expect(group.name).toBe(name);
+    expect(parseCaptainGroupName(name)).toEqual({ title: "chief", role, section, direct: true });
+  });
+
+  it("keeps the mark out of a subtitle, and only takes it at the end of one", () => {
+    const named = (role: string, direct: boolean) =>
+      captainGroup(ThreadId.make("chief"), { ...traits, name: "chief", role, direct }).name;
+    expect(named("Passes work on → you", true)).toBe("chief: Passes work on → you");
+    expect(named("Passes work on → you", false)).toBe("chief: Passes work on");
+    expect(named("x".repeat(60), true)).toBe(`chief: ${"x".repeat(32)} → you`);
+    expect(parseCaptainGroupName("chief: → you first").direct).toBe(false);
   });
 
   it("nests its crew from any machine, and leaves finished ones in Settled", () => {
@@ -209,6 +234,21 @@ describe("captains", () => {
     expect(skill).toContain(home.notes);
   });
 
+  it("tells a captain that only passes work on so, in the skill too", () => {
+    const input = {
+      threadId: ThreadId.make("cap"),
+      traits: { ...traits, direct: true },
+      job: "Pass it on",
+      machine: "Mac",
+      project: null,
+      routine: null,
+    };
+    expect(captainBrief(input)).toContain(`\n\n${skillChief}\n## Work with the other moons`);
+    expect(captainBrief(input)).not.toContain("## Run a crew");
+    expect(crewNote(true)).toContain(skillChief);
+    expect(crewNote(false)).toContain("## Run a crew");
+  });
+
   it("gives agents the same handoff and faces in the skill", () => {
     const mac = EnvironmentId.make("mac");
     expect(skill).toContain(
@@ -259,7 +299,7 @@ describe("captains", () => {
   it("starts captains with a face that exists and a name and subtitle that fit", () => {
     for (const starter of startersIn()) {
       expect(SPRITES.map(({ icon }) => icon)).toContain(starter.look.name);
-      const group = captainGroup(ThreadId.make("cap"), { ...starter, section: null });
+      const group = captainGroup(ThreadId.make("cap"), { direct: false, ...starter, section: null });
       expect(parseCaptainGroupName(group.name)).toMatchObject({
         title: starter.name,
         role: starter.role,
@@ -464,6 +504,28 @@ it("lists the user's turn first on the home screen, and leaves crew replies to t
     ["reply", "unread", null],
     ["busy", "working", "Growth"],
   ]);
+});
+
+it("shows the user what a crew answers when its captain only passes work on", () => {
+  const chief = { ...traits, direct: true };
+  const group = captainGroup(ThreadId.make("chief"), chief);
+  const rows = homeRows(
+    [captain("cap"), thread("read", crew), thread("chief", { group }), thread("reply", { group })],
+    NOW,
+    ({ id }) => (id === "read" || id === "reply" ? "unread" : "idle"),
+  );
+  expect(rows.map(({ thread: { id }, owner }) => [id, owner])).toEqual([["reply", "chief"]]);
+});
+
+it("notices work that went silent, and not work that waits for something", () => {
+  const after = (minutes: number, extra = {}) =>
+    silentSince(thread("a", { ...working, ...extra }), Date.parse(NOW) + minutes * 60_000);
+  expect(after(19)).toBeNull();
+  expect(after(20)).toBe(NOW);
+  expect(after(60, { hasPendingApprovals: true })).toBeNull();
+  expect(after(60, { hasPendingUserInput: true })).toBeNull();
+  expect(after(60, { runningSubagentCount: 1 })).toBeNull();
+  expect(after(60, { runtime: null, latestRun: null })).toBeNull();
 });
 
 it("sorts work by where it stands, with the captain whose job it is", () => {

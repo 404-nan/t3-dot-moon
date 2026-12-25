@@ -39,9 +39,7 @@ import { contextMenuSourceOf } from "../../contextMenuSource";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { readLocalApi } from "../../localApi";
 import { groupIconColor } from "../../projectIconColors";
-import { useUiStateStore } from "../../uiStateStore";
 import { ProjectFavicon, ThreadGroupIcon } from "../ProjectFavicon";
-import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { useNavigateToMainApp } from "../sidebar/mainAppLocation";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
 import { ThreadHoverCardTrigger } from "../ThreadHoverCard";
@@ -57,6 +55,7 @@ import {
   type Captain,
   captainGroup,
   type CaptainLook,
+  crewReadFor,
   openThreads,
   placeBefore,
   type Section,
@@ -65,12 +64,12 @@ import {
   type SectionSort,
   type SidebarPartition,
   threadKeyOf,
-  threadPresence,
   urgentPresence,
   WORKING_KEY,
 } from "./captains.logic";
 import { CustomizePanel, ROW_STYLES, SORTS, VIEWS } from "./CustomizePanel";
 import { PixelAvatar } from "./PixelAvatar";
+import { usePresence } from "./presence";
 import { nextRun, routinesOf, useRoutines } from "./routines";
 import { RoutinesDialog } from "./RoutinesDialog";
 import {
@@ -106,12 +105,6 @@ const newSection = (move: ReadonlyArray<Thread>, captain: Captain | null = null)
   open({ kind: "section", edit: null, move, captain });
 export const openNewSection = (move: ReadonlyArray<Thread>) => newSection(move);
 export const openMakeCaptain = (thread: Thread) => open({ kind: "promote", thread });
-
-export function useLastVisited() {
-  const local = useUiStateStore((state) => state.threadLastVisitedAtById);
-  return (thread: Thread) =>
-    resolveThreadLastVisitedAt(thread.lastVisitedAt, local[threadKeyOf(thread)]);
-}
 
 const ROW_CLASS =
   "group/captain-row flex w-full min-w-0 cursor-pointer items-center rounded-lg border border-transparent text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
@@ -222,14 +215,13 @@ export function SidebarNav(props: {
 }
 
 function useThreadViews(threads: ReadonlyArray<Thread>, partition: SidebarPartition) {
-  const lastVisited = useLastVisited();
+  const presenceOf = usePresence();
   const now = `${useNowMinute()}:00.000Z`;
-  // Captains read their own crew's replies. Only a question from the crew reaches the user.
-  const crew = new Set(partition.captains.flatMap((captain) => captain.workers.map(threadKeyOf)));
+  const crew = crewReadFor(partition.captains);
   const inbox: Thread[] = [];
   const active: Thread[] = [];
   for (const thread of openThreads(threads, now)) {
-    const presence = threadPresence(thread, lastVisited(thread));
+    const presence = presenceOf(thread);
     if (presence === "working") active.push(thread);
     else if (presence === "attention" || (presence === "unread" && !crew.has(threadKeyOf(thread))))
       inbox.push(thread);
@@ -304,7 +296,6 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   const views = useThreadViews(props.threads, partition);
   const routines = useRoutines(props.connectedEnvironmentIds);
   const arrived = useArrived();
-  const lastVisited = useLastVisited();
   const now = Date.parse(`${useNowMinute()}:00.000Z`);
   const actions = useCaptainActions();
   const navigate = useNavigate();
@@ -321,7 +312,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
       : undefined;
   // Under every name, the same machine says nothing.
   const onOneMachine = new Set(captains.map(({ thread }) => thread.environmentId)).size < 2;
-  const presenceOf = (thread: Thread) => threadPresence(thread, lastVisited(thread));
+  const presenceOf = usePresence();
   const captainPresence = (captain: Captain) =>
     urgentPresence([
       presenceOf(captain.thread),

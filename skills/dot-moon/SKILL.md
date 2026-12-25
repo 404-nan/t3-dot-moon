@@ -11,6 +11,7 @@ Dot Moon shows T3 Code's own threads, groups and scheduled tasks as a crew at wo
 | --- | --- |
 | A moon | A thread whose group id is `captain-` plus its own thread id |
 | Its crew | The other threads in that group |
+| A moon that only passes work on | Its group's name has `→ you` after what it does. Its crew answers the user, not the moon |
 | A section | Any other thread group |
 | Chats | Threads with no group |
 | A card in **Up next** | A `once` scheduled task that is switched off and never ran, or whose last start failed |
@@ -38,7 +39,7 @@ For another linked machine, add its `environmentId` to every call.
 For "set it up for me", or when they start this skill without a request. Do it in one go and ask nothing until the end.
 
 1. Look at the lists above. Read the few most recent open threads to see what is unfinished.
-2. Pick two to four jobs that keep coming back, such as one project's bugs, its reviews, or its release notes. One-off work is a card, not a moon. Add a chief that hands out the work only when there are three or more moons.
+2. Pick two to four jobs that keep coming back, such as one project's bugs, its reviews, or its release notes. One-off work is a card, not a moon. Add a [chief](#make-a-chief) only when there are three or more moons, or when they want one place to ask for everything.
 3. [Make the moons](#make-a-moon).
 4. Put each loose thread, one with no group, under the moon whose job it is. Threads that fit no moon stay where they are.
 5. [Write a card](#write-a-card) for each unfinished thing you found, six at most, the most useful first. What waits for the user, such as a payment or a login, is not a card. Put that thread in a section named `Your turn`, and it shows under **Waiting for you**.
@@ -77,6 +78,23 @@ A routine belongs to the thread that schedules it. So put it in the job, such as
 
 To turn a thread that already exists into a moon, start at step 2.
 
+## Make a chief
+
+A chief is the one thread the user talks to. It passes every request on within seconds and is free again. If it did the work, or woke up for every reply, the user could not talk to it, and its history would get long and slow.
+
+Make it like any moon, with two differences:
+
+- `name`: put `→ you` after what it does, such as `chief: Passes work on → you`. The replies of its crew then go to **Waiting for you**. Without it only the moon reads them.
+- In step 4, add this line: `Read chief.md in the same folder too. It takes the place of "Run a crew" in the brief.`
+
+For "the main thread is always busy" or "I can't get a word in", turn that thread into a chief: set its group as above, and send it the text of `chief.md`. Its crew keeps running.
+
+## When something goes silent
+
+An agent can stop without an error and still count as working. After 20 minutes without a sign of life, Dot Moon puts it under **Waiting for you** with `Silent for 45m`. A thread that waits for its agents or for a command does not count.
+
+Read its end with `t3_thread_read`. Then `t3_thread_send` with `mode: "restart"` and what to go on with. If it goes silent again, start a new thread with what the old one got done.
+
 ## Write a card
 
 A card is work that waits in **Up next** until someone starts it. Use `schedule_task` with:
@@ -110,21 +128,31 @@ New work for a moon needs only step 2, in your own words.
 
 T3 Code has no thread for an agent that runs somewhere else, such as Claude Code on the web. The cockpit shows it for as long as something here waits for it. It knows the addresses of Claude Code, Codex, Cursor, Devin and Jules.
 
-1. Pick a branch name that is not taken. Tell the agent to push there once, when it is done.
+1. Pick a branch name that is not taken. Tell the agent to push there after every step, and to start the message of its very last commit with `Done:`.
 2. Start it, and keep the address of its session.
 3. Wait for each one with a background command of its own. The command holds the address, and its description says what the work is, such as "Fix the login":
 
 ```bash
-until git ls-remote --exit-code --heads origin fix-login; do sleep 60; done # https://claude.ai/code/session_…
+# https://claude.ai/code/session_…
+b=fix-login; last=; quiet=0
+while [ $quiet -lt 45 ]; do
+  git fetch -q origin "+refs/heads/$b:refs/watch/$b" 2>/dev/null
+  now=$(git rev-parse -q --verify "refs/watch/$b")
+  [ -n "$now" ] && git log -1 --format=%s "$now" | grep '^Done:' && exit
+  [ "$now" = "$last" ] && quiet=$((quiet + 1)) || quiet=0
+  last=$now; sleep 60
+done; echo "Nothing was pushed for 45 minutes"
 ```
 
 4. Give the command the longest time limit there is. Call `t3_background_wait` with its id and end your turn.
 
-It is listed under your thread from then on, and pressing it opens the session. When the branch arrives you are woken up. Read what changed, check it yourself and go on.
+It is listed under your thread from then on, and pressing it opens the session. You are woken up when the agent is done, or when nothing was pushed for 45 minutes. Done: read what changed, check it yourself and go on. Silent: look at its session if you can, tell it to go on, and start the command again. If you can't reach it, say so and give the user the address.
+
+A [chief](#make-a-chief) does not wait. It starts one thread for each job in the cloud, and that thread does all of this.
 
 ## What needs me?
 
-Read the threads. Do not message them. Answer in this order, one line each with the thread's `link`: questions and permissions, then new replies, then what stopped with an error. Leave out what is running fine. A reply in a moon's crew is the moon's to read, so leave that out as well. If the user tells you an answer, pass it on: `t3_pending_request` for a question that a thread is waiting on, else `t3_thread_send`. A permission only the user can give, so bring them the link.
+Read the threads. Do not message them. Answer in this order, one line each with the thread's `link`: questions and permissions, then new replies, then what stopped with an error. Leave out what is running fine. A reply in a moon's crew is the moon's to read, so leave that out as well, unless the group's name has `→ you`. If the user tells you an answer, pass it on: `t3_pending_request` for a question that a thread is waiting on, else `t3_thread_send`. A permission only the user can give, so bring them the link.
 
 ## What else can it do?
 

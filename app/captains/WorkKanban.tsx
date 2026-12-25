@@ -24,7 +24,7 @@ import {
   type WorkItem,
 } from "./captains.logic";
 import { CardEditor, destinationOf } from "./CardEditor";
-import { type Flow, useFlows } from "./Crew";
+import { type Flow, Silent, useFlows } from "./Crew";
 import { tasksOf } from "./crew.logic";
 import { MoonPhase } from "./MoonPhase";
 import { PixelAvatar } from "./PixelAvatar";
@@ -230,6 +230,7 @@ export function WorkKanban({ work }: { readonly work: Work }) {
     const item = "item" in one ? one.item : null;
     const captain = routine ? captainOf(board.captains, routine) : (item?.captain ?? null);
     const asks = item !== null && board.attention.includes(item);
+    const silent = item && work.silent.get(threadKeyOf(item.thread));
     const live = column === "working" || column === "yours";
     const where = routine
       ? { environmentId: routine.environmentId, projectId: routine.task.projectId }
@@ -284,10 +285,13 @@ export function WorkKanban({ work }: { readonly work: Work }) {
           >
             {captain ? <PixelAvatar look={captain.look} className="size-5 shrink-0" /> : null}
             <span className={cn("min-w-0 flex-1 truncate", asks && "font-medium text-warning")}>
-              {asks
-                ? gt`Needs your answer`
-                : ((captain?.key === one.key ? null : captain?.thread.title) ??
-                  projectName(project))}
+              {silent ? (
+                <Silent since={silent} now={work.now} />
+              ) : asks ? (
+                gt`Needs your answer`
+              ) : (
+                ((captain?.key === one.key ? null : captain?.thread.title) ?? projectName(project))
+              )}
             </span>
             {column === "working" ? <PresenceBadge presence="working" /> : null}
             {item ? (
