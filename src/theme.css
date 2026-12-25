@@ -90,12 +90,10 @@ svg.lucide-circle-dashed>:nth-child(2){opacity:.86}svg.lucide-circle-dashed>:nth
 [data-thread-details-block-id="context"] [class*="h-[3px]"]{--moon:var(--theme-background-image,url("__METER__")) 0 -235px/952px auto no-repeat;grid-area:1/1/5/2!important;width:104px;height:104px!important;border-radius:50%!important;rotate:-14deg;background:none!important;-webkit-mask:none!important;mask:none!important}
 [data-thread-details-block-id="context"] [class*="h-[3px]"]::before,[data-thread-details-block-id="context"] [class*="h-[3px]"]>span{content:"";position:absolute;inset:0;width:100%!important;clip-path:circle(49%);background:rgb(var(--ink))!important;-webkit-mask:var(--moon);mask:var(--moon)}
 [data-thread-details-block-id="context"] [class*="h-[3px]"]::before{opacity:var(--shine)}
+/* 横の幅がマイナスになった輪は消える。だから半月の前も後も、この1行で足りる */
 [data-thread-details-block-id="context"] [class*="h-[3px]"]>span{--half:linear-gradient(to right,#000 50%,transparent 50%);
- -webkit-mask:var(--moon),var(--half),radial-gradient(ellipse calc(50% - 1%*var(--used)) 50%,#000 90%,transparent);mask:var(--moon),var(--half),radial-gradient(ellipse calc(50% - 1%*var(--used)) 50%,#000 90%,transparent);
- -webkit-mask-composite:source-in,source-over;mask-composite:intersect,add}
-[data-thread-details-block-id="context"] [class*="h-[3px]"]>span:is(__LATE__){
- -webkit-mask:var(--moon),var(--half),radial-gradient(ellipse calc(1%*var(--used) - 50%) 50%,transparent 90%,#000);mask:var(--moon),var(--half),radial-gradient(ellipse calc(1%*var(--used) - 50%) 50%,transparent 90%,#000);
- -webkit-mask-composite:source-in,source-in;mask-composite:intersect,intersect}
+ -webkit-mask:var(--moon),radial-gradient(ellipse calc(1%*var(--used) - 50%) 50%,transparent 90%,#000),var(--half),radial-gradient(ellipse calc(50% - 1%*var(--used)) 50%,#000 90%,transparent);mask:var(--moon),radial-gradient(ellipse calc(1%*var(--used) - 50%) 50%,transparent 90%,#000),var(--half),radial-gradient(ellipse calc(50% - 1%*var(--used)) 50%,#000 90%,transparent);
+ -webkit-mask-composite:source-in,source-in,source-over;mask-composite:intersect,intersect,add}
 
 /* ===== 入力欄 ===== */
 [data-slot="composer-context-strip"]{background:none!important;backdrop-filter:none!important}
@@ -106,7 +104,7 @@ button[class*="bg-destructive/90"].rounded-full{background:rgb(var(--ink)/.1)!im
 .chat-markdown a{color:rgb(var(--ink))!important;text-decoration:underline;text-decoration-color:rgb(var(--ink)/.38);text-underline-offset:3px}.chat-markdown a:hover{text-decoration-color:rgb(var(--ink))}
 .chat-markdown-codeblock{border-color:rgb(var(--ink)/.1)!important}
 
-[data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"],[data-slot="tooltip-popup"],[data-slot="select-popup"]{background:rgb(var(--panel)/.93)!important;border-color:rgb(var(--ink)/.12)!important}
+[data-slot="popover-popup"]:not(.bg-transparent),[data-slot="menu-popup"],[data-slot="dialog-popup"],[data-slot="tooltip-popup"],[data-slot="select-popup"]{background:rgb(var(--panel)/.93)!important;border-color:rgb(var(--ink)/.12)!important}
 /* ===== モデル選択: 上から 会社 → モデル → 考える深さ ===== */
 div:has(>[data-model-picker-content]){flex-direction:column!important;height:auto!important;width:348px;max-width:100%}
 [data-model-picker-content]{flex-direction:column!important;width:100%!important;max-width:none!important;height:300px}

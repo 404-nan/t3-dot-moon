@@ -8,7 +8,7 @@ b64=base64.b64encode((R/'src/doto.woff2').read_bytes()).decode()
 meter=base64.b64encode((R/'src/meter.webp').read_bytes()).decode()
 meter='data:image/svg+xml;base64,'+base64.b64encode(f'<svg xmlns="http://www.w3.org/2000/svg" width="1904" height="1578"><image y="470" width="208" height="208" href="data:image/webp;base64,{meter}"/></svg>'.encode()).decode()
 at=lambda n:f'[style*="max({n}%"]'
-css=css.replace('__DOTO__',b64).replace('__METER__',meter).replace('__LATE__',','.join(at(n) for n in range(51,101)))
+css=css.replace('__DOTO__',b64).replace('__METER__',meter)
 ctx='[data-thread-details-block-id="context"]'
 css+='\n/* 使った割合を数字で受け取る。背景は10段階（100行にすると、字が1つ増えるたびの計算が3倍重くなる） */\n'+''.join(f'[data-slot="tooltip-trigger"]:has(>span>{at(n)}){{--used:{n}}}\n' for n in range(1,101))
 css+=''.join(f'[data-workspace-area="conversation"]:has(~[data-workspace-area="details"] {ctx} :is({",".join(at(n) for n in range(max(d,1),d+10+(d==90)))}))~[data-chat-composer-overlay]::after{{--used:{d+5}}}\n' for d in range(0,100,10))
