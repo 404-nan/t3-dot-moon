@@ -51,6 +51,8 @@ Drag a list by its title to move it. The button at the top right hides any part,
 
 ### Every agent that's running
 
+![Waiting for you and Working now, side by side. Under each thread are its agents: subagents of subagents, most of a swarm, the steps of a workflow, one in the cloud and a goal](media/agents.webp)
+
 **Working now** lists everything under what started it: subagents and the ones they started, up to a whole swarm, the agents of a workflow, agents in the cloud, a goal, the next round of a loop, a pull request it's watching, and the commands it waits for. Each agent shows its title, which AI it is and how long it has been going.
 
 A filled dot is running, a ring waits its turn, and a round arrow is a goal or a loop. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. What doesn't fit shares one row of dots. Click it to see them all. The cards on the board and the map show the same agents.
@@ -61,9 +63,13 @@ T3 Code reports background work, the cloud included, only after the agent that s
 
 ### Open what they're building
 
+![A thread about a tide chart on the left, and the page it's building open on the right](media/pages.webp)
+
 When a thread has a page running, its address shows under the limits. Click it, and the page opens beside that thread. In the desktop app, **Annotate preview** above the page is T3 Code's own way to point at something and say what to change.
 
 ### Hand work over by dragging it
+
+![A thread was dropped on docs, one of four agents standing on the moon. A note asks whether docs should take over the work too](media/handover.webp)
 
 Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drag a thread onto a moon, from the sidebar, the cockpit or the **Work** panel beside a chat (in a window at least 1,360 pixels wide), and it moves under that moon. A note then asks whether the moon should take over the work too. Press **Hand over** in it, and the moon reads the thread and carries on. The note leaves after ten seconds, and nothing runs until you press it.
 
@@ -105,7 +111,13 @@ This moon isn't an agent. It's the real one, drawn from NASA's maps, full at 0% 
 
 The ground behind the message box is the moon too. Night moves over it from the right as the context fills. The light behind it rises while the agent works, and turns orange when the agent waits for you. The stars stay beside the text, and the ground fades out toward the edges. There is a light one too.
 
-![Dot Moon in light mode](media/light.webp)
+![The cockpit in light mode](media/light.webp)
+
+### On your phone
+
+<img src="media/phone.webp" width="520" alt="Two threads on a phone. One waits for an approval, with an orange light over the ground. The other has finished">
+
+Open T3 Code in your phone's browser and the theme is there too. The light turns orange when an agent needs you. Moons and the cockpit stay in the desktop app.
 
 ### Let an agent set it up
 
