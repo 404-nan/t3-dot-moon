@@ -10,8 +10,7 @@
     "The page an agent is building opens beside its thread with one click",
     "A board where moving a card starts, pauses or finishes the work",
     "Agents with a face, a job and their own threads. Drop work on one to hand it over",
-    "The moon is the context meter: full at 0%, almost gone at 92%",
-    "11 languages, following the one you picked in T3 Code"
+    "The moon is the context meter: full at 0%, almost gone at 92%"
   ],
   "author": { "name": "404-nan", "handle": "@404-nan", "url": "https://github.com/404-nan" },
   "repo": "https://github.com/404-nan/t3-dot-moon",

@@ -16,6 +16,11 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1.23.2
         with:
           run-install: false # there is nothing to install here; build.sh does it in T3 Code's source
+      # t3extensions.com keeps showing the old version when the listing breaks one of these limits.
+      - run: |
+          jq -e '(.highlights | length <= 6 and all(length >= 3 and length <= 140))
+            and (.tagline | length <= 140) and (.description | length <= 2000)
+            and (.tags | length <= 8) and (.screenshots | length <= 4)' app/listing.json
       - run: app/build.sh "$T3_CODE"
       - uses: actions/upload-artifact@v7
         with:
