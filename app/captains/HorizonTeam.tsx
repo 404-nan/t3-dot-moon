@@ -134,7 +134,7 @@ function Scene(props: {
             <button
               type="button"
               aria-label={gt`Show all moons`}
-              onClick={() => showView("board")}
+              onClick={() => showView("map")}
               className="mb-2 h-8 cursor-pointer rounded-full border border-foreground/15 bg-background px-3 text-sm tabular-nums outline-none hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
             >
               +{hidden}
@@ -167,7 +167,7 @@ function Moon(props: {
       <span
         data-quiet
         className={cn(
-          "max-w-full truncate text-xs leading-4.5 max-sm:hidden",
+          "max-w-full truncate text-xs leading-4.5 max-sm:sr-only",
           waits ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground",
         )}
       >
@@ -235,7 +235,8 @@ function Ground(props: {
   useEffect(() => {
     const page = stage.current;
     const context = canvas.current?.getContext("2d");
-    if (!horizon || !page || !context) return;
+    // The ground of another size takes long to light, and it is gone in a moment.
+    if (horizon?.shape !== shape || !page || !context) return;
     const seconds = () => (moving ? performance.now() / 1000 : 0);
     const paint = () => {
       horizon.setQuiet(wordsOn(page));
@@ -262,7 +263,7 @@ function Ground(props: {
       watcher.disconnect();
       page.removeEventListener("scroll", paintSoon, { capture: true });
     };
-  }, [horizon, lights, moving, stage]);
+  }, [horizon, shape, lights, moving, stage]);
 
   return horizon ? (
     <canvas
@@ -293,7 +294,8 @@ function wordsOn(page: HTMLElement): Quiet[] {
       width: Math.min(words.right, box.right, list.right) - left,
       height: Math.min(words.bottom, list.bottom) - top,
     };
-  }).filter(({ width, height }) => width > 0 && height > 0);
+    // Words for a screen reader only are in a box of one pixel.
+  }).filter(({ width, height }) => width > 1 && height > 1);
 }
 
 let terrain: Promise<Terrain> | undefined;

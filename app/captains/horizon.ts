@@ -40,16 +40,19 @@ export const standAt = ({ width, top, radius }: HorizonShape, angle: number) => 
   y: top + (1 - Math.cos(angle)) * radius,
 });
 
-/** From the edge of the window to the middle of somebody. */
+/** From the edge of the window to the middle of somebody, and from its bottom to their feet. */
 const EDGE = 56;
+const FLOOR = 8;
 const CLOSE = 96;
 
 /**
  * Where `count` stand: evenly around the highest point, and close enough that all of them fit. A
- * narrow window has fewer places than `count`.
+ * narrow or a low window has fewer places than `count`.
  */
-export function placesOn({ width, radius }: HorizonShape, count: number) {
-  const reach = 2 * radius * Math.asin(Math.min(1, Math.max(0, width / 2 - EDGE) / radius));
+export function placesOn({ width, height, top, radius }: HorizonShape, count: number) {
+  const toSide = Math.asin(Math.min(1, Math.max(0, width / 2 - EDGE) / radius));
+  const toFloor = Math.acos(Math.max(0, 1 - Math.max(0, height - top - FLOOR) / radius));
+  const reach = 2 * radius * Math.min(toSide, toFloor);
   const places = Math.min(count, Math.floor(reach / CLOSE) + 1);
   const gap = Math.min(Math.max(144, width * 0.12), reach / Math.max(1, places - 1));
   return {
@@ -107,7 +110,7 @@ interface Glow {
 export class Horizon {
   readonly columns: number;
   readonly rows: number;
-  private readonly shape: HorizonShape;
+  readonly shape: HorizonShape;
   readonly dot: number;
   private readonly colors: HorizonColors;
   private readonly image: ImageData;

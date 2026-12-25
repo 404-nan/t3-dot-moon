@@ -80,6 +80,13 @@ const EDITS = [
     "{isDraftHeroState && composerBannerItems.length > 0 ? (",
     "{isDraftHeroState && !embedded && composerBannerItems.length === 0 ? <HomeBoard /> : null}\n{isDraftHeroState && composerBannerItems.length > 0 ? (",
   ],
+  // The light behind a chat is amber while T3 Code waits for your approval, also when the question
+  // is scrolled out of the page.
+  [
+    CHAT,
+    '              data-chat-composer-overlay="true"\n',
+    '              data-chat-composer-overlay="true"\n              data-your-turn={pendingApprovals.length > 0 || undefined}\n',
+  ],
   // Hover card: short facts side by side, and no branch name when it is the usual one.
   [ROW, "{thread.branch ? (", '{thread.branch && !["main", "master"].includes(thread.branch) ? ('],
   [CARD, "grid gap-1.5 pl-0.5", "flex flex-wrap gap-x-3 gap-y-1.5 pl-0.5"],

@@ -19,12 +19,12 @@
 [data-chat-composer-overlay]::after,[data-chat-composer-overlay]>.chat-composer-lane::before,[data-chat-composer-overlay]>.chat-composer-lane::after{content:"";position:absolute;pointer-events:none;image-rendering:pixelated;background:var(--sheet) no-repeat;background-size:calc(3808*var(--dot)) auto}
 /* 地面: コンテキストを使うほど、右から夜になる */
 [data-chat-composer-overlay]::after{z-index:-1;inset:calc(var(--line) - 4*var(--dot)) 0 0;background-position:calc(50% + var(--mid) + var(--ground)*var(--dot)) 0;transition:--used 1.6s cubic-bezier(.2,.7,.2,1);
- clip-path:inset(0 calc(50% - var(--mid) - 680*var(--dot)) 0 calc(50% + var(--mid) - 680*var(--dot)));
+ clip-path:inset(0 calc(50% - var(--mid) - 680*var(--dot)) max(0px,100% - 200*var(--dot)) calc(50% + var(--mid) - 680*var(--dot)));
  --night:calc(112% - var(--used)*1.2%);-webkit-mask:linear-gradient(100deg,#000 calc(var(--night) - 12%),rgb(0 0 0/.16) var(--night));mask:linear-gradient(100deg,#000 calc(var(--night) - 12%),rgb(0 0 0/.16) var(--night))}
 /* 光: 作業中（--work）は白、あなたの番（--turn）は琥珀で、琥珀が勝つ。
    作業中の印は1つでは足りない: 字を打つと「止める」が「送る」に変わり、上へ巻くと「作業中」の行が画面から外れる */
 [data-chat-composer-overlay]:has(button[class*="bg-destructive/90"].rounded-full,button[type="submit"][aria-busy="true"],button[type="submit"]>:is(.lucide-corner-up-right,.lucide-list-plus)),[data-workspace-area="conversation"]:has([data-timeline-row-kind="working"])~[data-chat-composer-overlay]{--work:1}
-[data-chat-composer-overlay]:has([data-pending-user-input-toggle]),[data-workspace-area="conversation"]:has(.bg-card[data-v2-item-type$="_request"])~[data-chat-composer-overlay]{--turn:1}
+[data-chat-composer-overlay]:is([data-your-turn],:has([data-pending-user-input-toggle],.max-h-80>section)),[data-workspace-area="conversation"]:has(.bg-card[data-v2-item-type$="_request"])~[data-chat-composer-overlay]{--turn:1}
 [data-chat-composer-overlay]>.chat-composer-lane::before,[data-chat-composer-overlay]>.chat-composer-lane::after{--on:calc(var(--work,0)*(1 - var(--turn,0)));opacity:var(--on);transition:opacity 1.2s calc(.4s*(1 - var(--on)));inset:calc(var(--line) - 95*var(--dot)) 0 0;background-position:calc(50% + var(--mid) + var(--white)*var(--dot)) calc(-208*var(--dot));
  clip-path:inset(0 calc(50% - var(--mid) - 170*var(--dot)) max(0px,100% - 245*var(--dot)) calc(50% + var(--mid) - 170*var(--dot)))}
 [data-chat-composer-overlay]>.chat-composer-lane::after{--on:var(--turn,0);background-position-x:calc(50% + var(--mid) + var(--amber)*var(--dot))}
