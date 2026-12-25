@@ -664,7 +664,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     const own = presenceOf(captain.thread);
     const busy = captain.workers.filter((worker) => presenceOf(worker) === "working").length;
     if (captainPresence(captain) === "attention")
-      return <span className="text-amber-600 dark:text-amber-400">{gt`Needs your answer`}</span>;
+      return <span className="text-warning">{gt`Needs your answer`}</span>;
     if (own === "working" || busy > 0)
       return (
         <span className="text-emerald-600 dark:text-emerald-400">

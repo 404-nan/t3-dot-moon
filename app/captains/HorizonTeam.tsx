@@ -27,6 +27,8 @@ type Work = ReturnType<typeof useWork>;
 /** From the ground up to the top of a name. */
 export const TEAM_HEIGHT = 96;
 const STEPS_PER_SECOND = 12;
+/** With less room than this, what somebody is for would be cut off after a word or two. */
+const WORDY = 128;
 
 const COLORS: Readonly<Record<"light" | "dark", HorizonColors>> = {
   dark: { ink: [238, 236, 229], amber: [255, 176, 66], paper: false },
@@ -123,7 +125,7 @@ function Scene(props: {
             className="absolute -translate-x-1/2 -translate-y-full"
             style={spot(standing.angle)}
           >
-            <Moon work={work} standing={standing} motion={motion} />
+            <Moon work={work} standing={standing} motion={motion} crowded={gap < WORDY} />
           </li>
         ))}
         {hidden === 0 ? null : (
@@ -150,8 +152,9 @@ function Moon(props: {
   readonly work: Work;
   readonly standing: Standing;
   readonly motion: boolean;
+  readonly crowded: boolean;
 }) {
-  const { work, standing, motion } = props;
+  const { work, standing, motion, crowded } = props;
   const { state, captain, threads } = standing;
   const waits = state === "attention" || state === "unread";
   const mood = moodOf(state, activityOf(captain.thread), work.now);
@@ -164,15 +167,18 @@ function Moon(props: {
       <span data-quiet className="max-w-full truncate font-medium text-sm leading-4.5" dir="auto">
         {captain.thread.title}
       </span>
-      <span
-        data-quiet
-        className={cn(
-          "max-w-full truncate text-xs leading-4.5 max-sm:sr-only",
-          waits ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground",
-        )}
-      >
-        <Words standing={standing} />
-      </span>
+      {crowded && state === "idle" ? null : (
+        <span
+          data-quiet
+          className={cn(
+            "truncate text-xs leading-4.5 max-sm:sr-only",
+            crowded ? "max-w-[calc(100%+1.5rem)]" : "max-w-full",
+            waits ? "text-warning" : "text-muted-foreground",
+          )}
+        >
+          <Words standing={standing} />
+        </span>
+      )}
       <span className="mt-[7px] transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none">
         <PixelAvatar look={captain.look} mood={motion ? mood : undefined} className="size-14" />
       </span>

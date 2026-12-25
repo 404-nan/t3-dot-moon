@@ -198,16 +198,17 @@ export class Horizon {
     }
   }
 
-  /** The dots fade out around `texts`. */
+  /** The dots fade out around `texts`. The stars keep further away, or one reads like a period. */
   setQuiet(texts: ReadonlyArray<Quiet>) {
     const { hush, dot, columns, rows } = this;
     const room = 14;
+    const starless = 48;
     hush.fill(1);
     for (const text of texts) {
       const from = Math.max(0, Math.floor((text.y - room) / dot));
       const to = Math.min(rows, Math.ceil((text.y + text.height + room) / dot));
-      const left = Math.max(0, Math.floor((text.x - room) / dot));
-      const right = Math.min(columns, Math.ceil((text.x + text.width + room) / dot));
+      const left = Math.max(0, Math.floor((text.x - starless) / dot));
+      const right = Math.min(columns, Math.ceil((text.x + text.width + starless) / dot));
       for (let row = from; row < to; row++) {
         const y = (row + 0.5) * dot;
         const outY = Math.max(0, text.y - y, y - text.y - text.height);
@@ -215,7 +216,8 @@ export class Horizon {
           const x = (column + 0.5) * dot;
           const outX = Math.max(0, text.x - x, x - text.x - text.width);
           const index = row * columns + column;
-          hush[index] = Math.min(hush[index]!, smooth(0, room, Math.hypot(outX, outY)));
+          // There is a star only where this is 1.
+          hush[index] = Math.min(hush[index]!, 0.99 * smooth(0, room, Math.hypot(outX, outY)));
         }
       }
     }
