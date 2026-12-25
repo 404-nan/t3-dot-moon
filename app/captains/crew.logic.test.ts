@@ -1,9 +1,24 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { ThreadId } from "@t3tools/contracts";
+import {
+  type DiscoveredLocalServer,
+  EnvironmentId,
+  type PreviewSessionSnapshot,
+  ThreadId,
+} from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { captainGroup, type CaptainPresence, workBoard } from "./captains.logic";
-import { crewsOf, fitCrews, goalOf, railOf, runKeyOf, shareLines, withCrews } from "./crew.logic";
+import {
+  crewsOf,
+  fitCrews,
+  goalOf,
+  pagesOf,
+  railOf,
+  runKeyOf,
+  shareLines,
+  tabOn,
+  withCrews,
+} from "./crew.logic";
 
 const at = (minute: number) => `2026-12-20T12:${String(minute).padStart(2, "0")}:00.000Z`;
 
@@ -401,5 +416,38 @@ describe("the board with its agents", () => {
         { reply: "unread" },
       ),
     ).toEqual({ reply: ["unread"], job: ["working", "cap", "led"] });
+  });
+});
+
+describe("the pages that run", () => {
+  const server = (port: number, starter: Record<string, unknown>) =>
+    ({ port, terminal: null, ...starter }) as unknown as DiscoveredLocalServer;
+
+  it("goes to the thread whose agent or terminal started it, and leaves out the rest", () => {
+    const threads = [thread("site"), thread("docs"), thread("site", { environmentId: "pc" })];
+    const pages = pagesOf(threads, EnvironmentId.make("mac"), [
+      server(5173, { agent: { threadId: "site" } }),
+      server(4321, { terminal: { threadId: "docs", terminalId: "t" } }),
+      server(8080, { agent: { threadId: "gone" } }),
+      server(5432, {}),
+    ]);
+    expect(pages.map((page) => [page.server.port, page.thread])).toEqual([
+      [5173, threads[0]],
+      [4321, threads[1]],
+    ]);
+  });
+
+  it("finds the tab that shows a page already", () => {
+    const tab = (tabId: string, navStatus: Record<string, unknown>) =>
+      ({ tabId, navStatus }) as unknown as PreviewSessionSnapshot;
+    const tabs = [
+      tab("empty", { _tag: "Idle" }),
+      tab("failed", { _tag: "LoadFailed", url: "http://localhost:5173/" }),
+      tab("else", { _tag: "Success", url: "https://example.com/" }),
+      tab("site", { _tag: "Success", url: "http://localhost:5173/about" }),
+      tab("again", { _tag: "Loading", url: "http://localhost:5173/" }),
+    ];
+    expect(tabOn(tabs, 5173)?.tabId).toBe("site");
+    expect(tabOn(tabs, 4321)).toBeUndefined();
   });
 });

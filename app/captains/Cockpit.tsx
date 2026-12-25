@@ -10,35 +10,58 @@ import { arrayMove, rectSortingStrategy, SortableContext, useSortable } from "@d
 import { CSS } from "@dnd-kit/utilities";
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId, HostPressureLevel } from "@t3tools/contracts";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import {
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import {
+  AuthPreviewOperateScope,
+  type EnvironmentId,
+  type HostPressureLevel,
+  type ScopedThreadRef,
+} from "@t3tools/contracts";
 import {
   collectLimitAccounts,
   collectLimitPools,
   displayLimitWindows,
 } from "@t3tools/shared/usageLimits";
 import { formatResetsIn } from "@t3tools/shared/usageLimitsCopy";
+import * as Effect from "effect/Effect";
+import { AtomRegistry } from "effect/reactivity";
 import * as Schema from "effect/Schema";
 import { type Msg, msg, T, useGT, useMessages } from "gt-react";
 import { EllipsisIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { usePreviewAvailable } from "../../browser/previewRuntime";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { formatBytes } from "../../lib/formatBytes";
 import { cn } from "~/lib/utils";
+import { useDiscoveredPortsState } from "../../portDiscoveryState";
+import { applyPreviewServerSnapshot } from "../../previewStateStore";
+import { useRightPanelStore } from "../../rightPanelStore";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useEnvironments } from "../../state/environments";
 import { environmentHostPressureAtom, environmentPresentations } from "../../state/presentation";
+import { previewEnvironment } from "../../state/preview";
 import { serverEnvironment } from "../../state/server";
+import { useEnvironmentScope } from "../../state/session";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { percentOf, summarizeHostStorage } from "../chat/ThreadDetailsMachineLoad.logic";
 import { nextPoolReset } from "../chat/ThreadDetailsUsage.logic";
+import { openDiscoveredPort } from "../preview/openDiscoveredPort";
 import { providerClients } from "../settings/providerDriverMeta";
 import { Button } from "../ui/button";
 import { Menu, MenuCheckboxItem, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { stackedThreadToast, toastManager } from "../ui/toast";
 import { useArrived } from "./arrived";
 import { useLatest } from "./CaptainCard";
 import { threadKeyOf, type WorkItem } from "./captains.logic";
 import { CardEditor } from "./CardEditor";
 import { CrewLines, type Flow, useFamilies, useFlows } from "./Crew";
-import { type CrewTask, familyKeyOf, fitCrews, tasksOf } from "./crew.logic";
+import { type CrewTask, familyKeyOf, fitCrews, pagesOf, tabOn, tasksOf } from "./crew.logic";
 import { HorizonStage, TEAM_HEIGHT } from "./HorizonTeam";
 import { RowIcon, showView, useWorkRows, type Work, type WorkRow } from "./WorkPanel";
 
@@ -106,7 +129,7 @@ export function Cockpit({ work }: { readonly work: Work }) {
               )}
               style={{ height: shape.top - (team ? TEAM_HEIGHT : 16) }}
             >
-              <Status now={work.now} wide={wide} shown={shown} show={show} />
+              <Status work={work} wide={wide} shown={shown} show={show} />
               <Lists
                 work={work}
                 wide={wide}
@@ -154,7 +177,7 @@ const SKILL = "https://raw.githubusercontent.com/404-nan/t3-dot-moon/main/skills
 
 /** One line of numbers on top, and the menu that picks what the page shows. */
 function Status(props: {
-  readonly now: number;
+  readonly work: Work;
   readonly wide: boolean;
   readonly shown: ReadonlyArray<PartKey>;
   readonly show: (key: PartKey, on: boolean) => void;
@@ -173,11 +196,12 @@ function Status(props: {
     >
       {props.shown.map((key) =>
         key === "limits" ? (
-          <Limits key={key} now={props.now} />
+          <Limits key={key} now={props.work.now} />
         ) : key === "machine" ? (
           <Machines key={key} />
         ) : null,
       )}
+      <Pages work={props.work} />
       <Menu>
         <MenuTrigger
           aria-label={gt`Choose what shows up here`}
@@ -203,6 +227,89 @@ function Status(props: {
       </Menu>
     </div>
   );
+}
+
+/** What the agents have running, like a site they build. It is gone while nothing runs. */
+function Pages({ work }: { readonly work: Work }) {
+  const gt = useGT();
+  const { environments } = useEnvironments();
+  const name = gt`Pages you can open`;
+  return (
+    <section
+      aria-label={name}
+      className="col-span-full hidden min-w-0 flex-wrap items-center gap-x-1 pe-10 has-[button]:flex"
+    >
+      <h2 data-quiet className="me-1 text-muted-foreground text-xs">
+        {name}
+      </h2>
+      {environments.map(({ environmentId }) => (
+        <PagesOn key={environmentId} work={work} environmentId={environmentId} />
+      ))}
+    </section>
+  );
+}
+
+const readTabs = ({ environmentId, threadId }: ScopedThreadRef) => {
+  const tabs = previewEnvironment.list({ environmentId, input: { threadId } });
+  appAtomRegistry.refresh(tabs);
+  return Effect.runPromise(
+    AtomRegistry.getResult(appAtomRegistry, tabs, { suspendOnWaiting: true }).pipe(
+      Effect.map(({ sessions }) => sessions),
+      Effect.timeout("5 seconds"),
+      Effect.orElseSucceed(() => []),
+    ),
+  );
+};
+
+function PagesOn(props: { readonly work: Work; readonly environmentId: EnvironmentId }) {
+  const { work, environmentId } = props;
+  const gt = useGT();
+  const m = useMessages();
+  const rows = useWorkRows(work);
+  const { servers } = useDiscoveredPortsState(environmentId);
+  const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
+  const allowed = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
+  const available = usePreviewAvailable(environmentId);
+  if (!allowed || !available) return null;
+  return pagesOf(work.threads, environmentId, servers).map(({ thread, server }) => {
+    const { group } = thread;
+    const captain = work.board.captains.find((one) => group && one.thread.group?.id === group.id);
+    const row = rows.ofThread({ thread, captain: captain ?? null });
+    const open = async () => {
+      row.onClick();
+      const threadRef = scopeThreadRef(environmentId, thread.id);
+      const tab = tabOn(await readTabs(threadRef), server.port);
+      if (tab) {
+        applyPreviewServerSnapshot(threadRef, tab);
+        useRightPanelStore.getState().openBrowser(threadRef, tab.tabId);
+        return;
+      }
+      const result = await openDiscoveredPort({ threadRef, port: server, openPreview });
+      if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
+      const error = squashAtomCommandFailure(result);
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Unable to open preview`,
+          description: thrownErrorMessage(error, m) ?? String(error),
+        }),
+      );
+    };
+    return (
+      <Button
+        key={`${server.pid}:${server.port}`}
+        data-quiet
+        size="xs"
+        variant="ghost"
+        className="min-w-0 max-w-64"
+        onClick={() => void open()}
+      >
+        <RowIcon row={row} className="size-4" />
+        <span className="truncate">{row.title}</span>
+        <span className="shrink-0 text-muted-foreground tabular-nums">:{server.port}</span>
+      </Button>
+    );
+  });
 }
 
 /** Somebody's numbers: a provider's limits, or the room on a machine. */

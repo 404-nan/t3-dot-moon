@@ -3,6 +3,11 @@ import {
   resolveThreadListStatus,
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
+import type {
+  DiscoveredLocalServer,
+  EnvironmentId,
+  PreviewSessionSnapshot,
+} from "@t3tools/contracts";
 import {
   backgroundWorkHoldsCompletion,
   isPullRequestWatchTask,
@@ -259,6 +264,27 @@ export const tasksOf = (
   const goal = goalOf(thread);
   return [...(goal ? [goal] : []), ...(crews.get(threadKeyOf(thread))?.tasks ?? [])];
 };
+
+/** What agents and terminals have running on a port, each with the thread that started it. */
+export const pagesOf = (
+  threads: ReadonlyArray<Thread>,
+  environmentId: EnvironmentId,
+  servers: ReadonlyArray<DiscoveredLocalServer>,
+) =>
+  servers.flatMap((server) => {
+    const starter = server.agent?.threadId ?? server.terminal?.threadId;
+    const thread = threads.find((one) => one.environmentId === environmentId && one.id === starter);
+    return thread ? [{ thread, server }] : [];
+  });
+
+/** The tab that shows a page already. One that could not load it does not count. */
+export const tabOn = (tabs: ReadonlyArray<PreviewSessionSnapshot>, port: number) =>
+  tabs.find(
+    ({ navStatus }) =>
+      (navStatus._tag === "Loading" || navStatus._tag === "Success") &&
+      URL.canParse(navStatus.url) &&
+      new URL(navStatus.url).port === String(port),
+  );
 
 export const ROW_HEIGHT = 52;
 export const LINE_HEIGHT = 28;
