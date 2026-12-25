@@ -106,6 +106,22 @@ Tell me in one or two lines where it stands and what you will do next.
 
 New work for a moon needs only step 2, in your own words.
 
+## Work in the cloud
+
+T3 Code has no thread for an agent that runs somewhere else, such as Claude Code on the web. The cockpit shows it for as long as something here waits for it. It knows the addresses of Claude Code, Codex, Cursor, Devin and Jules.
+
+1. Pick a branch name that is not taken. Tell the agent to push there once, when it is done.
+2. Start it, and keep the address of its session.
+3. Wait for each one with a background command of its own. The command holds the address, and its description says what the work is, such as "Fix the login":
+
+```bash
+until git ls-remote --exit-code --heads origin fix-login; do sleep 60; done # https://claude.ai/code/session_…
+```
+
+4. Give the command the longest time limit there is. Call `t3_background_wait` with its id and end your turn.
+
+It is listed under your thread from then on, and pressing it opens the session. When the branch arrives you are woken up. Read what changed, check it yourself and go on.
+
 ## What needs me?
 
 Read the threads. Do not message them. Answer in this order, one line each with the thread's `link`: questions and permissions, then new replies, then what stopped with an error. Leave out what is running fine. A reply in a moon's crew is the moon's to read, so leave that out as well. If the user tells you an answer, pass it on: `t3_pending_request` for a question that a thread is waiting on, else `t3_thread_send`. A permission only the user can give, so bring them the link.
