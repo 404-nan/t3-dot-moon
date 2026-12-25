@@ -50,7 +50,7 @@ Drag a list by its title to move it. The button at the top right hides any part,
 
 **Working now** lists everything under what started it: subagents and the ones they started, swarms, the agents of a workflow, agents in the cloud, a goal, the next round of a loop, a pull request it's watching, and the commands it waits for. Each agent shows its title, which AI it is and how long it has been going.
 
-A filled dot is running and a ring waits its turn. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. What doesn't fit shares one row of dots. Click it to see them all.
+A filled dot is running and a ring waits its turn. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. What doesn't fit shares one row of dots. Click it to see them all. The cards on the board and the map show the same agents.
 
 An agent in the cloud has no thread in T3 Code, so an agent here has to wait for it. [The skill](#let-an-agent-set-it-up) teaches yours to do that with Claude Code, Codex, Cursor, Devin and Jules. Click the row to open its session.
 

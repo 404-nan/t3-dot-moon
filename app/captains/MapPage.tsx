@@ -87,7 +87,7 @@ export function MapPage() {
               <T>Start a thread, and it shows up here.</T>
             </div>
           ) : (
-            <WorkTree board={work.board} open={work.open}>
+            <WorkTree work={work}>
               <WorkLists work={work} lists={["planned", "done"]} />
             </WorkTree>
           )}

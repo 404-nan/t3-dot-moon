@@ -31,12 +31,12 @@ export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
     <span
       role="img"
       aria-label={label}
-      className="inline-flex h-3 w-4.5 items-center justify-center gap-0.5 rounded-full bg-emerald-700 ring-2 ring-sidebar"
+      className="inline-flex h-3 w-4.5 items-center justify-center gap-0.5 rounded-full bg-foreground/85 ring-2 ring-sidebar"
     >
       {[0, 1, 2].map((dot) => (
         <span
           key={dot}
-          className="size-0.5 animate-pulse bg-white motion-reduce:animate-none"
+          className="size-0.5 animate-pulse bg-background motion-reduce:animate-none"
           style={{ animationDelay: `${dot * 200}ms` }}
         />
       ))}
@@ -46,8 +46,8 @@ export function PresenceBadge({ presence }: { presence: CaptainPresence }) {
       role="img"
       aria-label={label}
       className={cn(
-        "block size-2.5 rounded-full ring-2 ring-sidebar",
-        presence === "attention" ? "bg-amber-500" : "bg-blue-500",
+        "block rounded-full ring-2 ring-sidebar",
+        presence === "attention" ? "size-2.5 bg-warning" : "size-2 bg-foreground",
       )}
     />
   );
@@ -121,7 +121,7 @@ export function CaptainCard(props: {
       <div className="grid gap-1.5">
         {isBusy && doing
           ? fact(
-              <ActivityIcon className="size-3 text-emerald-600 dark:text-emerald-400" />,
+              <ActivityIcon className="size-3" />,
               <span className="line-clamp-2 break-words" dir="auto">
                 {doing}
               </span>,

@@ -64,11 +64,8 @@ svg.lucide-circle-dashed>:nth-child(2){opacity:.86}svg.lucide-circle-dashed>:nth
 [data-slot="sidebar"] .tracking-widest~.h-px{height:3px!important;background:radial-gradient(circle,rgb(var(--ink)/.17) 1px,transparent 1.4px) 0 50%/7px 3px repeat-x!important}
 /* 終わった印は字を出さず、小さい印だけ */
 [data-sidebar-row] .text-success-foreground:has(>svg){font-size:0!important;gap:0!important;color:rgb(var(--ink)/.6)!important}
-[data-slot="sidebar"] [role="img"].bg-blue-500{background:rgb(var(--ink))!important;width:7px;height:7px}
-[data-slot="sidebar"] [role="img"].bg-amber-500{background:var(--you)!important}
 [data-captain-crew]{border-inline-start-width:1px!important;border-color:rgb(var(--ink)/.16)!important}
 [data-drop-captain] button.rounded-full{background:none!important;padding-inline:0!important}
-[data-slot="sidebar"] [role="img"].bg-emerald-700{background:rgb(var(--ink))!important}[data-slot="sidebar"] [role="img"].bg-emerald-700>span{background:rgb(var(--sky))!important}
 /* あなたの番 = ここだけ色がつき、一覧の一番上へ上がる */
 [data-thread-item]:has([data-sidebar-row] :is(.text-indigo-600,.text-guest-foreground,.text-warning-foreground)>svg){order:-2}
 [data-thread-item]:has([data-sidebar-row] :is(.text-indigo-600,.text-guest-foreground,.text-warning-foreground,.text-error-foreground)>svg){padding-inline-start:0!important}

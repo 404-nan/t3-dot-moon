@@ -28,10 +28,9 @@ import { captainDefaultModel } from "./defaultModel";
 import { PixelAvatar } from "./PixelAvatar";
 import type { CardDraft, Routine } from "./routines";
 import { useCaptainActions } from "./useCaptainActions";
-import { captainOf, type useWork } from "./WorkPanel";
-import { CARD } from "./WorkTree";
+import { CARD } from "./WorkCard";
+import { captainOf, type Work } from "./WorkPanel";
 
-type Work = ReturnType<typeof useWork>;
 type Project = Work["projects"][number];
 /** Who gets a card: a captain in its own thread, or a new thread in a project. */
 type Destination = { readonly id: string; readonly name: string } & (

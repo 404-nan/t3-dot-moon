@@ -494,6 +494,8 @@ export function homeRows(
 export interface WorkItem {
   readonly thread: Thread;
   readonly captain: Captain | null;
+  /** The agents under it put it where it is, so nothing that is done to the thread moves it. */
+  readonly led?: boolean;
 }
 export type WorkColumn = "attention" | "working" | "unread" | "stopped" | "done";
 

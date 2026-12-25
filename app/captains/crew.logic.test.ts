@@ -1,7 +1,9 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { crewsOf, fitCrews, goalOf, railOf, runKeyOf, shareLines } from "./crew.logic";
+import { captainGroup, type CaptainPresence, workBoard } from "./captains.logic";
+import { crewsOf, fitCrews, goalOf, railOf, runKeyOf, shareLines, withCrews } from "./crew.logic";
 
 const at = (minute: number) => `2026-12-20T12:${String(minute).padStart(2, "0")}:00.000Z`;
 
@@ -15,11 +17,14 @@ const thread = (id: string, extra: Record<string, unknown> = {}) =>
     workflowRun: null,
     archivedAt: null,
     deletedAt: null,
+    settledOverride: null,
+    snoozedUntil: null,
     latestRun: null,
     runtime: null,
     source: {},
     pendingBackgroundTasks: [],
     createdAt: at(0),
+    updatedAt: at(0),
     ...extra,
   }) as unknown as EnvironmentThreadShell;
 
@@ -316,4 +321,85 @@ it("shares the free lines out and never spends one on a rest of one", () => {
   expect(shareLines([1, 2, 5], 3)).toEqual([1, 2, 2]);
   expect(shareLines([1, 2, 5], 99)).toEqual([1, 2, 5]);
   expect(shareLines([], 4)).toEqual([]);
+});
+
+describe("the board with its agents", () => {
+  const places = (
+    threads: ReadonlyArray<EnvironmentThreadShell>,
+    shown: Record<string, CaptainPresence> = {},
+  ) => {
+    const { captains: _, ...board } = withCrews(
+      workBoard(threads, at(20), ({ id }) => shown[id] ?? "idle"),
+      crewsOf(threads),
+    );
+    return Object.fromEntries(
+      Object.entries(board).flatMap(([column, items]) =>
+        items.map((item) => [
+          item.thread.id,
+          [column, ...(item.captain ? [item.captain.thread.id] : []), ...(item.led ? ["led"] : [])],
+        ]),
+      ),
+    );
+  };
+  const settled = { settledOverride: "settled" };
+  const asking = { hasPendingUserInput: true };
+
+  it("shows work as going on while its agents do, also when its own turn is over", () => {
+    expect(
+      places([
+        thread("quiet"),
+        thread("one", { ...under("quiet"), ...going(3) }),
+        thread("over", settled),
+        thread("two", { ...under("over"), ...going(3) }),
+        thread("still"),
+        thread("past", { ...under("still"), ...over(3) }),
+        thread("done", settled),
+      ]),
+    ).toEqual({
+      quiet: ["working", "led"],
+      over: ["working", "led"],
+      still: ["stopped"],
+      done: ["done"],
+    });
+  });
+
+  it("asks the user when an agent does, whatever the thread above it does", () => {
+    expect(
+      places(
+        [
+          thread("quiet"),
+          thread("one", { ...under("quiet"), ...going(3), ...asking }),
+          thread("busy"),
+          thread("two", { ...under("busy"), ...going(3), ...asking }),
+          thread("own", going(3)),
+        ],
+        { busy: "working", own: "working" },
+      ),
+    ).toEqual({
+      quiet: ["attention", "led"],
+      busy: ["attention", "led"],
+      own: ["working"],
+    });
+  });
+
+  it("leaves a reply where it waits to be read, and knows whose job each thread is", () => {
+    const group = captainGroup(ThreadId.make("cap"), {
+      name: "studio",
+      role: "Edits and sound",
+      look: { name: "clapperboard", color: "purple" },
+      section: null,
+    });
+    expect(
+      places(
+        [
+          thread("cap", { group }),
+          thread("reply"),
+          thread("one", { ...under("reply"), ...going(3) }),
+          thread("job", { group }),
+          thread("two", { ...under("job"), ...going(3) }),
+        ],
+        { reply: "unread" },
+      ),
+    ).toEqual({ reply: ["unread"], job: ["working", "cap", "led"] });
+  });
 });

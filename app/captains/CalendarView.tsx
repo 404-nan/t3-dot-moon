@@ -113,7 +113,7 @@ export function CalendarView(props: {
             aria-label={dateLabel(day, { weekday: "long", month: "long", day: "numeric" })}
             aria-pressed={chosen === day}
             onClick={() => setChosen((current) => (current === day ? null : day))}
-            className="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border border-transparent py-1.5 outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:border-indigo-500/40 aria-pressed:bg-indigo-500/12"
+            className="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border border-transparent py-1.5 outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:border-foreground/25 aria-pressed:bg-foreground/8"
           >
             <span className="text-2xs text-sidebar-muted-foreground">
               {dateLabel(day, { weekday: "narrow" })}
@@ -121,14 +121,14 @@ export function CalendarView(props: {
             <span
               className={cn(
                 "text-sm tabular-nums",
-                day === days[0] && "font-semibold text-indigo-600 dark:text-indigo-300",
+                day === days[0] && "font-semibold text-foreground",
               )}
             >
               {new Date(day).getDate()}
             </span>
             <span
               aria-hidden
-              className={cn("size-1 rounded-full", runsOn(day).length > 0 && "bg-blue-500")}
+              className={cn("size-1 rounded-full", runsOn(day).length > 0 && "bg-foreground/60")}
             />
           </button>
         ))}

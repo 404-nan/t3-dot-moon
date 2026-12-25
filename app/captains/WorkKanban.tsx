@@ -24,18 +24,24 @@ import {
   type WorkItem,
 } from "./captains.logic";
 import { CardEditor, destinationOf } from "./CardEditor";
+import { type Flow, useFlows } from "./Crew";
+import { tasksOf } from "./crew.logic";
 import { MoonPhase } from "./MoonPhase";
 import { PixelAvatar } from "./PixelAvatar";
 import type { Routine } from "./routines";
 import { type Held, startSidebarDrag, useBoardHandler, useSidebarDrag } from "./sidebarDrag";
 import { useCaptainActions } from "./useCaptainActions";
-import { captainOf, type useWork, WorkLists } from "./WorkPanel";
-import { CARD } from "./WorkTree";
+import { FlowCard, WorkCard } from "./WorkCard";
+import { captainOf, type Work, WorkLists } from "./WorkPanel";
 
-/** One thing on the board. A place of null is a captain's own thread, which nobody moves. */
+/**
+ * One thing on the board. A place of null is what nobody moves: a captain's own thread, a thread
+ * that stands where its agents put it, and a workflow run.
+ */
 type Entry =
   | { readonly key: string; readonly place: "card"; readonly routine: Routine }
-  | { readonly key: string; readonly place: WorkColumn | null; readonly item: WorkItem };
+  | { readonly key: string; readonly place: WorkColumn | null; readonly item: WorkItem }
+  | { readonly key: string; readonly place: null; readonly flow: Flow };
 
 const COLUMNS: Record<BoardColumn, { readonly label: string; readonly empty: string }> = {
   next: { label: msg("Up next"), empty: "" },
@@ -62,8 +68,9 @@ const MAX_WITH_WORDS = 8;
 const HOLD_MS = 1500;
 
 /** All work by where it stands. A move carries out what the column means. */
-export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork> }) {
-  const { board, cards, projects } = work;
+export function WorkKanban({ work }: { readonly work: Work }) {
+  const { board, cards, projects, crews } = work;
+  const flows = useFlows(work);
   const gt = useGT();
   const m = useMessages();
   const navigate = useNavigate();
@@ -90,12 +97,18 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
 
   const entry = (item: WorkItem): Entry => {
     const key = threadKeyOf(item.thread);
-    return { key, place: boardPlace(board, key), item };
+    return { key, place: item.led ? null : boardPlace(board, key), item };
   };
+  const runs = (urgent: boolean) =>
+    flows
+      .filter((flow) => flow.urgent === urgent)
+      .map((flow): Entry => ({ key: flow.key, place: null, flow }));
+  const urgentRuns = runs(true);
+  const warn = board.attention.length + urgentRuns.length > 0;
   const home: Record<BoardColumn, ReadonlyArray<Entry>> = {
     next: cards.map((routine) => ({ key: routine.task.id, place: "card", routine })),
-    working: board.working.map(entry),
-    yours: [...board.attention, ...board.unread].map(entry),
+    working: [...board.working.map(entry), ...runs(false)],
+    yours: [...board.attention.map(entry), ...urgentRuns, ...board.unread.map(entry)],
     paused: board.stopped.map(entry),
     done: board.done.map(entry),
   };
@@ -112,6 +125,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
 
   const carryOut = async (one: Entry, move: BoardMove): Promise<boolean> => {
     if ("routine" in one) return actions.startCard(one.routine);
+    if ("flow" in one) return false;
     const { thread } = one.item;
     const ref = scopeThreadRef(thread.environmentId, thread.id);
     if (move === "continue") return actions.resume(thread);
@@ -163,7 +177,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
     });
   };
 
-  const openMenu = async (event: MouseEvent, one: Entry) => {
+  const openMenu = async (event: MouseEvent, one: Exclude<Entry, { readonly flow: Flow }>) => {
     event.preventDefault();
     const box = event.currentTarget.getBoundingClientRect();
     const at =
@@ -175,7 +189,9 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
       return what === null ? [] : [{ id: column as string, label: m(DOES[what]) }];
     });
     const busyCaptain =
-      one.place === null && home.working.includes(one) ? [{ id: "stop", label: gt`Stop` }] : [];
+      "item" in one && one.place === null && !one.item.led && home.working.includes(one)
+        ? [{ id: "stop", label: gt`Stop` }]
+        : [];
     const picked = await readLocalApi()?.contextMenu.show<string>(
       "routine" in one
         ? [
@@ -198,6 +214,12 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
   };
 
   const card = (column: BoardColumn) => (one: Entry, index: number) => {
+    if ("flow" in one)
+      return (
+        <li key={one.key}>
+          <FlowCard work={work} flow={one.flow} />
+        </li>
+      );
     if ("routine" in one && editing === one.key)
       return (
         <li key={one.key}>
@@ -208,6 +230,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
     const item = "item" in one ? one.item : null;
     const captain = routine ? captainOf(board.captains, routine) : (item?.captain ?? null);
     const asks = item !== null && board.attention.includes(item);
+    const live = column === "working" || column === "yours";
     const where = routine
       ? { environmentId: routine.environmentId, projectId: routine.task.projectId }
       : item?.thread;
@@ -232,15 +255,12 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
           });
         }}
       >
-        <button
-          type="button"
+        <WorkCard
+          work={work}
           title={routine?.task.prompt ?? item?.thread.title}
+          urgent={asks}
+          tasks={item && live ? tasksOf(item.thread, crews) : []}
           onClick={() => (routine ? edit(routine) : item && work.open(item.thread))}
-          className={cn(
-            CARD,
-            "block w-full min-w-0 cursor-pointer p-3 text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-ring",
-            asks ? "border-warning" : "border-sidebar-border",
-          )}
         >
           <span
             className={cn(
@@ -253,7 +273,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
           >
             {routine?.task.title ?? item?.thread.title}
           </span>
-          {item && (column === "working" || column === "yours") && index < MAX_WITH_WORDS ? (
+          {item && live && index < MAX_WITH_WORDS ? (
             <Words item={item} working={column === "working"} />
           ) : null}
           <span
@@ -266,7 +286,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
             <span className={cn("min-w-0 flex-1 truncate", asks && "font-medium text-warning")}>
               {asks
                 ? gt`Needs your answer`
-                : ((one.place === null ? null : captain?.thread.title) ?? project?.title)}
+                : ((captain?.key === one.key ? null : captain?.thread.title) ?? project?.title)}
             </span>
             {column === "working" ? <PresenceBadge presence="working" /> : null}
             {item ? (
@@ -275,7 +295,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
               </span>
             ) : null}
           </span>
-        </button>
+        </WorkCard>
         <button
           type="button"
           aria-label={gt`Actions`}
@@ -338,7 +358,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
             className={cn(
               "flex h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-sidebar-muted-foreground text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
               inView === index && "bg-accent text-foreground",
-              column === "yours" && board.attention.length > 0 && "text-warning",
+              column === "yours" && warn && "text-warning",
             )}
           >
             <span className="flex items-center gap-1.5 tabular-nums">
@@ -372,7 +392,7 @@ export function WorkKanban({ work }: { readonly work: ReturnType<typeof useWork>
               does={does}
               dim={held !== null && does === null && !from}
               over={over === column}
-              warn={column === "yours" && board.attention.length > 0}
+              warn={column === "yours" && warn}
             >
               {column === "next" ? next : null}
               {shown.length > 0 ? (

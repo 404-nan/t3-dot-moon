@@ -664,7 +664,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
       return <span className="text-warning">{gt`Needs your answer`}</span>;
     if (own === "working" || busy > 0)
       return (
-        <span className="text-emerald-600 dark:text-emerald-400">
+        <span className="text-foreground/70">
           {busy > 0
             ? gt`${plural(
                 { count: busy },

@@ -8,7 +8,7 @@ import {
   isPullRequestWatchTask,
 } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 
-import { isOwnRow, threadKeyOf } from "./captains.logic";
+import { isOwnRow, threadKeyOf, type workBoard, type WorkItem } from "./captains.logic";
 
 type Thread = EnvironmentThreadShell;
 type BackgroundTask = Thread["pendingBackgroundTasks"][number];
@@ -204,6 +204,39 @@ export function crewsOf(threads: ReadonlyArray<Thread>): ReadonlyMap<string, Cre
   return crews;
 }
 
+/**
+ * The board, with each thread where its agents put it. They can work on, or ask for the user, under
+ * a thread that is done itself or that is out of reach.
+ */
+export function withCrews(
+  board: ReturnType<typeof workBoard>,
+  crews: ReadonlyMap<string, Crew>,
+): ReturnType<typeof workBoard> {
+  const crewOf = ({ thread }: WorkItem) => crews.get(threadKeyOf(thread));
+  const listed = new Set(
+    [...board.attention, ...board.working, ...board.unread].map(({ thread }) =>
+      threadKeyOf(thread),
+    ),
+  );
+  const led = [...crews].flatMap(([key, { lead }]): WorkItem[] => {
+    if (!lead || listed.has(key)) return [];
+    const { group } = lead;
+    const captain = board.captains.find(({ thread }) => group && thread.group?.id === group.id);
+    return [{ thread: lead, captain: captain ?? null, led: true }];
+  });
+  const busy = [...board.working, ...led];
+  return {
+    ...board,
+    attention: [
+      ...board.attention,
+      ...busy.filter((item) => crewOf(item)?.asks).map((item) => ({ ...item, led: true })),
+    ],
+    working: busy.filter((item) => !crewOf(item)?.asks),
+    stopped: board.stopped.filter((item) => !crewOf(item)),
+    done: board.done.filter((item) => !crewOf(item)),
+  };
+}
+
 /** What a thread keeps working toward by itself, as the first line under its row. */
 export const goalOf = (thread: Thread): CrewTask | null =>
   thread.goal?.status === "active"
@@ -217,6 +250,15 @@ export const goalOf = (thread: Thread): CrewTask | null =>
         depth: 1,
       }
     : null;
+
+/** What hangs under the row or the card of a thread. */
+export const tasksOf = (
+  thread: Thread,
+  crews: ReadonlyMap<string, Crew>,
+): ReadonlyArray<CrewTask> => {
+  const goal = goalOf(thread);
+  return [...(goal ? [goal] : []), ...(crews.get(threadKeyOf(thread))?.tasks ?? [])];
+};
 
 export const ROW_HEIGHT = 52;
 export const LINE_HEIGHT = 28;

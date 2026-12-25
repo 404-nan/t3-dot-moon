@@ -17,7 +17,6 @@ import {
   displayLimitWindows,
 } from "@t3tools/shared/usageLimits";
 import { formatResetsIn } from "@t3tools/shared/usageLimitsCopy";
-import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { type Msg, msg, T, useGT, useMessages } from "gt-react";
 import { EllipsisIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
@@ -25,12 +24,10 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { formatBytes } from "../../lib/formatBytes";
-import { readLocalApi } from "../../localApi";
 import { cn } from "~/lib/utils";
 import { useEnvironments } from "../../state/environments";
 import { environmentHostPressureAtom, environmentPresentations } from "../../state/presentation";
 import { serverEnvironment } from "../../state/server";
-import { formatElapsedDurationLabel } from "../../timestampFormat";
 import { percentOf, summarizeHostStorage } from "../chat/ThreadDetailsMachineLoad.logic";
 import { nextPoolReset } from "../chat/ThreadDetailsUsage.logic";
 import { providerClients } from "../settings/providerDriverMeta";
@@ -40,12 +37,11 @@ import { useArrived } from "./arrived";
 import { useLatest } from "./CaptainCard";
 import { threadKeyOf, type WorkItem } from "./captains.logic";
 import { CardEditor } from "./CardEditor";
-import { CrewLines, useFamilies, useRuns } from "./Crew";
-import { type CrewTask, crewsOf, familyKeyOf, fitCrews, goalOf, runKeyOf } from "./crew.logic";
+import { CrewLines, type Flow, useFamilies, useFlows } from "./Crew";
+import { type CrewTask, familyKeyOf, fitCrews, tasksOf } from "./crew.logic";
 import { HorizonStage, TEAM_HEIGHT } from "./HorizonTeam";
-import { RowIcon, showView, type useWork, useWorkRows, type WorkRow } from "./WorkPanel";
+import { RowIcon, showView, useWorkRows, type Work, type WorkRow } from "./WorkPanel";
 
-type Work = ReturnType<typeof useWork>;
 type Tone = "error" | "warning" | null;
 
 /** What the page can show, in the order it starts with. */
@@ -398,11 +394,9 @@ function Lists(props: {
   readonly hide: (key: ListKey) => void;
 }) {
   const { work, wide, keys, move } = props;
-  const { board } = work;
-  const m = useMessages();
-  const navigate = useNavigate();
+  const { board, crews } = work;
   const { ofThread, ofRun, ofCard } = useWorkRows(work);
-  const runs = useRuns(work.threads.map(({ environmentId }) => environmentId));
+  const flows = useFlows(work);
   const box = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
@@ -413,61 +407,36 @@ function Lists(props: {
   // A finger scrolls the page instead. The menu on each list moves it as well.
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }));
 
-  const crews = crewsOf(work.threads);
   const families = useFamilies(
     [...crews.values()].flatMap(({ tasks }) => tasks.map(({ thread }) => thread)),
   );
-  const crewOf = ({ thread }: WorkItem) => crews.get(threadKeyOf(thread));
   const row = (item: WorkItem, working = false): Row => {
     const own = ofThread(item);
-    const goal = goalOf(item.thread);
-    const crew = crewOf(item);
     return {
       ...own,
       line: <LastLine thread={item.thread} row={own} working={working} />,
-      tasks: [...(goal ? [goal] : []), ...(crew?.tasks ?? [])],
-      done: families.has(familyKeyOf(item.thread)) ? crew?.done : undefined,
+      tasks: tasksOf(item.thread, crews),
+      done: families.has(familyKeyOf(item.thread))
+        ? crews.get(threadKeyOf(item.thread))?.done
+        : undefined,
     };
   };
-  const flow = ({ environmentId, run }: (typeof runs)[number]): Row => {
-    const key = runKeyOf(environmentId, run.runId);
-    return {
-      key,
-      captain: null,
-      project: undefined,
-      icon: <WorkflowIcon aria-hidden className="size-4 opacity-70" />,
-      title: run.title,
-      time: formatElapsedDurationLabel(run.startedAt, work.now, m),
-      line: run.progress?.step?.name ?? run.detail,
-      onClick: () =>
-        void navigate({ to: "/workflows", search: { env: environmentId, run: run.runId } }),
-      tasks: crews.get(key)?.tasks ?? [],
-    };
-  };
-
-  // Agents can work on under a thread that is done itself, or whose own thread is out of reach.
-  const listed = new Set(
-    [...board.attention, ...board.working, ...board.unread].map(({ thread }) =>
-      threadKeyOf(thread),
-    ),
-  );
-  const led = [...crews].flatMap(([key, { lead }]): WorkItem[] => {
-    if (!lead || listed.has(key)) return [];
-    const { group } = lead;
-    const captain = board.captains.find(({ thread }) => group && thread.group?.id === group.id);
-    return [{ thread: lead, captain: captain ?? null }];
+  const flow = (run: Flow): Row => ({
+    ...run,
+    captain: null,
+    project: undefined,
+    icon: <WorkflowIcon aria-hidden className="size-4 opacity-70" />,
   });
-  const busy = [...board.working, ...led];
-  const asks = (item: WorkItem) => crewOf(item)?.asks ?? false;
+
   const rows: Readonly<Record<ListKey, ReadonlyArray<Row>>> = {
     waiting: [
-      ...[...board.attention, ...busy.filter(asks)].map((item) => row(item)),
-      ...runs.filter(({ urgent }) => urgent).map(flow),
+      ...board.attention.map((item) => row(item)),
+      ...flows.filter(({ urgent }) => urgent).map(flow),
       ...board.unread.map((item) => row(item)),
     ],
     working: [
-      ...busy.filter((item) => !asks(item)).map((item) => row(item, true)),
-      ...runs.filter(({ urgent }) => !urgent).map(flow),
+      ...board.working.map((item) => row(item, true)),
+      ...flows.filter(({ urgent }) => !urgent).map(flow),
     ],
     coming: [...work.cards.map(ofCard), ...work.planned.map(ofRun)].map((one) => ({
       ...one,
@@ -605,9 +574,7 @@ function List(props: {
                   lines={fit[index]!}
                   opened={opened === row.key}
                   onToggle={() => setOpened(opened === row.key ? null : row.key)}
-                  onOpen={({ thread, url }) =>
-                    url ? void readLocalApi()?.shell.openExternal(url) : props.work.open(thread)
-                  }
+                  open={props.work.open}
                   now={props.work.now}
                 />
               ) : null}

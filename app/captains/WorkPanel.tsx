@@ -27,6 +27,7 @@ import {
   type WorkColumn,
   type WorkItem,
 } from "./captains.logic";
+import { crewsOf, withCrews } from "./crew.logic";
 import { PixelAvatar } from "./PixelAvatar";
 import { startSidebarDrag } from "./sidebarDrag";
 import {
@@ -145,6 +146,7 @@ export function useWork() {
   const routines = useRoutines([
     ...new Set([...threads, ...projects].map(({ environmentId }) => environmentId)),
   ]);
+  const crews = crewsOf(threads);
   return {
     now,
     threads,
@@ -153,7 +155,11 @@ export function useWork() {
     cards: routines
       .filter(({ task }) => isCard(task))
       .toSorted((a, b) => Date.parse(b.task.createdAt) - Date.parse(a.task.createdAt)),
-    board: workBoard(threads, minute, (thread) => threadPresence(thread, lastVisited(thread)), m),
+    crews,
+    board: withCrews(
+      workBoard(threads, minute, (thread) => threadPresence(thread, lastVisited(thread)), m),
+      crews,
+    ),
     // Each task once, at its next run. The calendar shows every run.
     planned: plannedRuns(routines, dayStart(now, DAYS)).filter(
       (run, index, runs) => runs.findIndex(({ task }) => task.id === run.task.id) === index,
@@ -165,6 +171,8 @@ export function useWork() {
       }),
   };
 }
+
+export type Work = ReturnType<typeof useWork>;
 
 /** The captain that a task posts to. */
 export const captainOf = (captains: ReadonlyArray<Captain>, routine: Routine): Captain | null =>
@@ -181,7 +189,7 @@ export interface WorkRow {
   readonly onPointerDown?: ((event: PointerEvent) => void) | undefined;
 }
 
-export function useWorkRows({ now, threads, projects, board, open }: ReturnType<typeof useWork>) {
+export function useWorkRows({ now, threads, projects, board, open }: Work) {
   const navigate = useNavigate();
   const projectOf = (environmentId: EnvironmentId, projectId: ProjectId) =>
     projects.find((one) => one.environmentId === environmentId && one.id === projectId);
@@ -205,7 +213,7 @@ export function useWorkRows({ now, threads, projects, board, open }: ReturnType<
         },
       };
     },
-    ofRun: (entry: ReturnType<typeof useWork>["planned"][number]): WorkRow => {
+    ofRun: (entry: Work["planned"][number]): WorkRow => {
       const thread = postsToThread(entry.task)
         ? threads.find(
             (t) => t.environmentId === entry.environmentId && t.id === entry.task.threadId,
@@ -262,7 +270,7 @@ export function RowIcon(props: { readonly row: WorkRow; readonly className: stri
 }
 
 export function WorkLists(props: {
-  readonly work: ReturnType<typeof useWork>;
+  readonly work: Work;
   readonly lists?: ReadonlyArray<ListKey>;
   /** Only beside the sidebar's captains, where one can take a thread. */
   readonly draggable?: boolean;

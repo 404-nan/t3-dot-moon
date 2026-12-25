@@ -3,6 +3,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/model
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import { threadFamilyRead } from "@t3tools/client-runtime/state/threads";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { useNavigate } from "@tanstack/react-router";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { T, useGT, useMessages } from "gt-react";
@@ -10,20 +11,31 @@ import { CloudIcon, EyeIcon, GitPullRequestIcon, SquareTerminalIcon } from "luci
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
+import { readLocalApi } from "../../localApi";
 import { providersIgnoringCheckedAtAtom, serverEnvironment } from "../../state/server";
 import { threadFamilies } from "../../state/threads";
 import { formatElapsedDurationLabel } from "../../timestampFormat";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { threadKeyOf } from "./captains.logic";
-import { type CrewState, type CrewTask, familyKeyOf, LINE_HEIGHT, railOf } from "./crew.logic";
+import {
+  type CrewState,
+  type CrewTask,
+  familyKeyOf,
+  LINE_HEIGHT,
+  railOf,
+  runKeyOf,
+} from "./crew.logic";
+import type { Work } from "./WorkPanel";
 
 const MIDDLE = LINE_HEIGHT / 2;
-/** The first line of dots runs under the middle of the icon above it. */
-const LEFT = 20.5;
-const STEP = 20;
-/** From the middle of a dot to its title, which starts where the title above it starts. */
-const TITLE = 23.5;
-const MOST_DOTS = 12;
+
+/**
+ * Where the first dots stand, how much further in the next level is, from the middle of a dot to
+ * its title, and how many dots one line takes. In a list the dots run under the middle of the icon
+ * above them, and the titles start where the title above them starts. A card has no room for that.
+ */
+const IN_LIST = { left: 20.5, step: 20, title: 23.5, dots: 12 };
+const IN_CARD = { left: 15.5, step: 14, title: 14, dots: 5 };
 
 const DOTS: Readonly<Record<CrewState, string>> = {
   attention: "fill-warning stroke-warning",
@@ -36,9 +48,10 @@ function Rail(props: {
   readonly depths: ReadonlyArray<number>;
   readonly index: number;
   readonly tasks: ReadonlyArray<CrewTask>;
+  readonly at: typeof IN_LIST;
 }) {
-  const { depths, index, tasks } = props;
-  const x = LEFT + STEP * (depths[index]! - 1);
+  const { depths, index, tasks, at } = props;
+  const x = at.left + at.step * (depths[index]! - 1);
   const round = tasks.length === 1 && ["goal", "loop"].includes(tasks[0]!.kind);
   return (
     <svg
@@ -48,7 +61,7 @@ function Rail(props: {
       className="absolute start-0 top-0 fill-none rtl:-scale-x-100"
     >
       <path
-        d={railOf(depths, index, { left: LEFT, step: STEP, gap: round ? 9 : 7 })}
+        d={railOf(depths, index, { ...at, gap: round ? 9 : 7 })}
         className="stroke-foreground/20"
       />
       {round ? (
@@ -73,7 +86,7 @@ function TaskIcon({ task: { kind, thread } }: { readonly task: CrewTask }) {
   const providers = useAtomValue(providersIgnoringCheckedAtAtom(thread.environmentId));
   const own = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
   const provider = providers.find(({ instanceId }) => instanceId === own);
-  const className = "size-3 shrink-0 opacity-60";
+  const className = "size-3 shrink-0 opacity-60 @max-[13rem]:hidden";
   if (kind === "cloud") return <CloudIcon aria-hidden className={className} />;
   if (kind === "command") return <SquareTerminalIcon aria-hidden className={className} />;
   if (kind === "monitor") return <EyeIcon aria-hidden className={className} />;
@@ -89,25 +102,29 @@ function TaskIcon({ task: { kind, thread } }: { readonly task: CrewTask }) {
   );
 }
 
-/** The agents of one row, each on a line of its own while there is room. */
+/** The agents of one row or card, each on a line of its own while there is room. */
 export function CrewLines(props: {
   readonly tasks: ReadonlyArray<CrewTask>;
   /** How many of them get a line. The others share one, which opens them all. */
   readonly lines: number;
   readonly opened: boolean;
   readonly onToggle: () => void;
-  readonly onOpen: (task: CrewTask) => void;
+  readonly open: (thread: EnvironmentThreadShell) => void;
   readonly now: number;
+  readonly inCard?: boolean;
 }) {
-  const { tasks, opened, now } = props;
+  const { tasks, opened, now, inCard } = props;
+  const at = inCard ? IN_CARD : IN_LIST;
   const gt = useGT();
   const m = useMessages();
   const shown = opened ? tasks : tasks.slice(0, props.lines);
   const rest = tasks.slice(shown.length);
+  const dots = rest.slice(0, at.dots);
   const depths = [...shown.map(({ depth }) => depth), ...(rest.length > 0 ? [1] : [])];
   const row = (tone: string) =>
     cn(
-      "relative flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md pe-2 text-start outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+      "relative flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md text-start outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+      inCard ? "pe-3" : "pe-2",
       tone,
     );
   const titleOf = ({ kind, title }: CrewTask) => {
@@ -121,27 +138,34 @@ export function CrewLines(props: {
     return since && formatElapsedDurationLabel(since, now, m);
   };
   return (
-    <div role="list" className="relative pb-1">
-      <span
-        aria-hidden
-        className="absolute start-5 -top-[11px] h-[11px] w-px bg-foreground/20"
-      />
+    <div role="list" className="@container relative pb-1">
+      {inCard ? null : (
+        <span
+          aria-hidden
+          className="absolute start-5 -top-[11px] h-[11px] w-px bg-foreground/20"
+        />
+      )}
       {shown.map((task, index) => (
         <div key={task.key} role="listitem" data-crew-row={task.state}>
           <button
             type="button"
             title={titleOf(task)}
-            onClick={() => props.onOpen(task)}
-            style={{ paddingInlineStart: LEFT + STEP * (task.depth - 1) + TITLE }}
+            onClick={() =>
+              task.url
+                ? void readLocalApi()?.shell.openExternal(task.url)
+                : props.open(task.thread)
+            }
+            style={{ paddingInlineStart: at.left + at.step * (task.depth - 1) + at.title }}
             className={row("text-[13px]")}
           >
-            <Rail depths={depths} index={index} tasks={[task]} />
+            <Rail depths={depths} index={index} tasks={[task]} at={at} />
             <span
               data-quiet
               dir="auto"
               className={cn(
                 "min-w-0 flex-1 truncate",
                 task.kind === "goal" && "text-muted-foreground",
+                task.state === "attention" && "@max-[13rem]:text-warning",
               )}
             >
               {titleOf(task)}
@@ -151,7 +175,9 @@ export function CrewLines(props: {
               data-quiet
               className={cn(
                 "shrink-0 text-xs tabular-nums empty:hidden",
-                task.state === "attention" ? "text-warning" : "text-muted-foreground",
+                task.state === "attention"
+                  ? "text-warning @max-[13rem]:sr-only"
+                  : "text-muted-foreground @max-[13rem]:hidden",
               )}
             >
               {time(task)}
@@ -164,16 +190,13 @@ export function CrewLines(props: {
           type="button"
           aria-expanded={opened}
           onClick={props.onToggle}
-          style={{
-            paddingInlineStart:
-              LEFT + TITLE + 10 * Math.max(0, Math.min(MOST_DOTS, rest.length) - 2),
-          }}
+          style={{ paddingInlineStart: at.left + Math.max(at.title, 10 * dots.length + 3.5) }}
           className={row("text-muted-foreground text-xs hover:text-foreground")}
         >
           {opened ? null : (
-            <Rail depths={depths} index={shown.length} tasks={rest.slice(0, MOST_DOTS)} />
+            <Rail depths={depths} index={shown.length} tasks={dots} at={at} />
           )}
-          <span data-quiet>
+          <span data-quiet className="truncate">
             {opened ? gt`Show less` : gt`${{ count: rest.length }} more`}
           </span>
         </button>
@@ -208,20 +231,33 @@ export function useFamilies(agents: ReadonlyArray<EnvironmentThreadShell>): Read
 
 const LIVE = ["running", "waiting", "paused"];
 
-/** The workflow runs that have not ended, and whether one needs the user to go on. */
-export function useRuns(environmentIds: Iterable<EnvironmentId>) {
-  const key = JSON.stringify([...new Set(environmentIds)].toSorted());
-  return useAtomValue(serverEnvironment.workflowsLiveAcross(key)).flatMap(
+/** The workflow runs that have not ended, as the rows and the cards show them. */
+export function useFlows({ threads, crews, now }: Work) {
+  const m = useMessages();
+  const navigate = useNavigate();
+  const machines = [...new Set(threads.map(({ environmentId }) => environmentId))].toSorted();
+  return useAtomValue(serverEnvironment.workflowsLiveAcross(JSON.stringify(machines))).flatMap(
     ({ environmentId, result }) => {
       const live = Option.getOrUndefined(AsyncResult.value(result));
       const asked = new Set(live?.questions.map(({ runId }) => runId));
       return (live?.runs ?? [])
         .filter(({ status }) => LIVE.includes(status))
-        .map((run) => ({
-          environmentId,
-          run,
-          urgent: asked.has(run.runId) || (run.status === "paused" && run.resumesAt === null),
-        }));
+        .map((run) => {
+          const key = runKeyOf(environmentId, run.runId);
+          return {
+            key,
+            title: run.title,
+            time: formatElapsedDurationLabel(run.startedAt, now, m),
+            line: run.progress?.step?.name ?? run.detail,
+            tasks: crews.get(key)?.tasks ?? [],
+            /** It goes on only once the user does something. */
+            urgent: asked.has(run.runId) || (run.status === "paused" && run.resumesAt === null),
+            onClick: () =>
+              void navigate({ to: "/workflows", search: { env: environmentId, run: run.runId } }),
+          };
+        });
     },
   );
 }
+
+export type Flow = ReturnType<typeof useFlows>[number];
