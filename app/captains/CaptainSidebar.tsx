@@ -52,9 +52,11 @@ import { CaptainCard, moodOf, nextRunLabel, PresenceBadge } from "./CaptainCard"
 import { CaptainDialog, SectionDialog } from "./CaptainDialog";
 import {
   activityOf,
+  askOf,
   type Captain,
   captainGroup,
   type CaptainLook,
+  captainPresenceOf,
   crewReadFor,
   openThreads,
   placeBefore,
@@ -65,11 +67,14 @@ import {
   type SidebarPartition,
   threadKeyOf,
   urgentPresence,
+  waitingThread,
   WORKING_KEY,
 } from "./captains.logic";
 import { CustomizePanel, ROW_STYLES, SORTS, VIEWS } from "./CustomizePanel";
+import { Silent } from "./Crew";
+import { MoonRow } from "./MoonRow";
 import { PixelAvatar } from "./PixelAvatar";
-import { usePresence } from "./presence";
+import { usePresence, useSilent } from "./presence";
 import { nextRun, routinesOf, useRoutines } from "./routines";
 import { RoutinesDialog } from "./RoutinesDialog";
 import {
@@ -291,7 +296,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   const m = useMessages();
   const { partition, arranged, routeThreadKey } = props;
   const { captains } = partition;
-  const { tiles, rows, sections, collapsed, prefsOf } = arranged;
+  const { branches, root, tiles, rows, sections, collapsed, prefsOf } = arranged;
   const { options } = useSidebarOptions();
   const views = useThreadViews(props.threads, partition);
   const routines = useRoutines(props.connectedEnvironmentIds);
@@ -313,11 +318,8 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   // Under every name, the same machine says nothing.
   const onOneMachine = new Set(captains.map(({ thread }) => thread.environmentId)).size < 2;
   const presenceOf = usePresence();
-  const captainPresence = (captain: Captain) =>
-    urgentPresence([
-      presenceOf(captain.thread),
-      ...captain.workers.map(presenceOf).filter((presence) => presence !== "unread"),
-    ]);
+  const silent = useSilent();
+  const captainPresence = (captain: Captain) => captainPresenceOf(captain, presenceOf);
   const sectionNames = sections.map((section) => section.name);
   const sectionNamed = (key: string) => sections.find((section) => section.key === key) ?? null;
   const captainWith = (key: string) => captains.find((captain) => captain.key === key) ?? null;
@@ -352,11 +354,14 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
         label: gt({ context: "menu, place in the sidebar" })`Show in`,
         separatorBefore: true,
         children: [
-          { id: "tile", label: gt`Top, as a big tile`, checked: captain.tile },
+          // In the list, a tile is a row like the others.
+          ...(branches
+            ? []
+            : [{ id: "tile", label: gt`Top, as a big tile`, checked: captain.tile }]),
           {
             id: "row",
             label: gt`Top, as a row`,
-            checked: !captain.tile && captain.section === null,
+            checked: (branches || !captain.tile) && captain.section === null,
           },
           ...sections.map((section, index) => ({
             id: `section:${section.key}`,
@@ -389,7 +394,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
       if (confirmed) props.onArchive(refOf(thread));
     } else
       void actions.placeCaptain(captain, {
-        tile: picked === "tile",
+        tile: picked === "tile" || (picked === "row" && branches && captain.tile),
         section: picked.startsWith("section:")
           ? (sectionNamed(picked.slice("section:".length))?.name ?? null)
           : null,
@@ -509,15 +514,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   };
 
   const orderCaptain = (key: string, before: string | null) =>
-    arranged.setCaptainOrder(
-      placeBefore(
-        [...tiles, ...rows, ...sections.flatMap((section) => section.captains)].map(
-          (captain) => captain.key,
-        ),
-        [key],
-        before,
-      ),
-    );
+    arranged.setCaptainOrder(placeBefore(arranged.captainKeys, [key], before));
 
   const holds = (section: Section, threads: ReadonlyArray<Thread>) => {
     const keys = section.threads.map(threadKeyOf);
@@ -539,7 +536,8 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
         orderCaptain(captain.key, to.before);
       if (to.kind === "tiles") void actions.placeCaptain(captain, { tile: true, section: null });
       else if (to.kind === "top")
-        void actions.placeCaptain(captain, { tile: false, section: null });
+        // Tiles and rows are both branches, so a move between them changes nothing.
+        void actions.placeCaptain(captain, { tile: branches && captain.tile, section: null });
       else if (to.kind === "section") {
         const section = sectionNamed(to.key);
         if (section) void actions.placeCaptain(captain, { tile: false, section: section.name });
@@ -681,7 +679,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
         type="button"
         aria-expanded={isExpanded}
         aria-label={gt`Threads under ${{ name: captain.thread.title }}: ${{ count: captain.workers.length }}`}
-        onClick={() => arranged.toggleCrew(captain.key)}
+        onClick={() => arranged.toggleCrew(captain)}
         className="flex h-4 cursor-pointer items-center gap-0.5 rounded-full bg-sidebar-control-surface px-1.5 text-2xs text-sidebar-muted-foreground tabular-nums outline-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         {captain.workers.length}
@@ -689,6 +687,79 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
           className={cn("size-2.5 transition-transform", !isExpanded && "-rotate-90")}
         />
       </button>
+    );
+  };
+
+  const askLabel = (thread: Thread): ReactNode => {
+    const since = silent.get(threadKeyOf(thread));
+    if (since) return <Silent since={since} now={now} />;
+    const ask = askOf(thread);
+    if (ask === "allow") return gt({ context: "button, opens a permission request" })`Allow`;
+    if (ask === "answer") return gt({ context: "button, opens a question" })`Answer`;
+    if (ask === "stopped") return gt({ context: "button, opens a thread with an error" })`Stopped`;
+    return gt({ context: "button, opens a thread that needs the user" })`Look`;
+  };
+
+  /** The moon in the list view: a branch of the first one. */
+  const moonRow = (captain: Captain) => {
+    const { key, thread } = captain;
+    const isActive = key === routeThreadKey;
+    const isExpanded = arranged.showsCrew(captain);
+    const waiting = waitingThread(captain, presenceOf);
+    const presence = captainPresence(captain);
+    return (
+      <MoonRow
+        key={key}
+        look={captain.look}
+        name={thread.title}
+        isRoot={captain === root}
+        isWorking={
+          presence === "working" ||
+          [thread, ...captain.workers].some((each) => presenceOf(each) === "working")
+        }
+        isAsleep={moodOf(presence, activityOf(thread), now) === "asleep"}
+        isActive={isActive}
+        motion={options.motion}
+        ask={
+          waiting && {
+            label: askLabel(waiting),
+            onOpen: () => props.onOpen(refOf(waiting)),
+          }
+        }
+        jump={props.jumpLabels?.get(key)}
+        card={card(captain)}
+        cardDisabled={dragItem !== null}
+        isExpanded={captain.workers.length > 0 ? isExpanded : undefined}
+        onPress={() => {
+          if (isActive) return arranged.toggleCrew(captain);
+          arranged.unfoldCrew(key);
+          props.onOpen(refOf(thread));
+        }}
+        controls={captain === root ? controls : undefined}
+        crew={
+          isExpanded ? (
+            <div data-moon-crew="">
+              {arranged.crewOf(captain).map((worker) => (
+                <ul
+                  key={threadKeyOf(worker)}
+                  data-asks={presenceOf(worker) === "attention" ? "" : undefined}
+                >
+                  {props.renderThread(worker, "line")}
+                </ul>
+              ))}
+            </div>
+          ) : null
+        }
+        zone={{
+          ...crewZone(captain),
+          style: hue(LOOK_COLORS[captain.look.color]),
+          className: cn("rounded-[10px]", takesCrew(captain) && TARGET_CLASS),
+        }}
+        row={{
+          ...captainDragProps(captain),
+          onContextMenu: (event) => void captainMenu(event, captain),
+        }}
+      />
     );
   };
 
@@ -1096,44 +1167,48 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   const draggingThreads = dragItem?.kind === "threads" ? dragItem.threads : null;
   const isDraggingCaptain = dragItem?.kind === "captain";
   const openCrews = tiles.filter(arranged.showsCrew);
-  const tilesAreRows = options.captains === "list";
+  const controls = (
+    <>
+      <Menu>
+        <MenuTrigger aria-label={gt`New moon or section`} className={ICON_BUTTON_CLASS}>
+          <PlusIcon className="size-4.5" />
+        </MenuTrigger>
+        <MenuPopup align="end">
+          <MenuItem onClick={() => open({ kind: "captain", captain: null, section: null })}>
+            {gt`New moon…`}
+          </MenuItem>
+          <MenuItem onClick={() => newSection([])}>{gt`New section…`}</MenuItem>
+        </MenuPopup>
+      </Menu>
+      <CustomizePanel
+        triggerClassName={ICON_BUTTON_CLASS}
+        environments={props.environments}
+        excludedEnvironmentIds={props.excludedEnvironmentIds}
+        onChangeEnvironmentFilter={props.onChangeEnvironmentFilter}
+      />
+    </>
+  );
 
   return (
     <div className="flex flex-col pb-1">
-      <div {...{ [DROP.tiles]: tilesAreRows ? "rows" : "grid" }}>
-        <div className="flex h-10 items-center gap-0.5 ps-2 pe-0.5">
-          <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">
-            {gt`Moons`}
-          </span>
-          {isDraggingCaptain ? (
-            <span
-              {...{ [DROP.top]: "" }}
-              className={dropPill(target?.kind === "top" && target.before === null)}
-            >
-              {gt`Show as a row`}
+      <div {...{ [DROP.tiles]: "grid" }}>
+        {root ? null : (
+          <div className="flex h-10 items-center gap-0.5 ps-2 pe-0.5">
+            <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">
+              {gt`Moons`}
             </span>
-          ) : (
-            <>
-              <Menu>
-                <MenuTrigger aria-label={gt`New moon or section`} className={ICON_BUTTON_CLASS}>
-                  <PlusIcon className="size-4.5" />
-                </MenuTrigger>
-                <MenuPopup align="end">
-                  <MenuItem onClick={() => open({ kind: "captain", captain: null, section: null })}>
-                    {gt`New moon…`}
-                  </MenuItem>
-                  <MenuItem onClick={() => newSection([])}>{gt`New section…`}</MenuItem>
-                </MenuPopup>
-              </Menu>
-              <CustomizePanel
-                triggerClassName={ICON_BUTTON_CLASS}
-                environments={props.environments}
-                excludedEnvironmentIds={props.excludedEnvironmentIds}
-                onChangeEnvironmentFilter={props.onChangeEnvironmentFilter}
-              />
-            </>
-          )}
-        </div>
+            {isDraggingCaptain ? (
+              <span
+                {...{ [DROP.top]: "" }}
+                className={dropPill(target?.kind === "top" && target.before === null)}
+              >
+                {gt`Show as a row`}
+              </span>
+            ) : (
+              controls
+            )}
+          </div>
+        )}
         {captains.length === 0 ? (
           <button
             type="button"
@@ -1157,16 +1232,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             </span>
           </button>
         ) : null}
-        {tiles.length === 0 ? null : tilesAreRows ? (
-          <div className="flex flex-col gap-px">
-            {tiles.map((captain) => (
-              <Fragment key={captain.key}>
-                {lineBefore("tiles", captain.key) ? <DropLine /> : null}
-                {captainRow(captain)}
-              </Fragment>
-            ))}
-          </div>
-        ) : (
+        {tiles.length === 0 ? null : (
           <div
             className={cn(
               "grid gap-1.5 pb-1",
@@ -1181,23 +1247,21 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
           </div>
         )}
       </div>
-      {tilesAreRows
-        ? null
-        : openCrews.map((captain) => (
-            <div
-              key={captain.key}
-              {...crewZone(captain)}
-              style={hue(LOOK_COLORS[captain.look.color])}
-              className={cn("rounded-lg", takesCrew(captain) && TARGET_CLASS)}
-            >
-              {crewRows(captain)}
-            </div>
-          ))}
-      <div {...{ [DROP.top]: "" }} className="flex flex-col gap-px">
-        {rows.map((captain) => (
+      {openCrews.map((captain) => (
+        <div
+          key={captain.key}
+          {...crewZone(captain)}
+          style={hue(LOOK_COLORS[captain.look.color])}
+          className={cn("rounded-lg", takesCrew(captain) && TARGET_CLASS)}
+        >
+          {crewRows(captain)}
+        </div>
+      ))}
+      <div {...{ [DROP.top]: "" }} className={cn("flex flex-col", !branches && "gap-px")}>
+        {(root ? [root, ...rows] : rows).map((captain) => (
           <Fragment key={captain.key}>
             {lineBefore("top", captain.key) ? <DropLine /> : null}
-            {captainRow(captain)}
+            {branches ? moonRow(captain) : captainRow(captain)}
           </Fragment>
         ))}
         {lineBefore("top", null) && rows.length > 0 ? <DropLine /> : null}
@@ -1267,12 +1331,14 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             </div>
             {collapsed.includes(key) ? null : (
               <>
-                {section.captains.map((captain) => (
-                  <Fragment key={captain.key}>
-                    {isDraggingCaptain && into?.before === captain.key ? <DropLine /> : null}
-                    {captainRow(captain)}
-                  </Fragment>
-                ))}
+                <div>
+                  {section.captains.map((captain) => (
+                    <Fragment key={captain.key}>
+                      {isDraggingCaptain && into?.before === captain.key ? <DropLine /> : null}
+                      {branches ? moonRow(captain) : captainRow(captain)}
+                    </Fragment>
+                  ))}
+                </div>
                 <ul {...{ [DROP.threadRows]: "" }} className="flex flex-col gap-px">
                   {threads.map((thread) => (
                     <Fragment key={threadKeyOf(thread)}>

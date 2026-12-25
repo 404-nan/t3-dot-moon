@@ -117,6 +117,10 @@
   "Pin at the top": "맨 위에 고정",
   "Show as a row": "한 줄로 표시",
   "Needs your answer": "답변 대기 중",
+  "Allow": "허용하기",
+  "Answer": "답하기",
+  "Stopped": "멈춤",
+  "Look": "보러 가기",
   "[\"Silent for \",[\"time\"]]": [
     [
       "time"

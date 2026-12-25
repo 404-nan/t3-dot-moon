@@ -200,7 +200,7 @@ For what only the user can do, or when they ask where something is.
 | Stop work | Drag it to **Paused**, or right-click it and choose **Stop** |
 | Answer an agent | **Waiting for you** in the cockpit, or **Your turn** on the board |
 | Give a thread to a moon | Drag it onto the moon, then press **Hand over** |
-| Make a moon | **+** next to **Moons**, then **New moon…** |
+| Make a moon | **+** next to the first moon, or next to **Moons** while there is none, then **New moon…** |
 | Change a moon | Right-click it: **Edit moon…**, **Routines…**, **Show in** |
 | Rearrange the cockpit | Drag a list by its title. Its menu has **Move earlier**, **Move later** and **Hide** |
 | Choose what the cockpit shows | The button at its top right, **Choose what shows up here** |

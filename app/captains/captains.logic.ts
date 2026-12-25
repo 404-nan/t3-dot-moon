@@ -300,6 +300,10 @@ export function placeBefore(
 }
 
 export interface SidebarArrangement {
+  /** The captain the others branch off: the one that passes work on, or else the first. */
+  readonly root: Captain | null;
+  /** Every captain in the user's own order, whoever needs them now. */
+  readonly captainKeys: ReadonlyArray<string>;
   readonly tiles: ReadonlyArray<Captain>;
   readonly rows: ReadonlyArray<Captain>;
   readonly working: ReadonlyArray<Thread>;
@@ -323,7 +327,10 @@ export function arrangeSidebar(
       readonly order?: ReadonlyArray<string> | undefined;
     };
     readonly isCollapsed: (key: string) => boolean;
-    readonly showsCrew: (captain: Captain) => boolean;
+    /** The threads that show under a captain now. */
+    readonly crewOf: (captain: Captain) => ReadonlyArray<Thread>;
+    /** Draws the captains as branches of the first one, and puts the ones that need the user on top. */
+    readonly branches?: { readonly needsUser: (captain: Captain) => boolean };
   },
 ): SidebarArrangement {
   const place = new Map(prefs.captainOrder.map((key, index) => [key, index]));
@@ -331,29 +338,39 @@ export function arrangeSidebar(
     captains.toSorted(
       (a, b) => (place.get(a.key) ?? Infinity) - (place.get(b.key) ?? Infinity) || 0,
     );
+  const { branches } = prefs;
+  const urgentFirst = (captains: ReadonlyArray<Captain>) =>
+    branches
+      ? captains.toSorted((a, b) => Number(branches.needsUser(b)) - Number(branches.needsUser(a)))
+      : captains;
   const top = inOrder(partition.captains.filter((captain) => captain.section === null));
-  const tiles = top.filter((captain) => captain.tile);
-  const rows = top.filter((captain) => !captain.tile);
+  const root = branches ? (top.find((captain) => captain.direct) ?? top[0] ?? null) : null;
+  const tiles = branches ? [] : top.filter((captain) => captain.tile);
+  const rows = urgentFirst(
+    top.filter((captain) => (branches ? captain !== root : !captain.tile)),
+  );
   const working = sortThreads(partition.working, prefs.sort === "manual" ? "recent" : prefs.sort);
   const sections = orderSections(partition.sections, prefs.sectionOrder, prefs.emptySections).map(
     (section) => {
       const { sort, order } = prefs.sectionSort(section.key);
       return {
         ...section,
-        captains: inOrder(section.captains),
+        captains: urgentFirst(inOrder(section.captains)),
         threads: sortThreads(section.threads, sort ?? prefs.sort, order),
       };
     },
   );
-  const crewKeys = (captain: Captain) =>
-    prefs.showsCrew(captain) ? captain.workers.map(threadKeyOf) : [];
+  const crewKeys = (captain: Captain) => prefs.crewOf(captain).map(threadKeyOf);
   const rowKeys = (captain: Captain) => [captain.key, ...crewKeys(captain)];
   return {
+    root,
+    captainKeys: inOrder(partition.captains).map((captain) => captain.key),
     tiles,
     rows,
     working,
     sections,
     visibleKeys: [
+      ...(root ? rowKeys(root) : []),
       ...tiles.map((captain) => captain.key),
       ...tiles.flatMap(crewKeys),
       ...rows.flatMap(rowKeys),
@@ -442,6 +459,41 @@ export function threadPresence(thread: Thread, lastVisitedAt: string | undefined
       return unread ? "attention" : "idle";
     default:
       return unread ? "unread" : "idle";
+  }
+}
+
+export type PresenceOf = (thread: Thread) => CaptainPresence;
+
+/** A moon reads its crew's replies itself, unless they go to the user. */
+const crewPresence = (captain: Captain, presenceOf: PresenceOf) => (worker: Thread) => {
+  const presence = presenceOf(worker);
+  return presence === "unread" && !captain.direct ? "idle" : presence;
+};
+
+export const captainPresenceOf = (captain: Captain, presenceOf: PresenceOf) =>
+  urgentPresence([
+    presenceOf(captain.thread),
+    ...captain.workers.map(crewPresence(captain, presenceOf)),
+  ]);
+
+/** The thread in which a captain or its crew waits for the user. */
+export const waitingThread = (captain: Captain, presenceOf: PresenceOf): Thread | null =>
+  [captain.thread, ...captain.workers].find((thread) => presenceOf(thread) === "attention") ??
+  null;
+
+/** What the user has to do in a thread that waits for them. */
+export function askOf(thread: Thread): "allow" | "answer" | "stopped" | "look" {
+  switch (resolveThreadListStatus(thread)) {
+    case "approval":
+      return "allow";
+    case "input":
+    case "request":
+      return "answer";
+    case "failed":
+    case "limited":
+      return "stopped";
+    default:
+      return "look";
   }
 }
 

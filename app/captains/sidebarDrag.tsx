@@ -142,16 +142,6 @@ function targetAt(item: Held, point: Point): Target | null {
       ),
     };
   const tiles = under(point, DROP.tiles);
-  if (tiles?.getAttribute(DROP.tiles) === "rows")
-    return {
-      kind: "tiles",
-      before: rowAfter(
-        tiles.querySelectorAll<HTMLElement>(`[${DROP.captain}]`),
-        DROP.captain,
-        point,
-        [item.captain.key],
-      ),
-    };
   if (tiles) {
     for (const tile of tiles.querySelectorAll<HTMLElement>(`[${DROP.captain}]`)) {
       const key = tile.getAttribute(DROP.captain)!;

@@ -71,6 +71,8 @@ When a thread has a page running, its address shows under the limits. Click it, 
 
 ![A thread was dropped on docs, one of four agents standing on the moon. A note asks whether docs should take over the work too](media/handover.webp)
 
+The sidebar draws your moons as a tree. The one that passes work on is at the top, or else the first in your order, and dotted lines branch down to the others. A dot runs along the branch while a moon works. When you have something to do, the branch turns orange, moves up and says what, such as **Allow** or **Answer**. Press that to go straight there. Press a moon's name to open it and the threads it started.
+
 Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drag a thread onto a moon, from the sidebar, the cockpit or the **Work** panel beside a chat (in a window at least 1,360 pixels wide), and it moves under that moon. A note then asks whether the moon should take over the work too. Press **Hand over** in it, and the moon reads the thread and carries on. The note leaves after ten seconds, and nothing runs until you press it.
 
 You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Moons can give each other work, and run on a schedule.

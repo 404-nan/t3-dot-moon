@@ -117,6 +117,10 @@
   "Pin at the top": "上部にピン留め",
   "Show as a row": "1行で表示",
   "Needs your answer": "返事を待っています",
+  "Allow": "許可を押す",
+  "Answer": "答える",
+  "Stopped": "止まった",
+  "Look": "見に行く",
   "[\"Silent for \",[\"time\"]]": [
     "反応なし ",
     [

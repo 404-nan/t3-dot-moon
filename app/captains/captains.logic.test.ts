@@ -5,12 +5,14 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   arrangeSidebar,
+  askOf,
   BOARD_COLUMNS,
   boardMove,
   boardPlace,
   canBeUnread,
   captainBrief,
   captainGroup,
+  captainPresenceOf,
   crewNote,
   doingNow,
   handoffNote,
@@ -24,6 +26,8 @@ import {
   silentSince,
   sortThreads,
   threadKeyOf,
+  threadPresence,
+  waitingThread,
   workBoard,
   workTree,
   WORKING_KEY,
@@ -374,7 +378,7 @@ describe("arrangement", () => {
     captainOrder: [],
     sectionSort: () => ({}),
     isCollapsed: () => false,
-    showsCrew: () => true,
+    crewOf: ({ workers }) => workers,
   };
   const everything = () =>
     partition(
@@ -401,9 +405,56 @@ describe("arrangement", () => {
     const { visibleKeys } = arrangeSidebar(everything(), {
       ...prefs,
       isCollapsed: (key) => key === WORKING_KEY || key === "growth",
-      showsCrew: () => false,
+      crewOf: () => [],
     });
     expect(visibleKeys).toEqual(["mac:cap", "mac:row"]);
+  });
+
+  it("branches off the captain that passes work on, and puts who needs the user on top", () => {
+    const chief = { group: captainGroup(ThreadId.make("chief"), { ...traits, direct: true }) };
+    const all = partition([captain("a"), captain("b", null, { pinnedAt: NOW }), captain("c"), thread("chief", chief)]);
+    const drawn = (needs: string) => {
+      const { root, tiles, rows, captainKeys } = arrangeSidebar(all, {
+        ...prefs,
+        branches: { needsUser: ({ key }) => key === needs },
+      });
+      return { root: root?.key, rows: rows.map(({ key }) => key), tiles, captainKeys };
+    };
+    const own = ["mac:b", "mac:a", "mac:c", "mac:chief"];
+    expect(drawn("mac:c")).toEqual({
+      root: "mac:chief",
+      rows: ["mac:c", "mac:b", "mac:a"],
+      tiles: [],
+      captainKeys: own,
+    });
+    const alone = arrangeSidebar(partition([captain("only")]), {
+      ...prefs,
+      branches: { needsUser: () => false },
+    });
+    expect([alone.root?.key, alone.rows]).toEqual(["mac:only", []]);
+  });
+
+  it("points at the thread that waits for the user, and says what for", () => {
+    const [cap] = partition([
+      captain("cap"),
+      thread("quiet", crew),
+      thread("asks", { ...crew, hasPendingApprovals: true }),
+    ]).captains;
+    const presenceOf = (each: EnvironmentThreadShell) => threadPresence(each, undefined);
+    expect(captainPresenceOf(cap!, presenceOf)).toBe("attention");
+    const waiting = waitingThread(cap!, presenceOf)!;
+    expect([waiting.id, askOf(waiting)]).toEqual(["asks", "allow"]);
+    expect(askOf(thread("q", { hasPendingUserInput: true }))).toBe("answer");
+  });
+
+  it("shows a crew's new replies on its captain only when they go to the user", () => {
+    const direct = { group: captainGroup(ThreadId.make("cap"), { ...traits, direct: true }) };
+    const presence = (group: Record<string, unknown>) =>
+      captainPresenceOf(
+        partition([thread("cap", group), thread("done", group)]).captains[0]!,
+        ({ id }) => (id === "done" ? "unread" : "idle"),
+      );
+    expect([presence(crew), presence(direct)]).toEqual(["idle", "unread"]);
   });
 
   it("puts captains in the user's order, new ones last", () => {

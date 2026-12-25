@@ -117,6 +117,10 @@
   "Pin at the top": "Fijar arriba",
   "Show as a row": "Mostrar como fila",
   "Needs your answer": "Espera tu respuesta",
+  "Allow": "Permitir",
+  "Answer": "Responder",
+  "Stopped": "Se detuvo",
+  "Look": "Ver",
   "[\"Silent for \",[\"time\"]]": [
     "Sin señales desde hace ",
     [

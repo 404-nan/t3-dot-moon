@@ -117,6 +117,10 @@
   "Pin at the top": "Fäst högst upp",
   "Show as a row": "Visa som rad",
   "Needs your answer": "Väntar på ditt svar",
+  "Allow": "Tillåt",
+  "Answer": "Svara",
+  "Stopped": "Stoppad",
+  "Look": "Titta",
   "[\"Silent for \",[\"time\"]]": [
     "Tyst i ",
     [
