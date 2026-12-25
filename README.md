@@ -53,13 +53,15 @@ npx t3extensions install @404-nan/dot-moon
 
 ### Everything on one page
 
-![The cockpit: how much of each limit is left, two threads that wait for you, the work that is running, the moons, what comes next, and the free CPU, memory and disk](media/cockpit.webp)
+![The cockpit: the limits and the free CPU, memory and disk at the top, two threads that wait for you, the work that is running and what comes next, and the moons standing on a big moon](media/cockpit.webp)
 
-**Cockpit** sits right under the search. You see what is left of each limit and when it resets, who waits for an answer, what is running, what comes next, and how much CPU, memory and disk is free.
+**Cockpit** sits right under the search. You see what is left of each limit, who waits for an answer, what is running, what comes next, and how much CPU, memory and disk is free. A limit that runs low also says when it resets. For the others, point at them.
 
-Write what should get done in the field at the top, and pick who does it. **Start now** starts it. **Add** keeps it as a card for later.
+Your agents stand on the big moon. The ground under one lights up while it works. It turns orange when that agent needs your answer or has a new reply. Click a face to go there.
 
-Drag a tile by its title to move it. The **…** on a tile hides it, and it waits at the bottom of the page until you want it back.
+Write what should get done in the field at the bottom, and pick who does it. **Start now** starts it. **Add** keeps it as a card for later.
+
+Drag a list by its title to move it, or hide it from its **…**. The button at the top right brings it back.
 
 ### Move a card, and the work moves
 
@@ -107,7 +109,7 @@ There is a light one too.
 
 ### Let an agent set it up
 
-Until you have your first moon, the **Moons** tile has a button, **Set it all up for me**. (No button? Add a project to T3 Code first.) It writes the request for you, and **Start now** sends it. The agent looks at your threads, makes the moons that fit your work, and writes cards for what is unfinished.
+Until you have your first moon, the cockpit shows a button, **Set it all up for me**. (No button? Add a project to T3 Code first.) It writes the request for you, and **Start now** sends it. The agent looks at your threads, makes the moons that fit your work, and writes cards for what is unfinished.
 
 To have your agents know Dot Moon from then on, give them the skill. This needs Node 22.20 or newer.
 
