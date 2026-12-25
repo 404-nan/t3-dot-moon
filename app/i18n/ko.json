@@ -470,5 +470,25 @@
       "url"
     ],
     " 문서를 읽고 “Set it all up”대로 전부 해 주세요."
+  ],
+  "Waiting": "대기 중",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    "에이전트 ",
+    [
+      "all"
+    ],
+    "개 중 ",
+    [
+      "done"
+    ],
+    "개 완료"
+  ],
+  "Next round of its loop": "반복의 다음 차례",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "풀 리퀘스트 ",
+    [
+      "number"
+    ],
+    " 지켜보는 중"
   ]
 }

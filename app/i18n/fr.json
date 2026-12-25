@@ -495,5 +495,23 @@
       "url"
     ],
     " et fais « Set it all up »."
+  ],
+  "Waiting": "En attente",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    [
+      "done"
+    ],
+    " agents sur ",
+    [
+      "all"
+    ],
+    " ont terminé"
+  ],
+  "Next round of its loop": "Prochain tour de la boucle",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "Surveille la pull request ",
+    [
+      "number"
+    ]
   ]
 }

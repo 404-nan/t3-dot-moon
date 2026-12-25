@@ -495,5 +495,23 @@
       "url"
     ],
     " och gör ”Set it all up”."
+  ],
+  "Waiting": "Väntar",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    [
+      "done"
+    ],
+    " av ",
+    [
+      "all"
+    ],
+    " agenter är klara"
+  ],
+  "Next round of its loop": "Nästa varv i loopen",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "Bevakar pull request ",
+    [
+      "number"
+    ]
   ]
 }

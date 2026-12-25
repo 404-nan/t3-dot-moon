@@ -124,7 +124,7 @@ export const lookOf = (group: ThreadGroup): CaptainLook =>
     ? { name: group.icon.name, color: group.icon.color }
     : { name: group.id, color: "indigo" };
 
-const isOwnRow = (thread: Thread) =>
+export const isOwnRow = (thread: Thread) =>
   thread.archivedAt === null &&
   thread.deletedAt === null &&
   isListedThreadLineage(thread.lineage) &&

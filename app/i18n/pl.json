@@ -533,5 +533,24 @@
       "url"
     ],
     " i zrób „Set it all up”."
+  ],
+  "Waiting": "Oczekuje",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    "Pracę ukończyło ",
+    [
+      "done"
+    ],
+    " z ",
+    [
+      "all"
+    ],
+    " agentów"
+  ],
+  "Next round of its loop": "Następna runda pętli",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "Obserwuje pull request ",
+    [
+      "number"
+    ]
   ]
 }

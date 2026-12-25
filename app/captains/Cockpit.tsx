@@ -17,17 +17,20 @@ import {
   displayLimitWindows,
 } from "@t3tools/shared/usageLimits";
 import { formatResetsIn } from "@t3tools/shared/usageLimitsCopy";
+import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { type Msg, msg, T, useGT, useMessages } from "gt-react";
-import { EllipsisIcon, SlidersHorizontalIcon } from "lucide-react";
+import { EllipsisIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { formatBytes } from "../../lib/formatBytes";
+import { readLocalApi } from "../../localApi";
 import { cn } from "~/lib/utils";
 import { useEnvironments } from "../../state/environments";
 import { environmentHostPressureAtom, environmentPresentations } from "../../state/presentation";
 import { serverEnvironment } from "../../state/server";
+import { formatElapsedDurationLabel } from "../../timestampFormat";
 import { percentOf, summarizeHostStorage } from "../chat/ThreadDetailsMachineLoad.logic";
 import { nextPoolReset } from "../chat/ThreadDetailsUsage.logic";
 import { providerClients } from "../settings/providerDriverMeta";
@@ -35,8 +38,10 @@ import { Button } from "../ui/button";
 import { Menu, MenuCheckboxItem, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { useArrived } from "./arrived";
 import { useLatest } from "./CaptainCard";
-import type { WorkItem } from "./captains.logic";
+import { threadKeyOf, type WorkItem } from "./captains.logic";
 import { CardEditor } from "./CardEditor";
+import { CrewLines, useFamilies, useRuns } from "./Crew";
+import { type CrewTask, crewsOf, familyKeyOf, fitCrews, goalOf, runKeyOf } from "./crew.logic";
 import { HorizonStage, TEAM_HEIGHT } from "./HorizonTeam";
 import { RowIcon, showView, type useWork, useWorkRows, type WorkRow } from "./WorkPanel";
 
@@ -70,10 +75,10 @@ const Shown = Schema.Array(Schema.String);
 /** Three lists fit side by side from here. */
 const WIDE = 720;
 const TITLE_HEIGHT = 28;
-const ROW_HEIGHT = 52;
 /** Each row loads its thread to show the last words. */
 const MOST_ROWS = 6;
 const MOST_ROWS_STACKED = 4;
+const SPACE_STACKED = 432;
 
 /** What is left, what waits, what runs and what comes next, above the team. The user picks. */
 export function Cockpit({ work }: { readonly work: Work }) {
@@ -375,7 +380,14 @@ function Machine(props: {
   );
 }
 
-type Row = WorkRow & { readonly line: ReactNode };
+type Row = WorkRow & {
+  readonly line: ReactNode;
+  readonly icon?: ReactNode;
+  /** Its goal, and the agents that work under it. */
+  readonly tasks?: ReadonlyArray<CrewTask>;
+  /** How many of them are done. Left out until all of those are known. */
+  readonly done?: number | undefined;
+};
 
 /** What waits, what runs and what comes next. They show as many rows as there is room for. */
 function Lists(props: {
@@ -387,7 +399,10 @@ function Lists(props: {
 }) {
   const { work, wide, keys, move } = props;
   const { board } = work;
+  const m = useMessages();
+  const navigate = useNavigate();
   const { ofThread, ofRun, ofCard } = useWorkRows(work);
+  const runs = useRuns(work.threads.map(({ environmentId }) => environmentId));
   const box = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
@@ -398,22 +413,67 @@ function Lists(props: {
   // A finger scrolls the page instead. The menu on each list moves it as well.
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }));
 
+  const crews = crewsOf(work.threads);
+  const families = useFamilies(
+    [...crews.values()].flatMap(({ tasks }) => tasks.map(({ thread }) => thread)),
+  );
+  const crewOf = ({ thread }: WorkItem) => crews.get(threadKeyOf(thread));
+  const row = (item: WorkItem, working = false): Row => {
+    const own = ofThread(item);
+    const goal = goalOf(item.thread);
+    const crew = crewOf(item);
+    return {
+      ...own,
+      line: <LastLine thread={item.thread} row={own} working={working} />,
+      tasks: [...(goal ? [goal] : []), ...(crew?.tasks ?? [])],
+      done: families.has(familyKeyOf(item.thread)) ? crew?.done : undefined,
+    };
+  };
+  const flow = ({ environmentId, run }: (typeof runs)[number]): Row => {
+    const key = runKeyOf(environmentId, run.runId);
+    return {
+      key,
+      captain: null,
+      project: undefined,
+      icon: <WorkflowIcon aria-hidden className="size-4 opacity-70" />,
+      title: run.title,
+      time: formatElapsedDurationLabel(run.startedAt, work.now, m),
+      line: run.progress?.step?.name ?? run.detail,
+      onClick: () =>
+        void navigate({ to: "/workflows", search: { env: environmentId, run: run.runId } }),
+      tasks: crews.get(key)?.tasks ?? [],
+    };
+  };
+
+  // Agents can work on under a thread that is done itself, or whose own thread is out of reach.
+  const listed = new Set(
+    [...board.attention, ...board.working, ...board.unread].map(({ thread }) =>
+      threadKeyOf(thread),
+    ),
+  );
+  const led = [...crews].flatMap(([key, { lead }]): WorkItem[] => {
+    if (!lead || listed.has(key)) return [];
+    const { group } = lead;
+    const captain = board.captains.find(({ thread }) => group && thread.group?.id === group.id);
+    return [{ thread: lead, captain: captain ?? null }];
+  });
+  const busy = [...board.working, ...led];
+  const asks = (item: WorkItem) => crewOf(item)?.asks ?? false;
   const rows: Readonly<Record<ListKey, ReadonlyArray<Row>>> = {
-    waiting: [...board.attention, ...board.unread].map((item) => {
-      const row = ofThread(item);
-      return { ...row, line: <LastLine thread={item.thread} row={row} /> };
-    }),
-    working: board.working.map((item) => {
-      const row = ofThread(item);
-      return { ...row, line: <LastLine thread={item.thread} row={row} working /> };
-    }),
-    coming: [...work.cards.map(ofCard), ...work.planned.map(ofRun)].map((row) => ({
-      ...row,
-      line: whoseOf(row),
+    waiting: [
+      ...[...board.attention, ...busy.filter(asks)].map((item) => row(item)),
+      ...runs.filter(({ urgent }) => urgent).map(flow),
+      ...board.unread.map((item) => row(item)),
+    ],
+    working: [
+      ...busy.filter((item) => !asks(item)).map((item) => row(item, true)),
+      ...runs.filter(({ urgent }) => !urgent).map(flow),
+    ],
+    coming: [...work.cards.map(ofCard), ...work.planned.map(ofRun)].map((one) => ({
+      ...one,
+      line: whoseOf(one),
     })),
   };
-  // The last line is for the button that shows the rest.
-  const room = Math.floor(((height ?? 0) - 2 * TITLE_HEIGHT) / ROW_HEIGHT);
 
   return (
     <div
@@ -434,7 +494,11 @@ function Lists(props: {
                 key={key}
                 id={key}
                 rows={rows[key]}
-                max={wide ? Math.max(1, Math.min(MOST_ROWS, room)) : MOST_ROWS_STACKED}
+                // Without the title, and the line for the button that shows the rest.
+                space={wide ? height - 2 * TITLE_HEIGHT : SPACE_STACKED}
+                most={wide ? MOST_ROWS : MOST_ROWS_STACKED}
+                scrolls={wide}
+                work={work}
                 menu={
                   <>
                     <MenuItem disabled={index === 0} onClick={() => move(key, keys[index - 1]!)}>
@@ -463,10 +527,21 @@ function Lists(props: {
 function List(props: {
   readonly id: ListKey;
   readonly rows: ReadonlyArray<Row>;
-  readonly max: number;
+  readonly space: number;
+  readonly most: number;
+  /** Its rows scroll once a crew is open. When stacked, the page scrolls instead. */
+  readonly scrolls: boolean;
+  readonly work: Work;
   readonly menu: ReactNode;
 }) {
-  const { id, rows, max } = props;
+  const { id, rows, space } = props;
+  const [opened, setOpened] = useState<string | null>(null);
+  const fit = fitCrews(
+    rows.map(({ tasks }) => tasks?.length ?? 0),
+    space,
+    props.most,
+  );
+  const max = fit.length;
   const gt = useGT();
   const m = useMessages();
   const arrived = useArrived();
@@ -518,9 +593,25 @@ function List(props: {
           {m(LISTS[id])}
         </p>
       ) : (
-        <ul className="-mx-2">
-          {rows.slice(0, max).map((row) => (
-            <WorkLine key={row.key} row={row} />
+        <ul
+          className="-mx-2 overflow-y-auto overscroll-contain"
+          style={{ maxHeight: props.scrolls && opened ? space + TITLE_HEIGHT : undefined }}
+        >
+          {rows.slice(0, max).map((row, index) => (
+            <WorkLine key={row.key} row={row}>
+              {row.tasks?.length ? (
+                <CrewLines
+                  tasks={row.tasks}
+                  lines={fit[index]!}
+                  opened={opened === row.key}
+                  onToggle={() => setOpened(opened === row.key ? null : row.key)}
+                  onOpen={({ thread, url }) =>
+                    url ? void readLocalApi()?.shell.openExternal(url) : props.work.open(thread)
+                  }
+                  now={props.work.now}
+                />
+              ) : null}
+            </WorkLine>
           ))}
           {rows.length <= max ? null : (
             <li>
@@ -540,21 +631,37 @@ function List(props: {
   );
 }
 
-function WorkLine({ row }: { readonly row: Row }) {
+function WorkLine({ row, children }: { readonly row: Row; readonly children: ReactNode }) {
+  const gt = useGT();
+  const { done } = row;
+  const all = (done ?? 0) + (row.tasks ?? []).filter(({ kind }) => kind === "agent").length;
   return (
-    <li>
+    <li data-work-row={row.key}>
       <button
         type="button"
         onClick={row.onClick}
+        onPointerDown={row.onPointerDown}
         title={row.title}
         className="flex h-13 w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2 text-start outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <RowIcon row={row} className="size-6" />
+        {row.icon ? (
+          <span className="flex size-6 shrink-0 items-center justify-center">{row.icon}</span>
+        ) : (
+          <RowIcon row={row} className="size-6" />
+        )}
         <span data-quiet className="min-w-0 flex-1">
           <span className="flex items-baseline gap-3">
             <span className="min-w-0 flex-1 truncate text-sm" dir="auto">
               {row.title}
             </span>
+            {done === undefined || all < 2 ? null : (
+              <span
+                title={gt`${{ done }} of ${{ all }} agents are done`}
+                className="shrink-0 text-muted-foreground text-xs tabular-nums"
+              >
+                {done}/{all}
+              </span>
+            )}
             <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
               {row.time}
             </span>
@@ -567,6 +674,7 @@ function WorkLine({ row }: { readonly row: Row }) {
           </span>
         </span>
       </button>
+      {children}
     </li>
   );
 }

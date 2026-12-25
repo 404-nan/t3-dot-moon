@@ -476,5 +476,25 @@
       "url"
     ],
     " を読んで、「Set it all up」のとおりに全部用意して。"
+  ],
+  "Waiting": "待機中",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    "AI ",
+    [
+      "all"
+    ],
+    "人のうち",
+    [
+      "done"
+    ],
+    "人が終わりました"
+  ],
+  "Next round of its loop": "くり返しの次の回",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "プルリクエスト ",
+    [
+      "number"
+    ],
+    " を監視中"
   ]
 }

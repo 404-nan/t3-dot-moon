@@ -479,5 +479,23 @@
       "url"
     ],
     "，然后按“Set it all up”全部做好。"
+  ],
+  "Waiting": "等待中",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    [
+      "all"
+    ],
+    " 个智能体中有 ",
+    [
+      "done"
+    ],
+    " 个已完成"
+  ],
+  "Next round of its loop": "循环的下一轮",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "正在关注 pull request ",
+    [
+      "number"
+    ]
   ]
 }

@@ -533,5 +533,23 @@
       "url"
     ],
     " и сделай всё по разделу «Set it all up»."
+  ],
+  "Waiting": "Ожидает",
+  "[[\"done\"],\" of \",[\"all\"],\" agents are done\"]": [
+    "Готово агентов: ",
+    [
+      "done"
+    ],
+    " из ",
+    [
+      "all"
+    ]
+  ],
+  "Next round of its loop": "Следующий круг цикла",
+  "[\"Watching pull request \",[\"number\"]]": [
+    "Следит за пул-реквестом ",
+    [
+      "number"
+    ]
   ]
 }
