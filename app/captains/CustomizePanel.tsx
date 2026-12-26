@@ -139,8 +139,8 @@ export function CustomizePanel(props: {
             />
             <Toggle
               label={gt`Keep moons' threads open`}
-              checked={options.crews}
-              onChange={(crews) => changeOptions({ crews })}
+              checked={options.openCrews}
+              onChange={(openCrews) => changeOptions({ openCrews })}
             />
             <Toggle
               label={gt`Animate moons`}

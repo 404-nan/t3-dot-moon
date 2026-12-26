@@ -60,7 +60,7 @@ import { useArrived } from "./arrived";
 import { useLatest } from "./CaptainCard";
 import { threadKeyOf, type WorkItem } from "./captains.logic";
 import { CardEditor } from "./CardEditor";
-import { CrewLines, type Flow, useFamilies, useFlows } from "./Crew";
+import { CrewLines, type Flow, Silent, useFamilies, useFlows } from "./Crew";
 import { type CrewTask, familyKeyOf, fitCrews, pagesOf, tabOn, tasksOf } from "./crew.logic";
 import { HorizonStage, TEAM_HEIGHT } from "./HorizonTeam";
 import {
@@ -538,9 +538,14 @@ function Lists(props: {
   );
   const row = (item: WorkItem, working = false): Row => {
     const own = ofThread(item);
+    const silent = work.silent.get(own.key);
     return {
       ...own,
-      line: <LastLine thread={item.thread} row={own} working={working} />,
+      line: silent ? (
+        <Silent since={silent} now={work.now} />
+      ) : (
+        <LastLine thread={item.thread} row={own} working={working} />
+      ),
       tasks: tasksOf(item.thread, crews),
       done: families.has(familyKeyOf(item.thread))
         ? crews.get(threadKeyOf(item.thread))?.done

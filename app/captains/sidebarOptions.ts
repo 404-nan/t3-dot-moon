@@ -8,7 +8,16 @@ import {
   useLocalStorage,
 } from "../../hooks/useLocalStorage";
 import { persistClientSettingsPatch } from "../../hooks/useSettings";
-import { arrangeSidebar, type Captain, type SidebarPartition, threadKeyOf } from "./captains.logic";
+import {
+  arrangeSidebar,
+  type Captain,
+  captainPresenceOf,
+  type SidebarPartition,
+  threadKeyOf,
+} from "./captains.logic";
+import { usePresence } from "./presence";
+
+type Thread = Captain["thread"];
 
 const Names = Schema.Array(Schema.String);
 const NO_NAMES: ReadonlyArray<string> = [];
@@ -22,22 +31,23 @@ export type CaptainSize = typeof CaptainSize.Type;
 // The later fields have defaults, so options saved by an earlier version still load.
 const Options = Schema.Struct({
   sort: Sort,
-  crews: Schema.Boolean,
   icons: Schema.Boolean,
   rows: RowStyle.pipe(Schema.withDecodingDefault(Effect.succeed("full" as const))),
   captains: CaptainSize.pipe(Schema.withDecodingDefault(Effect.succeed("large" as const))),
   motion: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   hiddenViews: Names.pipe(Schema.withDecodingDefault(Effect.succeed(NO_NAMES))),
+  // Was `crews`, on by default. The new name starts everyone with closed crews.
+  openCrews: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
 });
 export type SidebarOptions = typeof Options.Type;
 export const DEFAULT_OPTIONS: SidebarOptions = {
   sort: "recent",
-  crews: true,
   icons: true,
   rows: "line",
   captains: "list",
   motion: true,
   hiddenViews: ["active", "calendar"],
+  openCrews: false,
 };
 
 const OPTIONS_KEY = "t3code:captains:options:v1";
@@ -109,15 +119,22 @@ export function useSidebarArrangement(partition: SidebarPartition, routeThreadKe
     Names,
   );
   const [expanded, setExpanded] = useLocalStorage("t3code:captains:expanded:v1", NO_NAMES, Names);
-  // Crews the user closed while `options.crews` keeps the rest open.
+  // Crews the user closed although they open by themselves.
   const [folded, setFolded] = useLocalStorage("t3code:captains:folded:v1", NO_NAMES, Names);
+  const presenceOf = usePresence();
+  const branches = options.captains === "list";
+  const opensItself = (captain: Captain) =>
+    options.openCrews ||
+    captain.key === routeThreadKey ||
+    captain.workers.some((worker) => threadKeyOf(worker) === routeThreadKey);
   const showsCrew = (captain: Captain) =>
     captain.workers.length > 0 &&
-    (options.crews
-      ? !folded.includes(captain.key)
-      : expanded.includes(captain.key) ||
-        captain.key === routeThreadKey ||
-        captain.workers.some((worker) => threadKeyOf(worker) === routeThreadKey));
+    (opensItself(captain) ? !folded.includes(captain.key) : expanded.includes(captain.key));
+  const needsUser = (thread: Thread) => presenceOf(thread) === "attention";
+  const crewOf = ({ workers }: Captain) =>
+    branches
+      ? workers.toSorted((a, b) => Number(needsUser(b)) - Number(needsUser(a)))
+      : workers;
   const arrangement = arrangeSidebar(partition, {
     sort: options.sort,
     sectionOrder: order,
@@ -125,11 +142,21 @@ export function useSidebarArrangement(partition: SidebarPartition, routeThreadKe
     captainOrder,
     sectionSort: (key) => prefs[key] ?? NO_SECTION_PREFS,
     isCollapsed: (key) => collapsed.includes(key),
-    showsCrew,
+    crewOf: (captain) => (showsCrew(captain) ? crewOf(captain) : []),
+    ...(branches
+      ? {
+          branches: {
+            needsUser: (captain: Captain) =>
+              captainPresenceOf(captain, presenceOf) === "attention",
+          },
+        }
+      : {}),
   });
   return {
     ...arrangement,
+    branches,
     showsCrew,
+    crewOf,
     collapsed,
     prefsOf: (key: string) => prefs[key] ?? NO_SECTION_PREFS,
     changePrefs: (key: string, change: Partial<SectionPrefs>) =>
@@ -143,8 +170,11 @@ export function useSidebarArrangement(partition: SidebarPartition, routeThreadKe
       setPrefs(({ [from]: moved, ...rest }) => (moved ? { ...rest, [to]: moved } : rest));
     },
     toggleCollapsed: (key: string) => setCollapsed((keys) => toggled(keys, key)),
-    toggleCrew: (key: string) =>
-      (options.crews ? setFolded : setExpanded)((keys) => toggled(keys, key)),
+    toggleCrew: (captain: Captain) =>
+      (opensItself(captain) ? setFolded : setExpanded)((keys) => toggled(keys, captain.key)),
+    /** The open captain shows its crew, although the user closed it earlier. */
+    unfoldCrew: (key: string) =>
+      setFolded((keys) => (keys.includes(key) ? toggled(keys, key) : keys)),
     setOrder,
     setMade,
     setCaptainOrder,

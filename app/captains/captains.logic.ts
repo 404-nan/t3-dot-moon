@@ -24,7 +24,8 @@ import type { MessageResolver } from "../../i18n/messages";
  * - A section is a thread group. Groups that share a name share a section.
  * - A captain is a thread that leads its own group, `captain-<its thread id>`. Threads that it
  *   launches join that group on the server. The group's icon is the captain's look, and its name
- *   holds the subtitle and the section: "marketing: Campaigns and launches @ Growth".
+ *   holds the subtitle and the section: "marketing: Campaigns and launches @ Growth". A
+ *   subtitle that ends in "→ you" means that its crew answers the user, not the captain.
  * - A pinned captain is a big tile at the top.
  */
 
@@ -34,6 +35,7 @@ const MAX_GROUP_NAME = 80;
 export const MAX_ROLE_LENGTH = 32;
 export const MAX_SECTION_LENGTH = 24;
 const CAPTAIN_GROUP_PREFIX = "captain-";
+const TO_USER = "→ you";
 
 /** The Lucide icon and color on a captain's group. */
 export interface CaptainLook {
@@ -46,6 +48,8 @@ export interface CaptainTraits {
   readonly look: CaptainLook;
   readonly tile: boolean;
   readonly section: string | null;
+  /** Its crew's replies go straight to the user, so it does not have to wake up and read them. */
+  readonly direct: boolean;
 }
 
 export interface Captain extends CaptainTraits {
@@ -85,24 +89,32 @@ export function cleanLabel(raw: string, maxLength: number): string | null {
 export const captainGroupId = (threadId: ThreadId) =>
   `${CAPTAIN_GROUP_PREFIX}${threadId.replace(/[^a-zA-Z0-9_-]/gu, "-")}`.slice(0, 64);
 
-/** Reads "title: subtitle @ section". Agents write this too, so every part is optional. */
+/** Takes "→ you" off the end of a subtitle. */
+function splitRole(raw: string): Pick<CaptainTraits, "role" | "direct"> {
+  const role = raw.trim();
+  const direct = role.endsWith(TO_USER);
+  return { role: direct ? role.slice(0, -TO_USER.length).trim() : role, direct };
+}
+
+/** Reads "title: subtitle → you @ section". Agents write this too, so every part is optional. */
 export function parseCaptainGroupName(name: string) {
   const at = name.lastIndexOf(" @ ");
   const head = at < 0 ? name : name.slice(0, at);
   const colon = head.indexOf(": ");
   return {
     title: (colon < 0 ? head : head.slice(0, colon)).trim(),
-    role: colon < 0 ? "" : head.slice(colon + 2).trim(),
+    ...splitRole(colon < 0 ? "" : head.slice(colon + 2)),
     section: at < 0 ? null : cleanLabel(name.slice(at + 3), MAX_SECTION_LENGTH),
   };
 }
 
 export function captainGroup(
   threadId: ThreadId,
-  traits: Pick<CaptainTraits, "role" | "look" | "section"> & { readonly name: string },
+  traits: Pick<CaptainTraits, "role" | "look" | "section" | "direct"> & { readonly name: string },
 ): ThreadGroup {
   // The separators are spaced, so removing the space after them keeps names readable.
-  const role = cleanLabel(traits.role.replaceAll(" @ ", " at "), MAX_ROLE_LENGTH);
+  const own = cleanLabel(splitRole(traits.role).role.replaceAll(" @ ", " at "), MAX_ROLE_LENGTH);
+  const role = [own, traits.direct && TO_USER].filter(Boolean).join(" ");
   const section = traits.section && cleanLabel(traits.section, MAX_SECTION_LENGTH);
   const tail = `${role ? `: ${role}` : ""}${section ? ` @ ${section}` : ""}`;
   const title =
@@ -200,7 +212,7 @@ export function partitionSidebar(
   ];
   const captains = ordered.map((thread): Captain => {
     const group = thread.group!;
-    const { role, section } = parseCaptainGroupName(group.name);
+    const { role, section, direct } = parseCaptainGroupName(group.name);
     const tile = thread.pinnedAt != null;
     if (!tile && section !== null) sectionNamed(section);
     return {
@@ -211,6 +223,7 @@ export function partitionSidebar(
       look: lookOf(group),
       tile,
       section: tile ? null : section,
+      direct,
     };
   });
   const sections = [...found].map(([key, section]): Section => ({
@@ -287,6 +300,10 @@ export function placeBefore(
 }
 
 export interface SidebarArrangement {
+  /** The captain the others branch off: the one that passes work on, or else the first. */
+  readonly root: Captain | null;
+  /** Every captain in the user's own order, whoever needs them now. */
+  readonly captainKeys: ReadonlyArray<string>;
   readonly tiles: ReadonlyArray<Captain>;
   readonly rows: ReadonlyArray<Captain>;
   readonly working: ReadonlyArray<Thread>;
@@ -310,7 +327,10 @@ export function arrangeSidebar(
       readonly order?: ReadonlyArray<string> | undefined;
     };
     readonly isCollapsed: (key: string) => boolean;
-    readonly showsCrew: (captain: Captain) => boolean;
+    /** The threads that show under a captain now. */
+    readonly crewOf: (captain: Captain) => ReadonlyArray<Thread>;
+    /** Draws the captains as branches of the first one, and puts the ones that need the user on top. */
+    readonly branches?: { readonly needsUser: (captain: Captain) => boolean };
   },
 ): SidebarArrangement {
   const place = new Map(prefs.captainOrder.map((key, index) => [key, index]));
@@ -318,29 +338,39 @@ export function arrangeSidebar(
     captains.toSorted(
       (a, b) => (place.get(a.key) ?? Infinity) - (place.get(b.key) ?? Infinity) || 0,
     );
+  const { branches } = prefs;
+  const urgentFirst = (captains: ReadonlyArray<Captain>) =>
+    branches
+      ? captains.toSorted((a, b) => Number(branches.needsUser(b)) - Number(branches.needsUser(a)))
+      : captains;
   const top = inOrder(partition.captains.filter((captain) => captain.section === null));
-  const tiles = top.filter((captain) => captain.tile);
-  const rows = top.filter((captain) => !captain.tile);
+  const root = branches ? (top.find((captain) => captain.direct) ?? top[0] ?? null) : null;
+  const tiles = branches ? [] : top.filter((captain) => captain.tile);
+  const rows = urgentFirst(
+    top.filter((captain) => (branches ? captain !== root : !captain.tile)),
+  );
   const working = sortThreads(partition.working, prefs.sort === "manual" ? "recent" : prefs.sort);
   const sections = orderSections(partition.sections, prefs.sectionOrder, prefs.emptySections).map(
     (section) => {
       const { sort, order } = prefs.sectionSort(section.key);
       return {
         ...section,
-        captains: inOrder(section.captains),
+        captains: urgentFirst(inOrder(section.captains)),
         threads: sortThreads(section.threads, sort ?? prefs.sort, order),
       };
     },
   );
-  const crewKeys = (captain: Captain) =>
-    prefs.showsCrew(captain) ? captain.workers.map(threadKeyOf) : [];
+  const crewKeys = (captain: Captain) => prefs.crewOf(captain).map(threadKeyOf);
   const rowKeys = (captain: Captain) => [captain.key, ...crewKeys(captain)];
   return {
+    root,
+    captainKeys: inOrder(partition.captains).map((captain) => captain.key),
     tiles,
     rows,
     working,
     sections,
     visibleKeys: [
+      ...(root ? rowKeys(root) : []),
       ...tiles.map((captain) => captain.key),
       ...tiles.flatMap(crewKeys),
       ...rows.flatMap(rowKeys),
@@ -432,6 +462,55 @@ export function threadPresence(thread: Thread, lastVisitedAt: string | undefined
   }
 }
 
+export type PresenceOf = (thread: Thread) => CaptainPresence;
+
+/** A moon reads its crew's replies itself, unless they go to the user. */
+const crewPresence = (captain: Captain, presenceOf: PresenceOf) => (worker: Thread) => {
+  const presence = presenceOf(worker);
+  return presence === "unread" && !captain.direct ? "idle" : presence;
+};
+
+export const captainPresenceOf = (captain: Captain, presenceOf: PresenceOf) =>
+  urgentPresence([
+    presenceOf(captain.thread),
+    ...captain.workers.map(crewPresence(captain, presenceOf)),
+  ]);
+
+/** The thread in which a captain or its crew waits for the user. */
+export const waitingThread = (captain: Captain, presenceOf: PresenceOf): Thread | null =>
+  [captain.thread, ...captain.workers].find((thread) => presenceOf(thread) === "attention") ??
+  null;
+
+/** What the user has to do in a thread that waits for them. */
+export function askOf(thread: Thread): "allow" | "answer" | "stopped" | "look" {
+  switch (resolveThreadListStatus(thread)) {
+    case "approval":
+      return "allow";
+    case "input":
+    case "request":
+      return "answer";
+    case "failed":
+    case "limited":
+      return "stopped";
+    default:
+      return "look";
+  }
+}
+
+export const SILENT_AFTER_MS = 20 * 60 * 1000;
+
+/**
+ * Since when a thread that should be working has shown no sign of life. One that waits for its
+ * agents, for a command in the background or for the user is not silent.
+ */
+export const silentSince = (thread: Thread, now: number): string | null =>
+  now - Date.parse(thread.updatedAt) >= SILENT_AFTER_MS &&
+  thread.runtime?.status === "running" &&
+  !thread.runningSubagentCount &&
+  resolveThreadListStatus(thread) === "working"
+    ? thread.updatedAt
+    : null;
+
 const URGENCY: ReadonlyArray<CaptainPresence> = ["attention", "working", "unread", "idle"];
 
 /** The most urgent of several: what a captain shows for its crew, or a closed section for all. */
@@ -455,6 +534,10 @@ export interface HomeRow {
 const USER_TURN_SECTION = msg("Your turn");
 const HOME_ORDER: ReadonlyArray<CaptainPresence> = ["attention", "unread", "working"];
 
+/** Captains read their own crew's replies, except the ones that only pass work on. */
+export const crewReadFor = (captains: ReadonlyArray<Captain>): ReadonlySet<string> =>
+  new Set(captains.flatMap(({ direct, workers }) => (direct ? [] : workers.map(threadKeyOf))));
+
 /** What the new-thread screen lists: what waits for the user, then new replies, then work. */
 export function homeRows(
   threads: ReadonlyArray<Thread>,
@@ -465,13 +548,10 @@ export function homeRows(
   const userTurnNames = [mSource(USER_TURN_SECTION), m(USER_TURN_SECTION)];
   const { captains, sections } = partitionSidebar(threads, { now, showsInWorking: () => false });
   const owners = new Map<string, string>();
-  const crew = new Set<string>();
+  const crew = crewReadFor(captains);
   const userTurn = new Set<string>();
   for (const captain of captains)
-    for (const worker of captain.workers) {
-      owners.set(threadKeyOf(worker), captain.thread.title);
-      crew.add(threadKeyOf(worker));
-    }
+    for (const worker of captain.workers) owners.set(threadKeyOf(worker), captain.thread.title);
   for (const section of sections)
     for (const thread of section.threads) {
       if (userTurnNames.some((name) => section.name.startsWith(name)))
@@ -483,7 +563,6 @@ export function homeRows(
       const key = threadKeyOf(thread);
       const shown = presenceOf(thread);
       const presence = userTurn.has(key) && shown !== "working" ? "attention" : shown;
-      // Captains read their own crew's replies.
       if (presence === "idle" || (presence === "unread" && crew.has(key))) return [];
       return [{ thread, presence, owner: owners.get(key) ?? null }];
     })
@@ -692,11 +771,40 @@ export function handoffNote(
   ].join("\n");
 }
 
+const RUN_A_CREW = `## Run a crew
+- Hand real work to its own thread: \`t3_thread_launch\` with a short title, a complete brief, and \`notifyOnCompletion: true\` so you wake when it ends. You have standing permission to do this for your job. Answer small things here yourself.
+- Threads you launch appear under you in the sidebar. Use \`scratch: true\` for work with no project, \`projectId\` (from \`t3_project_list\`) for work in one, and \`environmentId\` (from \`t3_environment_links\`) for another machine. If a machine is not linked, say so.
+- Stay on top of them: \`t3_thread_read\` to check, \`t3_thread_send\` to steer, \`t3_pending_request\` to answer their questions. Check a result yourself before you call it done, then settle its thread with \`t3_thread_organize\`.
+- Tell the user what changed and what needs them. Do not narrate steps.`;
+
+/** For a captain whose crew answers the user. Any work it does itself keeps the user waiting. */
+const PASS_WORK_ON = `## Pass work on
+- You do not do the work. The user has to be able to write to you at any moment, so a turn here takes seconds: hand over, say so in one line, stop. Do not read code, run commands, wait or check back.
+- Split a message into the jobs in it and start them all in one go, each with its own \`t3_thread_launch\` and a short title. The brief is in the user's language and holds their own words, what done looks like, where the work is, and that the answer goes to the user and not to you, with the result first. Leave out \`notifyOnCompletion\`: replies and questions go straight to the user, and waking you for them keeps the user waiting. You have standing permission to do this.
+- Use \`scratch: true\` for work with no project, \`projectId\` (from \`t3_project_list\`) for work in one, and \`environmentId\` (from \`t3_environment_links\`) for another machine. Two jobs in one project at the same time each get their own worktree, with \`workspaceStrategy\`.
+- More about a job that already has a thread goes to that thread with \`t3_thread_send\`.
+- T3 Code keeps the list of what runs, so you do not. When the user asks how things stand, look with \`t3_thread_list\`.
+- When the user says that a thread went silent, read its end with \`t3_thread_read\` and send it what to go on with, using \`mode: "restart"\`. If that does not wake it, start a new thread with what the old one got done.
+- When your context was summarized, start over so that you stay fast: save your notes, then send this thread "Read your notes and wait for me" with \`t3_thread_send\` and \`freshContext: true\`.`;
+
+/** Tells a captain that the user changed who reads what its crew answers. */
+export const crewNote = (direct: boolean, m: MessageResolver = mSource): string =>
+  [
+    m(msg("I changed how you work with your crew. From now on this counts:")),
+    "",
+    direct ? PASS_WORK_ON : RUN_A_CREW,
+    "",
+    m(msg("Add this change to your notes.")),
+    m(msg("Your job is the same. Reply with one short line and wait for me.")),
+  ].join("\n");
+
 /** The brief is for the agent, so it stays English. What the agent writes is for the user. */
 export function captainBrief(
   input: {
     readonly threadId: ThreadId;
-    readonly traits: Pick<CaptainTraits, "role" | "look" | "section"> & { readonly name: string };
+    readonly traits: Pick<CaptainTraits, "role" | "look" | "section" | "direct"> & {
+      readonly name: string;
+    };
     readonly job: string;
     readonly machine: string;
     readonly project: string | null;
@@ -725,11 +833,7 @@ You live on ${input.machine}, ${
       : `in the project ${input.project}.`
   }${input.routine === null ? "" : `\nYour routine: ${input.routine}. It is already scheduled and posts here.`}
 
-## Run a crew
-- Hand real work to its own thread: \`t3_thread_launch\` with a short title, a complete brief, and \`notifyOnCompletion: true\` so you wake when it ends. You have standing permission to do this for your job. Answer small things here yourself.
-- Threads you launch appear under you in the sidebar. Use \`scratch: true\` for work with no project, \`projectId\` (from \`t3_project_list\`) for work in one, and \`environmentId\` (from \`t3_environment_links\`) for another machine. If a machine is not linked, say so.
-- Stay on top of them: \`t3_thread_read\` to check, \`t3_thread_send\` to steer, \`t3_pending_request\` to answer their questions. Check a result yourself before you call it done, then settle its thread with \`t3_thread_organize\`.
-- Tell the user what changed and what needs them. Do not narrate steps.
+${input.traits.direct ? PASS_WORK_ON : RUN_A_CREW}
 
 ## Work with the other moons
 - Other moons own other jobs. In \`t3_thread_list\` with \`allProjects: true\`, a moon is a thread whose group id is \`captain-\` plus its own thread id, and the group's name says what it owns. Add \`environmentId\` for moons on another linked machine.

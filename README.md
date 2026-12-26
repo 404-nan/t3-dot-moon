@@ -55,7 +55,7 @@ Drag a list by its title to move it. The button at the top right hides any part,
 
 **Working now** lists everything under what started it: subagents and the ones they started, up to a whole swarm, the agents of a workflow, agents in the cloud, a goal, the next round of a loop, a pull request it's watching, and the commands it waits for. Each agent shows its title, which AI it is and how long it has been going.
 
-A filled dot is running, a ring waits its turn, and a round arrow is a goal or a loop. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. What doesn't fit shares one row of dots. Click it to see them all. The cards on the board and the map show the same agents.
+A filled dot is running, a ring waits its turn, and a round arrow is a goal or a loop. When one needs your answer, its dot turns orange and the whole row moves to **Waiting for you**. The same goes for one that should be working but has given no sign of life for 20 minutes. It says **Silent for 25m**, so you don't have to check on anything. What doesn't fit shares one row of dots. Click it to see them all. The cards on the board and the map show the same agents.
 
 An agent in the cloud has no thread in T3 Code, so an agent here has to wait for it. [The skill](#let-an-agent-set-it-up) teaches yours to do that with Claude Code, Codex, Cursor, Devin and Jules. Click the row to open its session.
 
@@ -71,9 +71,13 @@ When a thread has a page running, its address shows under the limits. Click it, 
 
 ![A thread was dropped on docs, one of four agents standing on the moon. A note asks whether docs should take over the work too](media/handover.webp)
 
+The sidebar draws your moons as a tree. The one that passes work on is at the top, or else the first in your order, and dotted lines branch down to the others. A dot runs along the branch while a moon works. When you have something to do, the branch turns orange, moves up and says what, such as **Allow** or **Answer**. Press that to go straight there. Press a moon's name to open it and the threads it started.
+
 Agents you keep around are called moons. Each has a name, a face, a job and its own threads. Drag a thread onto a moon, from the sidebar, the cockpit or the **Work** panel beside a chat (in a window at least 1,360 pixels wide), and it moves under that moon. A note then asks whether the moon should take over the work too. Press **Hand over** in it, and the moon reads the thread and carries on. The note leaves after ten seconds, and nothing runs until you press it.
 
 You can start from a chief of staff, a bug fixer, a reviewer or a changelog writer. Moons can give each other work, and run on a schedule.
+
+The chief of staff only passes work on. You ask for three things in one message, it starts three threads, and you can write to it again right away. Their replies come straight to you. For any other moon that should work like this, switch on **Its threads answer me directly** when you make or edit it.
 
 ### Move a card, and the work moves
 
@@ -87,7 +91,7 @@ You can start from a chief of staff, a bug fixer, a reviewer or a changelog writ
 
 While you hold a card, each column that can take it says what will happen, and the others fade. Work that's running can only be paused, and a question goes on when you answer it in its thread.
 
-Cards you wrote wait in **Up next**. Questions and new replies come to **Your turn** by themselves. A moon reads the replies in its own threads, so those don't.
+Cards you wrote wait in **Up next**. Questions and new replies come to **Your turn** by themselves. A moon reads the replies in its own threads, so those don't, unless they answer you directly.
 
 ### See who works for whom
 

@@ -7,8 +7,8 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { useQuietThreadShells } from "../../state/entities";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
-import { useLastVisited } from "./CaptainSidebar";
-import { activityOf, type HomeRow, homeRows, threadKeyOf, threadPresence } from "./captains.logic";
+import { activityOf, type HomeRow, homeRows, threadKeyOf } from "./captains.logic";
+import { usePresence } from "./presence";
 
 const MAX_ROWS = 4;
 
@@ -23,12 +23,11 @@ export function HomeBoard() {
   const gt = useGT();
   const m = useMessages();
   const navigate = useNavigate();
-  const lastVisited = useLastVisited();
   const now = `${useNowMinute()}:00.000Z`;
   const rows = homeRows(
     useQuietThreadShells(),
     now,
-    (thread) => threadPresence(thread, lastVisited(thread)),
+    usePresence(),
     m,
   );
   if (rows.length === 0) return null;

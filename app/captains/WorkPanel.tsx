@@ -17,18 +17,18 @@ import { useProjects, useQuietThreadShells } from "../../state/entities";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { RelativeTimeLabel } from "../sidebar/SidebarThreadRow";
 import { ProjectFavicon } from "../ProjectFavicon";
-import { useLastVisited, useOnMap } from "./CaptainSidebar";
+import { useOnMap } from "./CaptainSidebar";
 import {
   activityOf,
   type Captain,
   threadKeyOf,
-  threadPresence,
   workBoard,
   type WorkColumn,
   type WorkItem,
 } from "./captains.logic";
 import { crewsOf, withCrews } from "./crew.logic";
 import { PixelAvatar } from "./PixelAvatar";
+import { usePresence, useSilent } from "./presence";
 import { startSidebarDrag } from "./sidebarDrag";
 import {
   dayStart,
@@ -138,7 +138,6 @@ function OpenPanel() {
 export function useWork() {
   const m = useMessages();
   const navigate = useNavigate();
-  const lastVisited = useLastVisited();
   const minute = `${useNowMinute()}:00.000Z`;
   const now = Date.parse(minute);
   const threads = useQuietThreadShells();
@@ -146,20 +145,20 @@ export function useWork() {
   const routines = useRoutines([
     ...new Set([...threads, ...projects].map(({ environmentId }) => environmentId)),
   ]);
-  const crews = crewsOf(threads);
+  const silent = useSilent();
+  const crews = crewsOf(threads, silent);
   return {
     now,
     threads,
     projects,
+    /** What should be working and shows no sign of life, and since when. */
+    silent,
     /** Work that waits for someone to start it, newest first. */
     cards: routines
       .filter(({ task }) => isCard(task))
       .toSorted((a, b) => Date.parse(b.task.createdAt) - Date.parse(a.task.createdAt)),
     crews,
-    board: withCrews(
-      workBoard(threads, minute, (thread) => threadPresence(thread, lastVisited(thread)), m),
-      crews,
-    ),
+    board: withCrews(workBoard(threads, minute, usePresence(), m), crews),
     // Each task once, at its next run. The calendar shows every run.
     planned: plannedRuns(routines, dayStart(now, DAYS)).filter(
       (run, index, runs) => runs.findIndex(({ task }) => task.id === run.task.id) === index,

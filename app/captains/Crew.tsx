@@ -102,6 +102,17 @@ function TaskIcon({ task: { kind, thread } }: { readonly task: CrewTask }) {
   );
 }
 
+/** Stands where a row says what its agent does. This one stopped without saying anything. */
+export function Silent({ since, now }: { readonly since: string; readonly now: number }) {
+  const gt = useGT();
+  const m = useMessages();
+  return (
+    <span className="text-warning">
+      {gt`Silent for ${{ time: formatElapsedDurationLabel(since, now, m) }}`}
+    </span>
+  );
+}
+
 /** The agents of one row or card, each on a line of its own while there is room. */
 export function CrewLines(props: {
   readonly tasks: ReadonlyArray<CrewTask>;
@@ -131,8 +142,9 @@ export function CrewLines(props: {
     if (kind === "loop") return gt`Next round of its loop`;
     return kind === "pull-request" ? gt`Watching pull request ${{ number: title }}` : title;
   };
-  const time = ({ kind, state, since }: CrewTask): ReactNode => {
+  const time = ({ kind, state, since, silent }: CrewTask): ReactNode => {
     if (kind === "goal") return null;
+    if (silent) return <Silent since={silent} now={now} />;
     if (state === "attention") return <T>Your turn</T>;
     if (state === "waiting") return <T>Waiting</T>;
     return since && formatElapsedDurationLabel(since, now, m);
