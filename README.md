@@ -8,7 +8,7 @@ See every agent you run in [T3 Code](https://github.com/pingdotgg/t3code) on one
 - **Agents you keep have a face.** Drag a thread onto one to hand it over.
 - **The moon is your context meter.** It wanes as the context fills up.
 
-It loads into the desktop app you already have, and you can switch back at any time.
+It's free and [open source](LICENSE). It loads into the desktop app you already have, and you can switch back at any time.
 
 [日本語](README.ja.md) | Unofficial. Not affiliated with, endorsed by or maintained by T3 Tools, Inc.
 
